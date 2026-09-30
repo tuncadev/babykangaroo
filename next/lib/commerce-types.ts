@@ -1,0 +1,29 @@
+export type CartItem = {
+  key: string; id: number; name: string; quantity: number; image: string;
+  variation: { attribute: string; value: string }[];
+  minimum: number; maximum: number; multiple: number; editable: boolean;
+  unitPrice: string; lineTotal: string; currency: string; minorUnit: number;
+};
+export type Cart = {
+  items: CartItem[]; itemCount: number;
+  total: string; subtotal: string; discount: string; shipping: string | null; tax: string;
+  currency: string; minorUnit: number; needsShipping: boolean;
+};
+export type CartAction = { action: 'add'; id: number; quantity: number; variation: { attribute: string; value: string }[] }
+  | { action: 'update'; key: string; quantity: number }
+  | { action: 'remove'; key: string }
+  | { action: 'clear' };
+export type ProductOptions = {
+  id: number; currency: string;
+  attributes: { key: string; name: string; label: string; options: { value: string; label: string }[] }[];
+  variations: { id: number; attributes: Record<string,string>; price: number | null; purchasable: boolean; minQuantity: number; maxQuantity: number; image: string }[];
+};
+export function currency(value: string, code: string, minor: number) {
+  return new Intl.NumberFormat('uk-UA', { style: 'currency', currency: code }).format(Number(value) / 10 ** minor);
+}
+export function plain(value: string) {
+  return value.replace(/<[^>]*>/g, '').replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi, (_, entity: string) => {
+    if (entity[0] === '#') { const point = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)); return point >= 0 && point <= 0x10ffff ? String.fromCodePoint(point) : ''; }
+    return ({ amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' ' } as Record<string,string>)[entity.toLowerCase()] ?? '';
+  });
+}

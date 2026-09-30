@@ -1,0 +1,32 @@
+<section class="bk-template bk-template--ribbon" id="bk-template-02">
+  <div class="bk-shell">
+    <header class="bk-template__heading">
+      <div>
+        <span>02 / Стрічка новинок</span>
+        <h2>Щойно в дитячій</h2>
+      </div>
+      <a href="#bk-template-01">
+        Усі меблі <i data-lucide="arrow-up-right"></i>
+      </a>
+    </header>
+    <div class="bk-ribbon">
+      <div class="bk-ribbon__track">
+        <% const ribbonItems = [
+          { product: products[1], badge: 'New' },
+          { product: products[0], badge: 'Хіт продажів' },
+          { product: products[2], badge: 'Комплект' },
+          { product: products[3], badge: 'Для читання' },
+          { product: products[1], badge: 'Улюблене' },
+          { product: products[0], badge: 'Новинка' },
+          { product: products[3], badge: 'М’яка спинка' },
+          { product: products[2], badge: 'Зберігання' },
+          { product: products[1], badge: 'Для сну' },
+          { product: products[0], badge: 'Вибір батьків' },
+        ]; %>
+        <% [...ribbonItems, ...ribbonItems].forEach((item) => { %>
+          <%- include('product-card-template.ejs', { product: item.product, variant: 'ribbon', badge: item.badge }) %>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>

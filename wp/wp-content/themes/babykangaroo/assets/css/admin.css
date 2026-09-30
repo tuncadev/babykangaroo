@@ -1,0 +1,9 @@
+.babykangaroo-settings {
+    max-width: 960px;
+}
+
+.babykangaroo-settings__status {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #c3c4c7;
+}

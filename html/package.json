@@ -1,0 +1,27 @@
+{
+  "name": "babykangaroo-static",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3002 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 3002 --strictPort",
+    "format": "prettier --write src vite.config.js README.md package.json",
+    "format:check": "prettier --check src vite.config.js README.md package.json"
+  },
+  "devDependencies": {
+    "ejs": "^6.0.1",
+    "prettier": "^3.9.7",
+    "vite": "^8.3.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/oswald": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "lucide": "^1.47.0"
+  }
+}

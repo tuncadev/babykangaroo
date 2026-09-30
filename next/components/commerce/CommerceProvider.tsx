@@ -1,0 +1,77 @@
+'use client';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Cart, CartAction } from '@/lib/commerce-types';
+import CartDrawer from './CartDrawer';
+import { useConsent } from '@/components/consent/ConsentProvider';
+type Commerce = {
+  cart: Cart | null; busy: boolean; cartReady: boolean; error: string; wishlistError: string;
+  refresh: () => Promise<boolean>; mutate: (action: CartAction) => Promise<boolean>;
+  cartOpen: boolean; openCart: () => void; closeCart: () => void;
+  favorites: number[]; favoritesReady: boolean; toggleFavorite: (id: number) => void; clearFavorites: () => void;
+};
+const Context = createContext<Commerce | null>(null);
+export function useCommerce() { const state = useContext(Context); if (!state) throw new Error('Commerce provider required'); return state; }
+function savedIds(value: string | null): number[] {
+  try { const ids = JSON.parse(value || '[]'); return Array.isArray(ids) ? [...new Set(ids.filter((id) => Number.isSafeInteger(id) && id > 0))] as number[] : []; } catch { return []; }
+}
+export default function CommerceProvider({ children }: { children: ReactNode }) {
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [pending, setPending] = useState(0);
+  const [cartReady, setCartReady] = useState(false);
+  const [error, setError] = useState('');
+  const [cartOpen, setCartOpen] = useState(false);
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favoritesReady, setFavoritesReady] = useState(false);
+  const [wishlistError, setWishlistError] = useState('');
+  const functional = useConsent().choices.functional;
+  const favoriteRef = useRef<number[]>([]);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const channel = useRef<BroadcastChannel | null>(null);
+  const request = useCallback((action?: CartAction): Promise<boolean> => {
+    setPending((value) => value + 1);
+    const next = queue.current.catch(() => undefined).then(async () => {
+      setError('');
+      try {
+        const response = await fetch('/api/cart', { method: action ? 'POST' : 'GET', headers: action ? { 'Content-Type':'application/json' } : {}, ...(action ? { body: JSON.stringify(action) } : {}), cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Не вдалося оновити кошик.');
+        setCart(data); setCartReady(true);
+        if (action) channel.current?.postMessage('cart-updated');
+        return true;
+      } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не вдалося оновити кошик.'); setCartReady(true); return false; }
+      finally { setPending((value) => value - 1); }
+    });
+    queue.current = next;
+    return next;
+  }, []);
+  const refresh = useCallback(() => request(), [request]);
+  useEffect(() => {
+    setFavoritesReady(true);
+    void refresh();
+    if ('BroadcastChannel' in window) { channel.current = new BroadcastChannel('bk-commerce'); channel.current.onmessage = () => { void refresh(); }; }
+    const focus = () => { void refresh(); };
+    window.addEventListener('focus', focus);
+    return () => { channel.current?.close(); channel.current = null; window.removeEventListener('focus', focus); };
+  }, [refresh]);
+  // The wishlist reaches localStorage only with functional consent; without it favorites live in memory for this page view.
+  useEffect(() => {
+    if (!functional) return;
+    try {
+      const merged = [...new Set([...savedIds(localStorage.getItem('bk-wishlist')), ...favoriteRef.current])];
+      favoriteRef.current = merged; setFavorites(merged); setWishlistError('');
+      localStorage.setItem('bk-wishlist', JSON.stringify(merged));
+    } catch { setWishlistError('Браузер не дозволяє зберегти обране між відвідуваннями.'); }
+    const storage = (event: StorageEvent) => { if (event.key === 'bk-wishlist' || event.key === null) { favoriteRef.current = savedIds(event.newValue); setFavorites(favoriteRef.current); } };
+    window.addEventListener('storage', storage);
+    return () => window.removeEventListener('storage', storage);
+  }, [functional]);
+  function saveFavorites(ids: number[]) {
+    favoriteRef.current = ids; setFavorites(ids);
+    if (!functional) { setWishlistError('Обране збережено лише до закриття цієї сторінки. Щоб зберігати його між візитами, увімкніть функціональні cookie в «Налаштуваннях cookie» внизу сторінки.'); return; }
+    try { localStorage.setItem('bk-wishlist', JSON.stringify(ids)); setWishlistError(''); } catch { setWishlistError('Обране збережено лише до закриття цієї сторінки.'); }
+  }
+  function toggleFavorite(id: number) { saveFavorites(favoriteRef.current.includes(id) ? favoriteRef.current.filter((value) => value !== id) : [...favoriteRef.current, id]); }
+  return <Context.Provider value={{ cart, busy: pending > 0, cartReady, error, wishlistError, refresh, mutate: request, cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false), favorites, favoritesReady, toggleFavorite, clearFavorites: () => saveFavorites([]) }}>
+    {children}<CartDrawer />
+  </Context.Provider>;
+}

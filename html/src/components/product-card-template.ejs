@@ -1,0 +1,15 @@
+<article class="bk-card bk-card--<%= variant || 'default' %>" data-product-card>
+  <a class="product-card-link" href="/product.html?id=<%= encodeURIComponent(product.id) %>" aria-label="Переглянути <%= product.name %>"></a>
+  <div class="bk-card__visual">
+    <img src="<%= product.image %>" alt="<%= product.name %> — <%= product.color %>" loading="lazy" />
+    <% if (badge) { %><span class="bk-card__badge"><%= badge %></span><% } %>
+    <button class="bk-card__heart" type="button" aria-label="Додати <%= product.name %> до обраного"><i data-lucide="heart"></i></button>
+    <% if (variant === 'editorial') { %><span class="bk-card__scribble">для маленьких мрій</span><% } %>
+  </div>
+  <div class="bk-card__body">
+    <div class="bk-card__meta"><span><%= product.categoryLabel %></span><span class="bk-card__swatches"><% product.swatches.forEach(color => { %><i style="background:<%= color %>"></i><% }) %></span></div>
+    <h3><%= product.name %></h3>
+    <p class="bk-card__description"><%= product.description %></p>
+    <div class="bk-card__bottom"><strong>від <%= money(product.price) %></strong><button class="bk-card__add" type="button" aria-label="Додати <%= product.name %> до кошика"><i data-lucide="plus"></i></button></div>
+  </div>
+</article>

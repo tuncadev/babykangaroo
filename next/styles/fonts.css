@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'RozetkaWeb';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/RozetkaWeb-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'RozetkaWeb';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/RozetkaWeb-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'RozetkaWeb';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/RozetkaWeb-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/poppins-latin-700-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/oswald-cyrillic-400-normal.woff2) format('woff2');
+}

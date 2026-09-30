@@ -1,0 +1,22 @@
+@import '../styles/fonts.css';
+@import '../styles/base.css';
+@import '../styles/header.css';
+@import '../styles/hero.css';
+@import '../styles/values-strip.css';
+@import '../styles/catalog.css';
+@import '../styles/product-templates.css';
+@import '../styles/story.css';
+@import '../styles/dialogs.css';
+@import '../styles/integration.css';
+@import '../styles/mega-menu.css';
+@import '../styles/commerce.css';
+
+@import '../styles/product-detail.css';
+@import '../styles/catalog-page.css';
+@import '../styles/info-pages.css';
+@import '../styles/legal.css';
+@import '../styles/error-page.css';
+@import '../styles/cta-templates.css';
+@import '../styles/footer.css';
+@import '../styles/consent.css';
+@import '../styles/select.css';

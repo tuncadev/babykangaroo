@@ -1,0 +1,15 @@
+import "@fontsource-variable/manrope";
+import "@fontsource/poppins/latin-700.css";
+import "@fontsource/oswald/cyrillic-400.css";
+import "../styles/base/global.css";
+import "../styles/components/header.css";
+import "../styles/components/dialogs.css";
+import "../styles/components/info-pages.css";
+import "../styles/components/legal.css";
+import "../styles/components/footer.css";
+import { initStore } from "./components/store.js";
+import { initDialogs, initMobileNav, refreshIcons } from "./components/ui.js";
+initStore();
+initDialogs();
+initMobileNav();
+refreshIcons();

@@ -1,0 +1,19 @@
+<section class="section checkout-result checkout-result--<%= tone %> container" data-checkout-result>
+  <div class="checkout-result-visual">
+    <span class="checkout-result-icon"><i data-lucide="<%= icon %>"></i></span>
+  </div>
+  <div class="checkout-result-content">
+    <span class="eyebrow"><%= eyebrow %></span>
+    <h1><%= title %></h1>
+    <p><%= description %></p>
+    <dl class="checkout-result-meta">
+      <div><dt>Номер замовлення</dt><dd data-result-order-id>—</dd></div>
+      <div><dt>Сума</dt><dd data-result-total>—</dd></div>
+      <div><dt>Статус</dt><dd><%= status %></dd></div>
+    </dl>
+    <div class="checkout-result-actions">
+      <a class="button button-dark" href="<%= primaryHref %>"><%= primaryLabel %> <i data-lucide="arrow-right"></i></a>
+      <a class="text-link" href="<%= secondaryHref %>"><%= secondaryLabel %></a>
+    </div>
+  </div>
+</section>

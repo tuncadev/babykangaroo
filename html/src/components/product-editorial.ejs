@@ -1,0 +1,16 @@
+<section class="bk-template bk-template--editorial" id="bk-template-10">
+  <div class="bk-shell bk-editorial">
+    <div class="bk-editorial__copy">
+      <span>10 / Редакційна добірка</span>
+      <h2>Речі, які<br /><em>ростуть разом.</em></h2>
+      <p>Добірка меблів для кімнати, що змінюється разом із вашою дитиною.</p>
+      <a class="bk-button bk-button--dark" href="#bk-template-01">
+        Зібрати свою кімнату <i data-lucide="arrow-up-right"></i>
+      </a>
+    </div>
+    <div class="bk-editorial__products">
+      <%- include('product-card-template.ejs', { product: products[1], variant: 'editorial', badge: '01 / мрія' }) %>
+      <%- include('product-card-template.ejs', { product: products[3], variant: 'editorial', badge: '02 / пауза' }) %>
+    </div>
+  </div>
+</section>

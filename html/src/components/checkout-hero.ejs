@@ -1,0 +1,11 @@
+<section class="section checkout-hero container">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><span><%= breadcrumb %></span></nav>
+  <div class="checkout-hero-content">
+    <div><span class="eyebrow"><%= eyebrow %></span><h1><%= title %></h1></div>
+    <ol class="checkout-steps" aria-label="Етапи оформлення">
+      <li class="<%= currentStep === 1 ? 'is-active' : currentStep > 1 ? 'is-complete' : '' %>"><span><%= currentStep > 1 ? '✓' : '01' %></span><strong>Кошик</strong></li>
+      <li class="<%= currentStep === 2 ? 'is-active' : currentStep > 2 ? 'is-complete' : '' %>"><span><%= currentStep > 2 ? '✓' : '02' %></span><strong>Доставка</strong></li>
+      <li class="<%= currentStep === 3 ? 'is-active' : '' %>"><span>03</span><strong>Оплата</strong></li>
+    </ol>
+  </div>
+</section>

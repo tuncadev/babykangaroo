@@ -1,0 +1,54 @@
+<section class="section delivery-content container">
+  <div class="checkout-layout">
+    <form class="checkout-form" data-delivery-form novalidate>
+      <section class="checkout-card">
+        <div class="checkout-card-heading"><span>01</span><div><small>Контактні дані</small><h2>Хто отримує замовлення?</h2></div></div>
+        <div class="checkout-fields">
+          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" placeholder="Олена" required /><small data-field-error></small></label>
+          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" placeholder="Коваль" required /><small data-field-error></small></label>
+          <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" required /><small data-field-error></small></label>
+          <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
+        </div>
+      </section>
+      <section class="checkout-card">
+        <div class="checkout-card-heading"><span>02</span><div><small>Спосіб отримання</small><h2>Як доставити меблі?</h2></div></div>
+        <div class="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
+          <label class="delivery-method is-selected"><input type="radio" name="deliveryMethod" value="branch" checked /><span class="delivery-method-radio"></span><span class="delivery-method-icon"><i data-lucide="store"></i></span><span class="delivery-method-copy"><strong>Відділення або поштомат</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>Безкоштовно</strong></label>
+          <label class="delivery-method"><input type="radio" name="deliveryMethod" value="courier" /><span class="delivery-method-radio"></span><span class="delivery-method-icon delivery-method-icon--red"><i data-lucide="truck"></i></span><span class="delivery-method-copy"><strong>Кур’єр за адресою</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>Безкоштовно</strong></label>
+        </div>
+        <div class="checkout-panel" data-delivery-panel="branch">
+          <div class="checkout-fields">
+            <label class="checkout-field checkout-field--wide"><span>Місто *</span><select name="branchCity" required><option value="">Оберіть населений пункт</option><option value="kyiv">Київ</option><option value="lviv">Львів</option><option value="odesa">Одеса</option><option value="dnipro">Дніпро</option><option value="kharkiv">Харків</option></select><small data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Відділення або поштомат *</span><select name="branchOffice" required><option value="">Спочатку оберіть місто</option></select><small data-field-error></small></label>
+          </div>
+          <p class="checkout-panel-hint"><i data-lucide="map-pin"></i> У реальному магазині список завантажуватиметься з Nova Poshta API.</p>
+        </div>
+        <div class="checkout-panel" data-delivery-panel="courier" hidden>
+          <div class="checkout-fields">
+            <label class="checkout-field checkout-field--wide"><span>Місто *</span><input name="courierCity" autocomplete="address-level2" placeholder="Київ" /><small data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Вулиця *</span><input name="street" autocomplete="street-address" placeholder="Назва вулиці" /><small data-field-error></small></label>
+            <label class="checkout-field"><span>Будинок *</span><input name="building" placeholder="12А" /><small data-field-error></small></label>
+            <label class="checkout-field"><span>Квартира</span><input name="apartment" placeholder="24" /></label>
+          </div>
+        </div>
+      </section>
+      <section class="checkout-card checkout-card--note">
+        <div class="checkout-card-heading"><span>03</span><div><small>За бажанням</small><h2>Коментар до замовлення</h2></div></div>
+        <label class="checkout-field checkout-field--wide"><span class="sr-only">Коментар до замовлення</span><textarea name="note" rows="4" placeholder="Наприклад, бажаний час доставки"></textarea></label>
+      </section>
+      <div class="checkout-form-actions"><a href="cart.html">← Повернутися до кошика</a><button class="button button-dark" type="submit">Продовжити до оплати <i data-lucide="arrow-right"></i></button></div>
+      <p class="checkout-form-status" data-delivery-status aria-live="polite"></p>
+    </form>
+    <aside class="checkout-summary">
+      <div class="checkout-summary-heading"><div><span class="eyebrow">ТВОЄ ЗАМОВЛЕННЯ</span><h2 data-delivery-count>0 товарів</h2></div><a href="cart.html">Редагувати</a></div>
+      <div class="checkout-summary-items" data-delivery-items></div>
+      <dl class="checkout-summary-totals">
+        <div><dt>Меблі</dt><dd data-delivery-subtotal>0 ₴</dd></div>
+        <div><dt>Доставка</dt><dd>Безкоштовно</dd></div>
+        <div><dt>До сплати</dt><dd data-delivery-total>0 ₴</dd></div>
+      </dl>
+      <div class="checkout-summary-promise"><span><i data-lucide="map-pin"></i></span><div><strong data-delivery-method-label>Відділення Нової пошти</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
+      <p class="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
+    </aside>
+  </div>
+</section>

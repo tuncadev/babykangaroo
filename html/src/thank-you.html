@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#022335" />
+    <meta name="description" content="Дякуємо за замовлення в BabyKangaroo." />
+    <title>Дякуємо за замовлення — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/checkout-pages.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main">
+      <%- include('components/checkout-result.ejs', { tone: 'thanks', icon: 'package-check', eyebrow: 'ЗАМОВЛЕННЯ ПРИЙНЯТО', title: 'Дякуємо за замовлення!', description: 'Ми надішлемо підтвердження на email і повідомимо, коли меблі вирушать у дорогу.', status: 'Готуємо до відправлення', primaryHref: 'catalog-1.html', primaryLabel: 'Продовжити покупки', secondaryHref: '/', secondaryLabel: 'На головну' }) %>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>

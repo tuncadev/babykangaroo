@@ -1,0 +1,8 @@
+<div class="catalog-sticky-bar">
+  <label class="compact-select"><span class="sr-only">Категорія</span><select data-facet-select="category"><option value="">Усі категорії</option><% categories.forEach(category => { %><option value="<%= category.id %>"><%= category.title %></option><% }) %></select></label>
+  <div class="price-chip-row" role="group" aria-label="Фільтр за ціною"><% priceBuckets.forEach(bucket => { %><button type="button" class="price-chip" data-facet-toggle="price" data-value="<%= bucket.id %>" aria-pressed="false"><%= bucket.label %></button><% }) %></div>
+  <p class="catalog-result-count"><strong data-result-count>0</strong></p>
+  <label class="sort-label"><span class="sr-only">Сортування</span><select data-sort><option value="featured">Наша добірка</option><option value="price-asc">Від дешевших</option><option value="price-desc">Від дорожчих</option><option value="name">За назвою</option></select></label>
+  <div class="view-toggle" role="group" aria-label="Вигляд списку"><button type="button" data-view-toggle="grid" aria-pressed="true" aria-label="Сітка"><i data-lucide="layout-grid"></i></button><button type="button" data-view-toggle="list" aria-pressed="false" aria-label="Список"><i data-lucide="list"></i></button></div>
+</div>
+<div class="active-filters" data-active-filters hidden></div>

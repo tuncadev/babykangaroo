@@ -1,0 +1,34 @@
+<section class="section bank-transfer-hero container">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><a href="payment.html">Оплата</a><span>/</span><span>Реквізити</span></nav>
+  <span class="bank-transfer-icon"><i data-lucide="landmark"></i></span>
+  <span class="eyebrow">БАНКІВСЬКИЙ ПЕРЕКАЗ</span>
+  <h1>Реквізити для оплати</h1>
+  <p data-bank-order-note>Замовлення <strong data-bank-order-id>—</strong> зарезервоване. Перекажіть точну суму за реквізитами нижче.</p>
+</section>
+<section class="section bank-transfer-content container">
+  <div class="checkout-layout checkout-layout--bank">
+    <div class="bank-details-card">
+      <div class="bank-details-card-head"><div><span class="eyebrow">ДАНІ КОМПАНІЇ</span><h2>Платіжні реквізити</h2></div><span>Демонстраційні дані</span></div>
+      <dl class="bank-details">
+        <div><dt>Отримувач</dt><dd>ФОП «Назва компанії»</dd></div>
+        <div><dt>IBAN</dt><dd>UA00 0000 0000 0000 0000 0000 000</dd></div>
+        <div><dt>ЄДРПОУ / РНОКПП</dt><dd>0000000000</dd></div>
+        <div><dt>Банк</dt><dd>Назва банку-партнера</dd></div>
+        <div><dt>Призначення платежу</dt><dd data-bank-purpose>Оплата замовлення</dd></div>
+      </dl>
+      <div class="bank-details-notice"><i data-lucide="circle-alert"></i><p>Перед запуском реквізити мають бути замінені на підтверджені банківські дані компанії.</p></div>
+    </div>
+    <aside class="bank-order-card">
+      <span class="eyebrow">ДО СПЛАТИ</span>
+      <strong data-bank-total>0 ₴</strong>
+      <dl>
+        <div><dt>Номер замовлення</dt><dd data-bank-order-id>—</dd></div>
+        <div><dt>Статус</dt><dd>Очікує оплати</dd></div>
+        <div><dt>Резерв</dt><dd>24 години</dd></div>
+      </dl>
+      <a class="button button-dark bank-order-confirm" href="thank-you.html">Я здійснив переказ <i data-lucide="arrow-right"></i></a>
+      <a class="text-link bank-order-back" href="payment.html">← Обрати інший спосіб оплати</a>
+      <p>Зарахування банківського переказу може тривати до одного робочого дня.</p>
+    </aside>
+  </div>
+</section>

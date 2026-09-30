@@ -1,0 +1,24 @@
+<aside class="catalog-filters" data-filter-panel aria-label="Фільтри товарів">
+  <div class="catalog-filters-mobile-head">
+    <strong>Фільтри</strong><button type="button" data-filter-close aria-label="Закрити фільтри"><i data-lucide="x"></i></button>
+  </div>
+  <div class="filter-panel-heading">
+    <strong>Фільтри</strong><button type="button" data-clear-all>Очистити все</button>
+  </div>
+  <div class="filter-group is-open" data-filter-group="category">
+    <button class="filter-group-toggle" type="button" data-group-toggle aria-expanded="true"><span>Категорія</span><i data-lucide="chevron-down"></i></button>
+    <div class="filter-group-body"><% categories.forEach(category => { %><label class="filter-check"><input type="checkbox" data-facet="category" value="<%= category.id %>" /><span class="filter-check-box"></span><span><%= category.title %></span></label><% }) %></div>
+  </div>
+  <div class="filter-group is-open" data-filter-group="color">
+    <button class="filter-group-toggle" type="button" data-group-toggle aria-expanded="true"><span>Колір</span><i data-lucide="chevron-down"></i></button>
+    <div class="filter-group-body"><% colorFamilies.forEach(color => { %><label class="filter-check"><input type="checkbox" data-facet="color" value="<%= color %>" /><span class="filter-check-box"></span><span><%= color %></span></label><% }) %></div>
+  </div>
+  <div class="filter-group is-open" data-filter-group="price">
+    <button class="filter-group-toggle" type="button" data-group-toggle aria-expanded="true"><span>Ціна</span><i data-lucide="chevron-down"></i></button>
+    <div class="filter-group-body"><% priceBuckets.forEach(bucket => { %><label class="filter-check"><input type="checkbox" data-facet="price" value="<%= bucket.id %>" /><span class="filter-check-box"></span><span><%= bucket.label %></span></label><% }) %></div>
+  </div>
+  <div class="catalog-filters-mobile-action">
+    <button class="button button-dark" type="button" data-filter-close>Показати товари <span data-mobile-count></span></button>
+  </div>
+</aside>
+<div class="filter-overlay" data-filter-overlay></div>

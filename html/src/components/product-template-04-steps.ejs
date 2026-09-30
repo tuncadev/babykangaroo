@@ -1,0 +1,26 @@
+<section class="bk-template bk-template--steps" id="bk-template-04">
+  <div class="bk-shell">
+    <header class="bk-template__heading">
+      <span>04 / Сходинки затишку</span>
+      <h2>Крок за кроком.<br /><em>Без зайвого.</em></h2>
+    </header>
+    <div class="bk-steps">
+      <article>
+        <div><span>01</span><small>Заснути</small></div>
+        <%- include('product-card-template.ejs', { product: products[1], variant: 'step', badge: 'Ліжко' }) %>
+      </article>
+      <article>
+        <div><span>02</span><small>Прокинутись</small></div>
+        <%- include('product-card-template.ejs', { product: products[0], variant: 'step', badge: 'Ліжко' }) %>
+      </article>
+      <article>
+        <div><span>03</span><small>Пограти</small></div>
+        <%- include('product-card-template.ejs', { product: products[3], variant: 'step', badge: 'Крісло' }) %>
+      </article>
+      <article>
+        <div><span>04</span><small>Зберегти</small></div>
+        <%- include('product-card-template.ejs', { product: products[2], variant: 'step', badge: 'Кімната' }) %>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,129 @@
+import { defineConfig } from "vite";
+import ejs from "ejs";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import {
+  products,
+  categories,
+  money,
+  priceBuckets,
+  colorFamilies,
+} from "./src/assets/data/catalog.js";
+
+import { heroSlides } from "./src/assets/data/hero.js";
+
+const root = fileURLToPath(new URL("./src", import.meta.url));
+
+const legalRoot = fileURLToPath(new URL("../docs/legal/", import.meta.url));
+function cleanMarkdown(value) {
+  return value.replace(/\*\*/g, "").trim();
+}
+function parseLegalDocument(filename) {
+  const lines = fs.readFileSync(`${legalRoot}${filename}`, "utf8").split(/\r?\n/);
+  const title = cleanMarkdown(lines.find((line) => line.startsWith("# "))?.slice(2) || "Юридична інформація");
+  const metadata = lines
+    .slice(1, lines.findIndex((line) => line.startsWith("## ")))
+    .filter((line) => line.startsWith("**"))
+    .map((line) => {
+      const match = line.match(/^\*\*(.+?):\*\*\s*(.*)$/);
+      return match ? { label: match[1], value: match[2] } : null;
+    })
+    .filter(Boolean);
+  const sections = [];
+  let section = null;
+  let paragraph = [];
+  let list = [];
+  const flush = () => {
+    if (!section) return;
+    if (paragraph.length) {
+      section.blocks.push({ type: "paragraph", text: cleanMarkdown(paragraph.join(" ")) });
+      paragraph = [];
+    }
+    if (list.length) {
+      section.blocks.push({ type: "list", items: list.map(cleanMarkdown) });
+      list = [];
+    }
+  };
+  lines.forEach((line) => {
+    if (line.startsWith("## ")) {
+      flush();
+      section = { id: `legal-section-${sections.length + 1}`, number: String(sections.length + 1), title: cleanMarkdown(line.slice(3)), blocks: [] };
+      sections.push(section);
+    } else if (line.startsWith("### ")) {
+      flush();
+      section?.blocks.push({ type: "subheading", text: cleanMarkdown(line.slice(4)) });
+    } else if (line.startsWith("- ")) {
+      if (paragraph.length) flush();
+      list.push(line.slice(2));
+    } else if (!line.trim()) {
+      flush();
+    } else if (!line.startsWith("# ") && !line.startsWith("**")) {
+      paragraph.push(line);
+    }
+  });
+  flush();
+  return { title, shortTitle: title, metadata, sections, source: filename };
+}
+const legalDocuments = {
+  publicOffer: parseLegalDocument("01-public-offer.md"),
+  paymentDelivery: parseLegalDocument("02-payment-delivery.md"),
+  returnsExchanges: parseLegalDocument("03-returns-exchanges.md"),
+  warranty: parseLegalDocument("04-warranty.md"),
+  privacyPolicy: parseLegalDocument("05-privacy-policy.md"),
+  cookiesPolicy: parseLegalDocument("06-cookies-policy.md"),
+  sellerContacts: parseLegalDocument("07-seller-contacts.md"),
+};
+export default defineConfig({
+  root,
+  publicDir: "../public",
+  plugins: [
+    {
+      name: "babykangaroo-ejs",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          return ejs.render(
+            html,
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments },
+            { filename: `${root}/index.html` },
+          );
+        },
+      },
+    },
+  ],
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        home: `${root}/index.html`,
+        product: `${root}/product.html`,
+        deliveryAndReturns: `${root}/delivery-and-returns.html`,
+        paymentInfo: `${root}/payment-info.html`,
+        contacts: `${root}/contacts.html`,
+        about: `${root}/about.html`,
+        faq: `${root}/faq.html`,
+        publicOffer: `${root}/public-offer.html`,
+        paymentDelivery: `${root}/payment-delivery.html`,
+        returnsExchanges: `${root}/returns-exchanges.html`,
+        warranty: `${root}/warranty.html`,
+        privacyPolicy: `${root}/privacy-policy.html`,
+        cookiesPolicy: `${root}/cookies-policy.html`,
+        sellerContacts: `${root}/seller-contacts.html`,
+        productTemplates: `${root}/product-section-templates-responsive.html`,
+        catalog1: `${root}/catalog-1.html`,
+        catalog2: `${root}/catalog-2.html`,
+        catalog3: `${root}/catalog-3.html`,
+        cart: `${root}/cart.html`,
+        delivery: `${root}/delivery.html`,
+        payment: `${root}/payment.html`,
+        bankTransfer: `${root}/bank-transfer.html`,
+        paymentSuccess: `${root}/payment-success.html`,
+        paymentFailed: `${root}/payment-failed.html`,
+        thankYou: `${root}/thank-you.html`,
+        ctaTemplates: `${root}/cta-templates.html`,
+        notFound: `${root}/404.html`,
+      },
+    },
+  },
+});

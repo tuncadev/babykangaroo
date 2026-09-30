@@ -1,0 +1,41 @@
+<section class="legal-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><span><%= document.shortTitle %></span></nav>
+    <span class="eyebrow">ЮРИДИЧНА ІНФОРМАЦІЯ</span>
+    <h1 id="legal-page-title"><%= document.title %></h1>
+    <p>Офіційна інформація BabyKangaroo українською мовою.</p>
+  </div>
+</section>
+
+<section class="legal-document section container" id="legal-document">
+  <aside class="legal-document__sidebar">
+    <div class="legal-document__sidebar-inner">
+      <span class="eyebrow">У цьому документі</span>
+      <nav aria-label="Розділи документа">
+        <% document.sections.forEach((section) => { %><a href="#<%= section.id %>"><%= section.number.padStart(2, '0') %> <%= section.title %></a><% }) %>
+      </nav>
+      <span class="legal-document__source">Джерело: <%= document.source %></span>
+    </div>
+  </aside>
+
+  <article class="legal-document__content" aria-labelledby="legal-page-title">
+    <header class="legal-document__meta">
+      <span>BabyKangaroo</span>
+      <p><%= document.title %></p>
+      <dl><% document.metadata.forEach((item) => { %><div><dt><%= item.label %></dt><dd><%= item.value %></dd></div><% }) %></dl>
+    </header>
+    <% document.sections.forEach((section) => { %>
+      <section class="legal-section" id="<%= section.id %>" aria-labelledby="<%= section.id %>-title">
+        <header><span><%= section.number.padStart(2, '0') %></span><h2 id="<%= section.id %>-title"><%= section.title %></h2></header>
+        <div class="legal-section__body">
+          <% section.blocks.forEach((block) => { %>
+            <% if (block.type === 'paragraph') { %><p><%= block.text %></p><% } %>
+            <% if (block.type === 'subheading') { %><h3><%= block.text %></h3><% } %>
+            <% if (block.type === 'list') { %><ul><% block.items.forEach((item) => { %><li><%= item %></li><% }) %></ul><% } %>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+    <footer class="legal-document__end"><span>Кінець документа</span><a href="#legal-document">До змісту ↑</a></footer>
+  </article>
+</section>

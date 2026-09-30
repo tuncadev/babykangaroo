@@ -1,0 +1,10 @@
+<section class="section catalog-hero container" aria-labelledby="catalog-title">
+  <div class="catalog-hero-top">
+    <span class="eyebrow"><%= eyebrow %></span>
+    <nav class="catalog-variant-switch" aria-label="Варіанти каталогу">
+      <a href="/catalog-1.html" <% if (variant === 1) { %>aria-current="page"<% } %>>Варіант 1</a><a href="/catalog-2.html" <% if (variant === 2) { %>aria-current="page"<% } %>>Варіант 2</a><a href="/catalog-3.html" <% if (variant === 3) { %>aria-current="page"<% } %>>Варіант 3</a>
+    </nav>
+  </div>
+  <h1 id="catalog-title"><%= title %><span class="red-dot">.</span></h1>
+  <p class="catalog-hero-subtitle"><%= subtitle %></p>
+</section>

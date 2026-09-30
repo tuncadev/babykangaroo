@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#022335" />
+    <meta name="description" content="Сторінку не знайдено — поверніться до каталогу BabyKangaroo або на головну." />
+    <title>404 — Сторінку не знайдено · BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/error-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main"><%- include('components/error-page.ejs') %></main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>

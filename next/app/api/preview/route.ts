@@ -1,0 +1,11 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
+export async function GET(request: NextRequest) {
+  const token = request.nextUrl.searchParams.get('token');
+  const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow' };
+  if (!validPreview(token ?? undefined)) return new NextResponse('Посилання недійсне або його термін минув. Відкрийте новий перегляд у WordPress.', { status: 403, headers });
+  const response = NextResponse.redirect(new URL('/', request.url));
+  Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+  response.cookies.set(PREVIEW_COOKIE, token!, { httpOnly: true, secure: request.nextUrl.protocol === 'https:', sameSite: 'lax', path: '/', expires: new Date(Number(token!.split('.')[0]) * 1000) });
+  return response;
+}

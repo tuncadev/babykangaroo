@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#022335" />
+    <meta
+      name="description"
+      content="Каталог дитячих меблів BabyKangaroo з візуальним вибором категорії та фільтром за кольором."
+    />
+    <title>Каталог меблів · Варіант 2 — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/catalog-pages.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main" data-catalog-page>
+      <%- include('components/catalog-hero.ejs', { variant: 2, eyebrow: 'КАТАЛОГ · ВАРІАНТ 2', title: 'Оберіть кімнату мрії поглядом', subtitle: 'Почніть із категорії, яка надихає, а тоді звузьте добірку за кольором — фільтри й меблі в одному ритмі.' }) %>
+      <div class="section container">
+        <%- include('components/catalog-category-rail.ejs', { categories, colorFamilies }) %>
+        <%- include('components/catalog-product-grid.ejs') %>
+      </div>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>

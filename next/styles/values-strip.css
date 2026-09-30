@@ -1,0 +1,7 @@
+.values-strip { display: flex; align-items: center; justify-content: space-between; padding-block: 28px; border-bottom: 1px solid var(--line); }
+.values-strip>span { display: flex; align-items: center; gap: 12px; font-size: 10px; color: #56625d; }
+.values-strip>span svg { width: 20px; color: #5e7a6a; }
+.values-strip>span+span { border-left: 1px solid var(--line); padding-left: 45px; }
+@media (max-width: 1100px) { .values-strip>span+span { padding-left: 20px; } .values-strip>span { font-size: 9px; gap: 8px; } }
+@media (max-width: 800px) { .values-strip>span { font-size: 8px; gap: 6px; } .values-strip>span+span { padding-left: 12px; } .values-strip>span svg { width: 16px; } }
+@media (max-width: 600px) { .values-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 19px 8px; padding-block: 25px; } .values-strip>span { font-size: 9px; gap: 8px; } .values-strip>span+span { border: 0; padding-left: 0; } .values-strip>span svg { width: 18px; } }

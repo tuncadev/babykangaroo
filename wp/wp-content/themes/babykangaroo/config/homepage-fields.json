@@ -1,0 +1,794 @@
+{
+  "panorama.1": {
+    "default": "/images/room-gray.webp",
+    "group": "Банер 1 — Цілий світ",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "panorama.2": {
+    "default": "Світла дитяча кімната BED-ROOM №5 зі спальним місцем, сходинками та зберіганням",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "panorama.3": {
+    "default": "BABYKANGAROO · ПРОСТІР ДЛЯ ДИТИНСТВА",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "BABYKANGAROO · ПРОСТІР ДЛЯ ДИТИНСТВА"
+  },
+  "panorama.4": {
+    "default": "Маленька",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Маленька"
+  },
+  "panorama.5": {
+    "default": "кімната.",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "кімната."
+  },
+  "panorama.6": {
+    "default": "Цілий світ.",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Цілий світ."
+  },
+  "panorama.7": {
+    "default": "Для перших відкриттів, великих планів",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Для перших відкриттів, великих планів"
+  },
+  "panorama.8": {
+    "default": "і найсолодшого «ще п’ять хвилиночок».",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "і найсолодшого «ще п’ять хвилиночок»."
+  },
+  "panorama.9": {
+    "default": "Створити свій світ ",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Створити свій світ "
+  },
+  "panorama.10": {
+    "default": "Меблі Viorina Deko. Історії — ваші.",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Меблі Viorina Deko. Історії — ваші."
+  },
+  "panorama.11": {
+    "default": " тут можна бути собою",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": " тут можна бути собою"
+  },
+  "panorama.12": {
+    "default": "Знайомтесь ближче",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Знайомтесь ближче"
+  },
+  "panorama.13": {
+    "default": "BED-ROOM №5",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "BED-ROOM №5"
+  },
+  "scrapbook.1": {
+    "default": "/images/bed-brooklyn.webp",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "scrapbook.2": {
+    "default": "Біле ліжко Brooklyn з рожевими м’якими вставками та шухлядами",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "scrapbook.3": {
+    "default": "місце, яке хочеться обійняти",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "місце, яке хочеться обійняти"
+  },
+  "scrapbook.4": {
+    "default": "схвалено",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "схвалено"
+  },
+  "scrapbook.5": {
+    "default": "мрійниками",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "мрійниками"
+  },
+  "scrapbook.6": {
+    "default": "для подушок,",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "для подушок,"
+  },
+  "scrapbook.7": {
+    "default": "секретів і обіймів",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "секретів і обіймів"
+  },
+  "scrapbook.8": {
+    "default": "ЛІЖКО BROOKLYN · VIORINA DEKO",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "ЛІЖКО BROOKLYN · VIORINA DEKO"
+  },
+  "scrapbook.9": {
+    "default": "Маленькі",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Маленькі"
+  },
+  "scrapbook.10": {
+    "default": "мрії.",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "мрії."
+  },
+  "scrapbook.11": {
+    "default": "Великий затишок.",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Великий затишок."
+  },
+  "scrapbook.12": {
+    "default": "Книжка під подушкою. Ведмедик поруч.",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Книжка під подушкою. Ведмедик поруч."
+  },
+  "scrapbook.13": {
+    "default": "І цілий світ, який зачекає до ранку.",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "І цілий світ, який зачекає до ранку."
+  },
+  "scrapbook.14": {
+    "default": "Знайомтесь: Brooklyn ",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Знайомтесь: Brooklyn "
+  },
+  "scrapbook.15": {
+    "default": "Або знайдіть своє ліжко ",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Або знайдіть своє ліжко "
+  },
+  "collage.1": {
+    "default": "/images/bed-lavender.jpeg",
+    "group": "Банер 3 — Своя історія",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "collage.2": {
+    "default": "Лавандові акценти та затишне дитяче ліжко біля вікна",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "collage.3": {
+    "default": "трішки ніжності",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "трішки ніжності"
+  },
+  "collage.4": {
+    "default": "ОДНАКОВИХ ДІТЕЙ НЕ БУВАЄ",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "ОДНАКОВИХ ДІТЕЙ НЕ БУВАЄ"
+  },
+  "collage.5": {
+    "default": "Кімната,",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Кімната,"
+  },
+  "collage.6": {
+    "default": "як ваша дитина.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "як ваша дитина."
+  },
+  "collage.7": {
+    "default": "Особлива.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Особлива."
+  },
+  "collage.8": {
+    "default": "З місцем для фантазії.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "З місцем для фантазії."
+  },
+  "collage.9": {
+    "default": "З кольорами, які подобаються.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "З кольорами, які подобаються."
+  },
+  "collage.10": {
+    "default": "З характером, який ні з ким не сплутаєш.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "З характером, який ні з ким не сплутаєш."
+  },
+  "collage.11": {
+    "default": "Знайти своє поєднання ",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Знайти своє поєднання "
+  },
+  "collage.12": {
+    "default": "ВАШ СТИЛЬ. ВАШІ МАЛЕНЬКІ ПРАВИЛА.",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "ВАШ СТИЛЬ. ВАШІ МАЛЕНЬКІ ПРАВИЛА."
+  },
+  "collage.13": {
+    "default": "/images/room-gray.webp",
+    "group": "Банер 3 — Своя історія",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "collage.14": {
+    "default": "Дитяча кімната зі світлими меблями та сходинками",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "collage.15": {
+    "default": "трішки пригод",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "трішки пригод"
+  },
+  "night.1": {
+    "default": "ТИХІ МОМЕНТИ — НАЙЦІННІШІ",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "ТИХІ МОМЕНТИ — НАЙЦІННІШІ"
+  },
+  "night.2": {
+    "default": "Ще одну",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Ще одну"
+  },
+  "night.3": {
+    "default": "казку.",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "казку."
+  },
+  "night.4": {
+    "default": "І спати.",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "І спати."
+  },
+  "night.5": {
+    "default": "Власне крісло, улюблена книжка",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Власне крісло, улюблена книжка"
+  },
+  "night.6": {
+    "default": "й ви поруч. Іноді для щастя",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "й ви поруч. Іноді для щастя"
+  },
+  "night.7": {
+    "default": "потрібно зовсім небагато.",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "потрібно зовсім небагато."
+  },
+  "night.8": {
+    "default": "Знайти свій затишок ",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Знайти свій затишок "
+  },
+  "night.9": {
+    "default": "/images/chair-malyatko.jpeg",
+    "group": "Банер 4 — Час для казки",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "night.10": {
+    "default": "Дитяче крісло Малятко для відпочинку та читання",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "night.11": {
+    "default": "МІСЦЕ ДЛЯ УЛЮБЛЕНИХ ІСТОРІЙ",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "МІСЦЕ ДЛЯ УЛЮБЛЕНИХ ІСТОРІЙ"
+  },
+  "night.12": {
+    "default": "Крісло «Малятко»",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Крісло «Малятко»"
+  },
+  "night.13": {
+    "default": "добраніч, маленький світе",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "добраніч, маленький світе"
+  },
+  "spotlight.1": {
+    "default": "ЗНАЙОМТЕСЬ, SOFIA",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "ЗНАЙОМТЕСЬ, SOFIA"
+  },
+  "spotlight.2": {
+    "default": "КОЛЕКЦІЯ МАЛЕНЬКИХ РАДОЩІВ / 05",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "КОЛЕКЦІЯ МАЛЕНЬКИХ РАДОЩІВ / 05"
+  },
+  "spotlight.3": {
+    "default": "Додайте",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Додайте"
+  },
+  "spotlight.4": {
+    "default": "кімнаті",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "кімнаті"
+  },
+  "spotlight.5": {
+    "default": "характеру.",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "характеру."
+  },
+  "spotlight.6": {
+    "default": "Трошки рожевого.",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Трошки рожевого."
+  },
+  "spotlight.7": {
+    "default": "Багато уяви.",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Багато уяви."
+  },
+  "spotlight.8": {
+    "default": "І жодного «як у всіх».",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "І жодного «як у всіх»."
+  },
+  "spotlight.9": {
+    "default": "Моя Sofia ",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Моя Sofia "
+  },
+  "spotlight.10": {
+    "default": "SOFIA",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "SOFIA"
+  },
+  "spotlight.11": {
+    "default": "/images/bed-sofia.webp",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "spotlight.12": {
+    "default": "Ліжко Sofia з яскравою рожевою м’якою спинкою та білими шухлядами",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "spotlight.13": {
+    "default": " колір щасливих ранків",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": " колір щасливих ранків"
+  },
+  "spotlight.14": {
+    "default": "М’ЯКІ АКЦЕНТИ.",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "М’ЯКІ АКЦЕНТИ."
+  },
+  "spotlight.15": {
+    "default": "ВЕЛИКІ МРІЇ.",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "ВЕЛИКІ МРІЇ."
+  },
+  "header.1": {
+    "default": "Великі мрії починаються з маленької кімнати",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Великі мрії починаються з маленької кімнати"
+  },
+  "header.2": {
+    "default": "Меблі від Viorina Deko ",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Меблі від Viorina Deko "
+  },
+  "header.3": {
+    "default": "Baby",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Baby"
+  },
+  "header.4": {
+    "default": "Kangaroo",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Kangaroo"
+  },
+  "header.5": {
+    "default": "магазин дитячих меблів",
+    "group": "Шапка",
+    "type": "text",
+    "label": "магазин дитячих меблів"
+  },
+  "header.6": {
+    "default": "Що шукаємо для дитячої?",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Підказка пошуку"
+  },
+  "header.8": {
+    "default": "Обране",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Обране"
+  },
+  "header.10": {
+    "default": "Кошик",
+    "group": "Шапка",
+    "type": "text",
+    "label": "Кошик"
+  },
+  "footer.1": {
+    "default": "Baby",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Baby"
+  },
+  "footer.2": {
+    "default": "Kangaroo",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Kangaroo"
+  },
+  "footer.3": {
+    "default": "магазин дитячих меблів",
+    "group": "Підвал",
+    "type": "text",
+    "label": "магазин дитячих меблів"
+  },
+  "footer.4": {
+    "default": "Маленький світ великої любові.",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Маленький світ великої любові."
+  },
+  "footer.5": {
+    "default": "Для дитячої",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Для дитячої"
+  },
+  "footer.10": {
+    "default": "Познайомимось?",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Познайомимось?"
+  },
+  "footer.11": {
+    "default": "Viorina Deko",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Viorina Deko"
+  },
+  "footer.12": {
+    "default": "Кімната натхнення",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Кімната натхнення"
+  },
+  "footer.13": {
+    "default": "Ваше обране",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Ваше обране"
+  },
+  "footer.14": {
+    "default": "© 2026 BabyKangaroo",
+    "group": "Підвал",
+    "type": "text",
+    "label": "© 2026 BabyKangaroo"
+  },
+  "footer.15": {
+    "default": "Створено з думкою про маленьких мрійників ",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Створено з думкою про маленьких мрійників "
+  },
+  "footer.16": {
+    "default": "Українською, з любов’ю.",
+    "group": "Підвал",
+    "type": "text",
+    "label": "Українською, з любов’ю."
+  },
+  "story.1": {
+    "default": "/images/bed-lavender.jpeg",
+    "group": "Історія",
+    "type": "image",
+    "label": "Зображення"
+  },
+  "story.2": {
+    "default": "Затишне ліжко біля вікна у дитячій кімнаті з лавандовими акцентами",
+    "group": "Історія",
+    "type": "text",
+    "label": "Опис зображення"
+  },
+  "story.3": {
+    "default": "місце для «ще одну казку»",
+    "group": "Історія",
+    "type": "text",
+    "label": "місце для «ще одну казку»"
+  },
+  "story.4": {
+    "default": "БІЛЬШЕ, НІЖ ПРОСТО МЕБЛІ",
+    "group": "Історія",
+    "type": "text",
+    "label": "БІЛЬШЕ, НІЖ ПРОСТО МЕБЛІ"
+  },
+  "story.5": {
+    "default": "Їхня кімната.",
+    "group": "Історія",
+    "type": "text",
+    "label": "Їхня кімната."
+  },
+  "story.6": {
+    "default": "Їхні правила.",
+    "group": "Історія",
+    "type": "text",
+    "label": "Їхні правила."
+  },
+  "story.7": {
+    "default": "Ваша любов.",
+    "group": "Історія",
+    "type": "text",
+    "label": "Ваша любов."
+  },
+  "story.8": {
+    "default": "Сьогодні тут фортеця з подушок. Завтра — космічна станція. А ввечері — найзатишніше місце на землі.",
+    "group": "Історія",
+    "type": "text",
+    "label": "Сьогодні тут фортеця з подушок. Завтра — космічна станція. А ввечері — найзатишн"
+  },
+  "story.9": {
+    "default": "Обирайте меблі Viorina Deko, а все найцікавіше діти придумають самі.",
+    "group": "Історія",
+    "type": "text",
+    "label": "Обирайте меблі Viorina Deko, а все найцікавіше діти придумають самі."
+  },
+  "story.10": {
+    "default": "Зібрати свою кімнату ",
+    "group": "Історія",
+    "type": "text",
+    "label": "Зібрати свою кімнату "
+  },
+  "values-strip.1": {
+    "default": " Для солодких снів",
+    "group": "Цінності",
+    "type": "text",
+    "label": " Для солодких снів"
+  },
+  "values-strip.2": {
+    "default": " Для великих відкриттів",
+    "group": "Цінності",
+    "type": "text",
+    "label": " Для великих відкриттів"
+  },
+  "values-strip.3": {
+    "default": " Для власного затишку",
+    "group": "Цінності",
+    "type": "text",
+    "label": " Для власного затишку"
+  },
+  "values-strip.4": {
+    "default": " З турботою про дитинство",
+    "group": "Цінності",
+    "type": "text",
+    "label": " З турботою про дитинство"
+  },
+  "manufacturer.1": {
+    "default": "ЗНАЙОМСТВО З ВИРОБНИКОМ",
+    "group": "Виробник",
+    "type": "text",
+    "label": "ЗНАЙОМСТВО З ВИРОБНИКОМ"
+  },
+  "manufacturer.2": {
+    "default": " Viorina ",
+    "group": "Виробник",
+    "type": "text",
+    "label": " Viorina "
+  },
+  "manufacturer.3": {
+    "default": "Deko",
+    "group": "Виробник",
+    "type": "text",
+    "label": "Deko"
+  },
+  "manufacturer.4": {
+    "default": ".",
+    "group": "Виробник",
+    "type": "text",
+    "label": "."
+  },
+  "manufacturer.5": {
+    "default": " Меблі, з яких складається дитячий світ.",
+    "group": "Виробник",
+    "type": "text",
+    "label": " Меблі, з яких складається дитячий світ."
+  },
+  "manufacturer.6": {
+    "default": "Ліжка, кімнати й затишні куточки — у добірці BabyKangaroo. ",
+    "group": "Виробник",
+    "type": "text",
+    "label": "Ліжка, кімнати й затишні куточки — у добірці BabyKangaroo. "
+  },
+  "closing-note.1": {
+    "default": "Нехай дитинство",
+    "group": "Завершальний заклик",
+    "type": "text",
+    "label": "Нехай дитинство"
+  },
+  "closing-note.2": {
+    "default": "буде ",
+    "group": "Завершальний заклик",
+    "type": "text",
+    "label": "буде "
+  },
+  "closing-note.3": {
+    "default": "затишним.",
+    "group": "Завершальний заклик",
+    "type": "text",
+    "label": "затишним."
+  },
+  "closing-note.4": {
+    "default": " Почнемо з кімнати? ",
+    "group": "Завершальний заклик",
+    "type": "text",
+    "label": " Почнемо з кімнати? "
+  },
+  "collection.eyebrow": {
+    "default": "ПРИДИВІТЬСЯ БЛИЖЧЕ",
+    "group": "Добірка товарів",
+    "type": "text",
+    "label": "ПРИДИВІТЬСЯ БЛИЖЧЕ"
+  },
+  "collection.heading": {
+    "default": "Майбутні улюбленці вашої малечі",
+    "group": "Добірка товарів",
+    "type": "text",
+    "label": "Майбутні улюбленці вашої малечі"
+  },
+  "categories.eyebrow": {
+    "default": "З ЧОГО ПОЧНЕМО?",
+    "group": "Категорії",
+    "type": "text",
+    "label": "З ЧОГО ПОЧНЕМО?"
+  },
+  "categories.heading": {
+    "default": "Кожній мрії — своє місце",
+    "group": "Категорії",
+    "type": "text",
+    "label": "Кожній мрії — своє місце"
+  },
+  "fan.eyebrow": {
+    "default": "УВАГА ДО ДЕТАЛЕЙ",
+    "group": "Віяло товарів",
+    "type": "text",
+    "label": "УВАГА ДО ДЕТАЛЕЙ"
+  },
+  "fan.heading": {
+    "default": "Маленькі речі.",
+    "group": "Віяло товарів",
+    "type": "text",
+    "label": "Маленькі речі."
+  },
+  "fan.emphasis": {
+    "default": "Велика різниця.",
+    "group": "Віяло товарів",
+    "type": "text",
+    "label": "Велика різниця."
+  },
+  "editorial.eyebrow": {
+    "default": "ДЛЯ ВАШОЇ КІМНАТИ",
+    "group": "Редакційна добірка",
+    "type": "text",
+    "label": "ДЛЯ ВАШОЇ КІМНАТИ"
+  },
+  "editorial.heading": {
+    "default": "Речі, які",
+    "group": "Редакційна добірка",
+    "type": "text",
+    "label": "Речі, які"
+  },
+  "editorial.emphasis": {
+    "default": "ростуть разом.",
+    "group": "Редакційна добірка",
+    "type": "text",
+    "label": "ростуть разом."
+  },
+  "editorial.description": {
+    "default": "Добірка меблів для кімнати, що змінюється разом із вашою дитиною.",
+    "group": "Редакційна добірка",
+    "type": "text",
+    "label": "Добірка меблів для кімнати, що змінюється разом із вашою дитиною."
+  },
+  "editorial.button": {
+    "default": "Зібрати свою кімнату",
+    "group": "Редакційна добірка",
+    "type": "text",
+    "label": "Зібрати свою кімнату"
+  },
+  "slide.panorama": {
+    "default": "Цілий світ",
+    "group": "Банер 1 — Цілий світ",
+    "type": "text",
+    "label": "Назва слайда"
+  },
+  "slide.scrapbook": {
+    "default": "Рожеві мрії",
+    "group": "Банер 2 — Рожеві мрії",
+    "type": "text",
+    "label": "Назва слайда"
+  },
+  "slide.collage": {
+    "default": "Своя історія",
+    "group": "Банер 3 — Своя історія",
+    "type": "text",
+    "label": "Назва слайда"
+  },
+  "slide.night": {
+    "default": "Час для казки",
+    "group": "Банер 4 — Час для казки",
+    "type": "text",
+    "label": "Назва слайда"
+  },
+  "slide.spotlight": {
+    "default": "Трохи кольору",
+    "group": "Банер 5 — Трохи кольору",
+    "type": "text",
+    "label": "Назва слайда"
+  }
+}

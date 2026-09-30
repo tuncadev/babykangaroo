@@ -1,0 +1,17 @@
+<section class="hero-gallery container" aria-label="П’ять ідей для дитячої кімнати" aria-roledescription="карусель" data-hero-slider>
+  <h1 class="sr-only">BabyKangaroo — меблі для щасливого дитинства</h1>
+  <div class="hero-stage" data-slide-scene>
+    <% heroSlides.forEach((slide, index) => { %>
+      <article class="hero-panel hero-panel--<%= slide.id %><%= index === 0 ? ' is-active' : '' %>" data-hero-slide data-slide-name="<%= slide.name %>" role="group" aria-roledescription="слайд" aria-label="<%= index + 1 %> з <%= heroSlides.length %>: <%= slide.name %>" aria-hidden="<%= index !== 0 %>" <%- index !== 0 ? 'inert' : '' %>>
+        <%- include('heroes/' + slide.id + '.ejs') %>
+      </article>
+    <% }) %>
+  </div>
+  <div class="hero-progress" data-slide-progress aria-hidden="true"><span></span></div>
+  <div class="hero-controls" data-slide-controls aria-label="Керування слайдами">
+    <div class="hero-control-intro"><span class="hero-control-index" data-slide-number aria-hidden="true">01 <span>/ 05</span></span><span class="hero-control-caption">Знайдіть свій маленький світ</span></div>
+    <div class="hero-tabs" aria-label="Вибрати історію"><% heroSlides.forEach((slide, index) => { %><button data-slide-to="<%= index %>" aria-label="Слайд <%= index + 1 %>: <%= slide.name %>" aria-current="<%= index === 0 %>"><span class="hero-tab-dot"></span><span><%= slide.label %></span></button><% }) %></div>
+    <div class="hero-arrows"><button data-slide-autoplay aria-label="Призупинити зміну слайдів" aria-pressed="false"><i data-lucide="pause"></i></button><button data-slide-previous aria-label="Попередній слайд"><i data-lucide="arrow-left"></i></button><button data-slide-next aria-label="Наступний слайд"><i data-lucide="arrow-right"></i></button></div>
+  </div>
+  <span class="sr-only" role="status" aria-live="polite" data-slide-announcement></span>
+</section>

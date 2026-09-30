@@ -1,0 +1,11 @@
+<div class="category-grid category-grid--rail" data-facet-mode="single" role="group" aria-label="Фільтр за категорією">
+  <% categories.forEach(category => { %><button type="button" class="category-card <%= category.className %>" data-facet-toggle="category" data-value="<%= category.id %>" aria-pressed="false"><div class="category-media"><% if (category.image) { %><img src="<%= category.image %>" alt="" loading="lazy" width="480" height="340" /><% } else { %><div class="mattress-illustration"><i data-lucide="moon-star"></i><span>Ще п’ять<br />хвилиночок…</span><i data-lucide="cloud-moon"></i></div><% } %></div><div class="category-caption"><div><h3><%= category.title %></h3><p><%= category.caption %></p></div><span class="circle-link"><i data-lucide="arrow-up-right"></i></span></div></button><% }) %>
+</div>
+<div class="catalog-toolbar catalog-toolbar--rail">
+  <div class="color-chip-row" role="group" aria-label="Фільтр за кольором"><% colorFamilies.forEach(color => { %><button type="button" class="color-chip" data-facet-toggle="color" data-value="<%= color %>" aria-pressed="false"><%= color %></button><% }) %></div>
+  <div class="catalog-toolbar-right">
+    <p class="catalog-result-count"><strong data-result-count>0</strong></p>
+    <label class="sort-label"><span class="sr-only">Сортування</span><select data-sort><option value="featured">Наша добірка</option><option value="price-asc">Від дешевших</option><option value="price-desc">Від дорожчих</option><option value="name">За назвою</option></select></label>
+  </div>
+</div>
+<div class="active-filters" data-active-filters hidden></div>

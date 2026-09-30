@@ -1,0 +1,15 @@
+<section class="bk-template bk-template--orbit" id="bk-template-01">
+  <div class="bk-shell">
+    <header class="bk-template__heading bk-template__heading--center">
+      <span>01 / Орбіта мрій</span>
+      <h2>Меблі, що обертаються<br /><em>навколо вашої історії.</em></h2>
+    </header>
+    <div class="bk-orbit__stage">
+      <span class="bk-orbit__ring" aria-hidden="true"></span>
+      <p>sleep · play · grow</p>
+      <%- include('product-card-template.ejs', { product: products[0], variant: 'orbit', badge: 'Для снів' }) %>
+      <%- include('product-card-template.ejs', { product: products[1], variant: 'orbit', badge: 'Новинка' }) %>
+      <%- include('product-card-template.ejs', { product: products[3], variant: 'orbit', badge: 'Затишок' }) %>
+    </div>
+  </div>
+</section>

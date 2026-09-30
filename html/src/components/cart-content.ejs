@@ -1,0 +1,32 @@
+<section class="section cart-content container">
+  <div class="checkout-layout">
+    <div class="cart-main">
+      <div class="cart-main-heading"><div><span class="eyebrow">ОБРАНІ МЕБЛІ</span><h2>Твоє замовлення</h2></div><span class="cart-main-count" data-cart-heading-count aria-live="polite"></span></div>
+      <div class="cart-items" data-cart-items></div>
+      <div class="cart-empty" data-cart-empty hidden>
+        <i data-lucide="shopping-bag"></i>
+        <span class="eyebrow">ПОЧНЕМО З МАЛЕНЬКОЇ МРІЇ?</span>
+        <h2>У кошику поки порожньо</h2>
+        <p>Знайдіть меблі для дитячої кімнати в каталозі — ми збережемо вибір тут.</p>
+        <a class="button button-dark" href="catalog-1.html">Перейти до каталогу <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+    <aside class="order-summary" data-order-summary>
+      <span class="eyebrow">ПІДСУМОК</span>
+      <h2>Разом</h2>
+      <dl class="order-summary-totals">
+        <div><dt>Меблі</dt><dd data-cart-subtotal>0 ₴</dd></div>
+        <div data-discount-row hidden><dt>Знижка</dt><dd data-cart-discount>−0 ₴</dd></div>
+        <div><dt>Доставка</dt><dd>Безкоштовно</dd></div>
+        <div class="order-summary-total"><dt>До сплати</dt><dd data-cart-total>0 ₴</dd></div>
+      </dl>
+      <form class="promo-form" data-promo-form>
+        <label for="promo-code">Промокод</label>
+        <div><input id="promo-code" name="promo" placeholder="Введіть код" autocomplete="off" /><button type="submit">Застосувати</button></div>
+        <p data-promo-message aria-live="polite"></p>
+      </form>
+      <a class="button button-dark order-summary-checkout" href="delivery.html">Перейти до оформлення <i data-lucide="arrow-right"></i></a>
+      <p class="order-summary-notice">Це демонстраційний кошик. Остаточні ціни й наявність потребують уточнення.</p>
+    </aside>
+  </div>
+</section>

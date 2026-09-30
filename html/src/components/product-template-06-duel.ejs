@@ -1,0 +1,16 @@
+<section class="bk-template bk-template--duel" id="bk-template-06">
+  <div class="bk-shell">
+    <header class="bk-template__heading">
+      <span>06 / Дует характерів</span>
+      <h2>Два способи<br /><em>закохатись.</em></h2>
+    </header>
+    <div class="bk-duel">
+      <div class="bk-duel__intro">
+        <span>ЛІЖКА ДЛЯ МАЛЕНЬКИХ ЛЮДЕЙ</span>
+        <p>М’яка спинка чи чиста форма? Тут немає неправильного вибору.</p>
+      </div>
+      <%- include('product-card-template.ejs', { product: products[0], variant: 'duel', badge: 'М’яке' }) %>
+      <%- include('product-card-template.ejs', { product: products[1], variant: 'duel', badge: 'Класика' }) %>
+    </div>
+  </div>
+</section>

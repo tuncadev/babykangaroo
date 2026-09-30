@@ -1,0 +1,35 @@
+<section class="section payment-content container">
+  <div class="checkout-layout">
+    <form class="checkout-form" data-payment-form novalidate>
+      <section class="checkout-card">
+        <div class="checkout-card-heading"><span>01</span><div><small>Спосіб оплати</small><h2>Як зручно оплатити?</h2></div></div>
+        <div class="payment-methods" role="radiogroup" aria-label="Спосіб оплати">
+          <label class="payment-method is-selected"><input type="radio" name="paymentMethod" value="online" checked /><span class="payment-method-radio"></span><span class="payment-method-icon"><i data-lucide="credit-card"></i></span><span class="payment-method-copy"><strong>Онлайн карткою</strong><small>Visa, Mastercard, Apple Pay або Google Pay</small></span></label>
+          <label class="payment-method"><input type="radio" name="paymentMethod" value="receipt" /><span class="payment-method-radio"></span><span class="payment-method-icon payment-method-icon--red"><i data-lucide="wallet"></i></span><span class="payment-method-copy"><strong>Під час отримання</strong><small>Карткою або готівкою у відділенні</small></span><span class="payment-method-tag">Без комісії</span></label>
+          <label class="payment-method"><input type="radio" name="paymentMethod" value="bank" /><span class="payment-method-radio"></span><span class="payment-method-icon payment-method-icon--navy"><i data-lucide="landmark"></i></span><span class="payment-method-copy"><strong>Переказ на банківський рахунок</strong><small>Оплата за реквізитами компанії</small></span><span class="payment-method-tag payment-method-tag--navy">IBAN</span></label>
+        </div>
+        <div class="payment-panel" data-payment-panel="online"><span class="payment-panel-shield"><i data-lucide="shield-check"></i></span><div><strong>Захищена оплата на сторінці платіжного сервісу</strong><p>Після підтвердження ми перенаправимо вас до сертифікованого платіжного партнера. BabyKangaroo не зберігає реквізити картки.</p></div></div>
+        <div class="payment-panel" data-payment-panel="receipt" hidden><span class="payment-panel-shield"><i data-lucide="store"></i></span><div><strong>Оплата при отриманні замовлення</strong><p>Сплатіть замовлення карткою або готівкою після огляду меблів у відділенні Нової пошти.</p></div></div>
+        <div class="payment-panel" data-payment-panel="bank" hidden><span class="payment-panel-shield"><i data-lucide="landmark"></i></span><div><strong>Оплата за реквізитами після оформлення</strong><p>Ми покажемо IBAN, отримувача та призначення платежу на окремій сторінці. Замовлення буде зарезервоване до підтвердження переказу.</p></div></div>
+      </section>
+      <section class="checkout-card">
+        <div class="checkout-card-heading"><span>02</span><div><small>Перевірка даних</small><h2>Контакти й доставка</h2></div></div>
+        <div class="payment-review" data-payment-review></div>
+      </section>
+      <label class="payment-consent"><input type="checkbox" name="terms" required /><span class="payment-consent-box"></span><p>Підтверджую замовлення та погоджуюсь з умовами магазину.</p></label>
+      <div class="checkout-form-actions"><a href="delivery.html">← Повернутися до доставки</a><button class="button button-dark" type="submit" data-payment-submit><span data-payment-submit-label>Сплатити</span> <i data-lucide="lock"></i></button></div>
+      <p class="checkout-form-status" data-payment-status aria-live="polite"></p>
+      <p class="payment-demo-link">Демо: подивитись сторінку <a href="payment-failed.html">невдалої оплати</a>.</p>
+    </form>
+    <aside class="checkout-summary payment-summary">
+      <div class="checkout-summary-heading"><div><span class="eyebrow">ФІНАЛЬНА ПЕРЕВІРКА</span><h2 data-payment-count>0 товарів</h2></div><a href="cart.html">Редагувати</a></div>
+      <div class="checkout-summary-items" data-payment-items></div>
+      <dl class="checkout-summary-totals">
+        <div><dt>Меблі</dt><dd data-payment-subtotal>0 ₴</dd></div>
+        <div><dt>Доставка</dt><dd>Безкоштовно</dd></div>
+        <div><dt>До сплати</dt><dd data-payment-total>0 ₴</dd></div>
+      </dl>
+      <div class="checkout-summary-secure"><span><i data-lucide="shield-check"></i></span><div><strong>Безпечне оформлення</strong><small>Дані захищені під час передавання</small></div></div>
+    </aside>
+  </div>
+</section>

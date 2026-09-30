@@ -1,0 +1,361 @@
+.inspiration {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: center;
+  padding-block: 88px;
+}
+.inspiration-photo {
+  position: relative;
+  border-radius: 100px 10px 10px 10px;
+  overflow: hidden;
+  aspect-ratio: 1.14;
+}
+.inspiration-photo > img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.photo-note {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  background: #f7f0d6;
+  padding: 13px 21px;
+  font-size: 11px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #0000000c;
+}
+.inspiration-copy {
+  position: relative;
+  padding-right: 30px;
+}
+.inspiration-copy h2 {
+  font-size: 49px;
+  font-weight: 550;
+  line-height: 1.16;
+  margin: 20px 0 24px;
+  letter-spacing: -2.5px;
+}
+.inspiration-copy h2 > span {
+  color: #b4493c;
+}
+.inspiration-copy p {
+  font-size: 12px;
+  line-height: 1.95;
+  color: var(--muted);
+  max-width: 330px;
+}
+.inspiration-copy p + p {
+  margin-top: 13px;
+}
+.inspiration-copy .text-link {
+  margin-top: 28px;
+}
+.story-sparkle {
+  position: absolute;
+  width: 61px;
+  height: 61px;
+  stroke-width: 1;
+  right: 14px;
+  top: 47px;
+  color: #d5a466;
+  transform: rotate(12deg);
+}
+.manufacturer {
+  background: #e9eee7;
+  border-radius: 9px;
+  padding: 28px 34px 32px;
+}
+.manufacturer > .eyebrow {
+  font-size: 8px;
+  letter-spacing: 1.4px;
+  color: #5c7065;
+}
+.manufacturer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  margin-top: 16px;
+}
+.manufacturer h2 {
+  font-size: 36px;
+  letter-spacing: -1.4px;
+}
+.manufacturer h2 > span {
+  font-weight: 350;
+}
+.manufacturer h2 > .manufacturer-period {
+  color: var(--coral);
+  font-weight: 800;
+}
+.manufacturer p {
+  font-size: 11px;
+  line-height: 1.9;
+  flex: 1;
+  max-width: 435px;
+  color: #586b5d;
+}
+.manufacturer .circle-link {
+  width: 42px;
+  height: 42px;
+}
+.closing-note {
+  text-align: center;
+  padding: 77px 20px 84px;
+  position: relative;
+}
+.closing-note > svg {
+  color: #bc9656;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 14px;
+  stroke-width: 1.5;
+}
+.closing-note h2 {
+  font-size: 45px;
+  letter-spacing: -2px;
+  line-height: 1.18;
+  font-weight: 550;
+}
+.closing-note h2 span {
+  color: #b4493c;
+}
+.closing-note .button {
+  margin-top: 26px;
+}
+.site-footer {
+  background: var(--navy);
+  color: #c8d6d9;
+}
+.footer-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 50px;
+  padding-block: 51px;
+}
+.footer-main > div:first-child > p {
+  font-size: 10px;
+  margin-top: 18px;
+  color: #b1c0c7;
+}
+.footer-links {
+  display: flex;
+  gap: 90px;
+}
+.footer-links > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 11px;
+}
+.footer-links h3 {
+  font-size: 11px;
+  color: #f3f5ee;
+  margin-bottom: 5px;
+  font-weight: 650;
+}
+.footer-links a,
+.footer-links button {
+  font-size: 10px;
+  padding: 0;
+  color: #aebec5;
+}
+.footer-links a:hover,
+.footer-links button:hover {
+  color: white;
+}
+.back-top {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+}
+.back-top svg {
+  width: 17px;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  border-top: 1px solid #ffffff25;
+  font-size: 8px;
+  padding-block: 22px;
+  color: #b1c0c7;
+}
+.footer-bottom > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.footer-bottom svg {
+  width: 11px;
+  height: 11px;
+  color: var(--coral);
+}
+@media (max-width: 1100px) {
+  .inspiration-copy h2 {
+    font-size: 40px;
+  }
+  .story-sparkle {
+    right: 0;
+    width: 40px;
+  }
+  .inspiration {
+    gap: 6%;
+  }
+  .footer-links {
+    gap: 60px;
+  }
+  .manufacturer h2 {
+    font-size: 30px;
+  }
+  .manufacturer-inner {
+    gap: 25px;
+  }
+}
+@media (max-width: 800px) {
+  .inspiration-copy {
+    padding-right: 0;
+  }
+  .inspiration-copy h2 {
+    font-size: 35px;
+  }
+  .inspiration-copy p {
+    font-size: 11px;
+  }
+  .story-sparkle {
+    width: 28px;
+    right: -8px;
+    top: 40px;
+  }
+  .inspiration-photo {
+    aspect-ratio: 0.8;
+    border-top-left-radius: 80px;
+  }
+  .photo-note {
+    font-size: 9px;
+    padding: 12px;
+  }
+  .manufacturer p {
+    font-size: 10px;
+  }
+  .manufacturer h2 {
+    font-size: 26px;
+  }
+  .manufacturer-inner {
+    gap: 24px;
+  }
+  .footer-links {
+    gap: 35px;
+  }
+  .footer-main {
+    gap: 28px;
+  }
+  .footer-main .brand > div {
+    font-size: 23px;
+  }
+  .footer-main .brand .sublogo {
+    font-size: 9px;
+  }
+  .footer-bottom > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .inspiration {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-block: 46px;
+  }
+  .inspiration-photo {
+    aspect-ratio: 1.08;
+    border-top-left-radius: 75px;
+  }
+  .inspiration-copy {
+    padding: 0 7px;
+  }
+  .inspiration-copy h2 {
+    font-size: 40px;
+    letter-spacing: -1.8px;
+    margin-block: 17px 21px;
+  }
+  .inspiration-copy p {
+    font-size: 12px;
+    max-width: 100%;
+  }
+  .story-sparkle {
+    width: 49px;
+    height: 49px;
+    right: 22px;
+    top: 53px;
+  }
+  .inspiration-copy .text-link {
+    margin-top: 22px;
+  }
+  .manufacturer {
+    padding: 25px;
+  }
+  .manufacturer-inner {
+    flex-wrap: wrap;
+    gap: 19px;
+    margin-top: 13px;
+  }
+  .manufacturer h2 {
+    font-size: 30px;
+    flex: 1;
+  }
+  .manufacturer p {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 10px;
+  }
+  .manufacturer .circle-link {
+    width: 33px;
+    height: 33px;
+  }
+  .manufacturer > .eyebrow {
+    font-size: 7px;
+  }
+  .closing-note {
+    padding-block: 49px 54px;
+  }
+  .closing-note h2 {
+    font-size: 37px;
+    letter-spacing: -1.5px;
+  }
+  .footer-main {
+    flex-wrap: wrap;
+    gap: 32px;
+    padding-block: 36px;
+  }
+  .footer-main > div:first-child {
+    width: calc(100% - 80px);
+  }
+  .footer-links {
+    order: 3;
+    width: 100%;
+    gap: 45px;
+  }
+  .back-top {
+    order: 2;
+  }
+  .footer-bottom {
+    font-size: 8px;
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 20px;
+  }
+  .footer-main .brand > div {
+    font-size: 28px;
+  }
+  .footer-main .brand .sublogo {
+    font-size: 10px;
+  }
+}

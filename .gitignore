@@ -1,0 +1,53 @@
+# Track application source only. Root documents, logs, infrastructure and work files stay local.
+/*
+!/.gitignore
+!/admin/
+!/html/
+!/next/
+!/scripts/
+!/wp/
+!/backend/
+
+# Local secrets, dependencies and generated output.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+**/dist/
+**/.next/
+**/.cache/
+**/coverage/
+**/test-results/
+**/playwright-report/
+**/tmp/
+**/*.log
+**/*.map
+
+# Documentation, agent instructions and test source.
+**/*.md
+**/*.mdx
+**/AGENTS.md
+**/CLAUDE.md
+**/.agents/
+**/.claude/
+**/.codex/
+**/docs/
+**/test/
+**/tests/
+**/__tests__/
+**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,go,php,py}
+
+# Keep custom WordPress application code; exclude WordPress core, plugins and runtime data.
+/wp/*
+!/wp/wp-content/
+/wp/wp-content/*
+!/wp/wp-content/themes/
+!/wp/wp-content/mu-plugins/
+/wp/wp-content/themes/*
+!/wp/wp-content/themes/babykangaroo/
+/wp/wp-content/mu-plugins/*
+!/wp/wp-content/mu-plugins/babykangaroo-product-source.php
+!/wp/wp-content/mu-plugins/babykangaroo-product-source/
+
+# Migration implementation is source; migration plans and receipts are not.
+/scripts/categories/plan.json

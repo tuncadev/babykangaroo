@@ -1,0 +1,22 @@
+<section class="info-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><span><%= eyebrow %></span></nav>
+    <span class="eyebrow"><%= eyebrow %></span>
+    <h1><%= title %></h1>
+    <p><%= intro %></p>
+  </div>
+</section>
+<section class="info-document section container">
+  <aside class="info-document__nav" aria-label="На цій сторінці">
+    <span class="eyebrow">На цій сторінці</span>
+    <% sections.forEach((section, index) => { %><a href="#info-<%= index + 1 %>"><%= String(index + 1).padStart(2, '0') %> <%= section.title %></a><% }) %>
+  </aside>
+  <article class="info-document__content">
+    <% sections.forEach((section, index) => { %>
+      <section id="info-<%= index + 1 %>" class="info-section" aria-labelledby="info-title-<%= index + 1 %>">
+        <span class="info-section__number"><%= String(index + 1).padStart(2, '0') %></span>
+        <div><h2 id="info-title-<%= index + 1 %>"><%= section.title %></h2><% section.paragraphs.forEach((paragraph) => { %><p><%= paragraph %></p><% }) %><% if (section.items) { %><ul><% section.items.forEach((item) => { %><li><%= item %></li><% }) %></ul><% } %></div>
+      </section>
+    <% }) %>
+  </article>
+</section>
