@@ -59,18 +59,17 @@ func main() {
 			writeJSON(w, http.StatusOK, item)
 		}
 	})
-	var syncing atomic.Bool
+	var catalogBusy atomic.Bool
+	registerProductEditor(mux, store, &catalogBusy)
 	mux.HandleFunc("POST /api/sync/products", func(w http.ResponseWriter, r *http.Request) {
-		origin := r.Header.Get("Origin")
-		if origin != "" && origin != "http://127.0.0.1:3003" && origin != "http://localhost:3003" {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "Недозволене джерело запиту."})
+		if !allowMutation(w, r) {
 			return
 		}
-		if !syncing.CompareAndSwap(false, true) {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "Синхронізація вже триває."})
+		if !catalogBusy.CompareAndSwap(false, true) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "Оновлення каталогу вже триває. Спробуйте пізніше."})
 			return
 		}
-		defer syncing.Store(false)
+		defer catalogBusy.Store(false)
 		client, err := woocommerce.New(os.Getenv("WORDPRESS_URL"), os.Getenv("WC_CONSUMER_KEY"), os.Getenv("WC_CONSUMER_SECRET"))
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Не налаштовано доступ до WooCommerce."})

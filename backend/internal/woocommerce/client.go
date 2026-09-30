@@ -2,9 +2,7 @@ package woocommerce
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -95,7 +93,7 @@ type Client struct {
 
 func New(baseURL, key, secret string) (*Client, error) {
 	if key == "" || secret == "" {
-		return nil, fmt.Errorf("WooCommerce read credentials are required")
+		return nil, fmt.Errorf("WooCommerce credentials are required")
 	}
 	base, err := url.Parse(baseURL)
 	if err != nil || base.Scheme == "" || base.Host == "" {
@@ -108,31 +106,13 @@ func New(baseURL, key, secret string) (*Client, error) {
 }
 
 func (c *Client) page(ctx context.Context, route string, page int, out any) error {
-	u := *c.base
-	u.Path = strings.TrimRight(u.Path, "/") + "/index.php"
-	q := u.Query()
-	q.Set("rest_route", route)
+	q := url.Values{}
 	q.Set("per_page", "100")
 	q.Set("page", strconv.Itoa(page))
 	if route == "/wc/v3/products" || strings.HasSuffix(route, "/variations") {
 		q.Set("status", "any")
 	}
-	u.RawQuery = q.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return err
-	}
-	req.SetBasicAuth(c.key, c.secret)
-	req.Header.Set("Accept", "application/json")
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("WooCommerce %s page %d returned HTTP %d", route, page, resp.StatusCode)
-	}
-	return json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(out)
+	return c.request(ctx, http.MethodGet, route, q, nil, out)
 }
 
 func (c *Client) Categories(ctx context.Context) ([]Category, error) {

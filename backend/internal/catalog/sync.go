@@ -30,31 +30,9 @@ func (s Store) Sync(ctx context.Context, data woocommerce.Catalog) (SyncResult, 
 		return SyncResult{}, err
 	}
 	defer tx.Rollback(ctx)
-	categoryIDs := make(map[int64]int64, len(data.Categories))
-	for _, source := range data.Categories {
-		var id int64
-		err = tx.QueryRow(ctx, `INSERT INTO categories (source_id, slug, name, description, image_url, sort_order)
-			VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (source_id) DO UPDATE SET
-			slug=EXCLUDED.slug, name=EXCLUDED.name, description=EXCLUDED.description,
-			image_url=EXCLUDED.image_url, sort_order=EXCLUDED.sort_order RETURNING id`,
-			wcID(source.ID), source.Slug, source.Name, source.Description, source.Image.Src, source.MenuOrder).Scan(&id)
-		if err != nil {
-			return SyncResult{}, fmt.Errorf("category %d: %w", source.ID, err)
-		}
-		categoryIDs[source.ID] = id
-	}
-	for _, source := range data.Categories {
-		var parent any
-		if source.Parent != 0 {
-			id, ok := categoryIDs[source.Parent]
-			if !ok {
-				return SyncResult{}, fmt.Errorf("category %d has unknown parent %d", source.ID, source.Parent)
-			}
-			parent = id
-		}
-		if _, err = tx.Exec(ctx, "UPDATE categories SET parent_id=$1 WHERE id=$2", parent, categoryIDs[source.ID]); err != nil {
-			return SyncResult{}, err
-		}
+	categoryIDs, err := syncCategories(ctx, tx, data.Categories)
+	if err != nil {
+		return SyncResult{}, err
 	}
 	result := SyncResult{Categories: len(data.Categories), Products: len(data.Products), SyncedAt: time.Now().UTC()}
 	seenProducts := make([]string, 0, len(data.Products))
@@ -75,6 +53,53 @@ func (s Store) Sync(ctx context.Context, data woocommerce.Catalog) (SyncResult, 
 		return SyncResult{}, err
 	}
 	return result, nil
+}
+
+// RefreshProduct updates one source product without archiving the rest of the catalog.
+func (s Store) RefreshProduct(ctx context.Context, item woocommerce.ProductWithVariations, categories []woocommerce.Category) error {
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	ids, err := syncCategories(ctx, tx, categories)
+	if err != nil {
+		return err
+	}
+	if _, err = syncProduct(ctx, tx, item, ids); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func syncCategories(ctx context.Context, tx pgx.Tx, categories []woocommerce.Category) (map[int64]int64, error) {
+	categoryIDs := make(map[int64]int64, len(categories))
+	for _, source := range categories {
+		var id int64
+		err := tx.QueryRow(ctx, `INSERT INTO categories (source_id, slug, name, description, image_url, sort_order)
+			VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (source_id) DO UPDATE SET
+			slug=EXCLUDED.slug, name=EXCLUDED.name, description=EXCLUDED.description,
+			image_url=EXCLUDED.image_url, sort_order=EXCLUDED.sort_order RETURNING id`,
+			wcID(source.ID), source.Slug, source.Name, source.Description, source.Image.Src, source.MenuOrder).Scan(&id)
+		if err != nil {
+			return nil, fmt.Errorf("category %d: %w", source.ID, err)
+		}
+		categoryIDs[source.ID] = id
+	}
+	for _, source := range categories {
+		var parent any
+		if source.Parent != 0 {
+			id, ok := categoryIDs[source.Parent]
+			if !ok {
+				return nil, fmt.Errorf("category %d has unknown parent %d", source.ID, source.Parent)
+			}
+			parent = id
+		}
+		if _, err := tx.Exec(ctx, "UPDATE categories SET parent_id=$1 WHERE id=$2", parent, categoryIDs[source.ID]); err != nil {
+			return nil, err
+		}
+	}
+	return categoryIDs, nil
 }
 
 func syncProduct(ctx context.Context, tx pgx.Tx, item woocommerce.ProductWithVariations, categories map[int64]int64) (int, error) {
