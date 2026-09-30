@@ -1,0 +1,13 @@
+BEGIN;
+DROP TABLE related_products;
+DROP TABLE product_images;
+DROP TABLE variant_stock;
+DROP TABLE variant_attribute_values;
+DROP TABLE variants;
+DROP TABLE product_attribute_values;
+DROP TABLE attribute_values;
+DROP TABLE attributes;
+DROP TABLE product_categories;
+DROP TABLE products;
+DROP TABLE categories;
+COMMIT;
