@@ -9,7 +9,7 @@ export function sectionHeader(title, action = '') {
 }
 
 export function productIdentity(product, sub = product.sku) {
-  return `<div class="product-identity"><span class="product-thumb"><img src="${product.image}" alt="" loading="lazy"></span><span><strong>${escapeHtml(product.name)}</strong><small>${escapeHtml(sub)}</small></span></div>`;
+  return `<div class="product-identity"><span class="product-thumb">${product.image ? `<img src="${escapeHtml(product.image)}" alt="" loading="lazy">` : icon('box', 18)}</span><span><strong>${escapeHtml(product.name)}</strong><small>${escapeHtml(sub)}</small></span></div>`;
 }
 
 export function customerIdentity(customer) {

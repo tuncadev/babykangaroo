@@ -1,0 +1,9 @@
+{
+  "name": "babykangaroo-backend",
+  "private": true,
+  "scripts": {
+    "build": "go build -o dist/babykangaroo-server ./cmd/server",
+    "dev": "go run ./cmd/server",
+    "migrate": "go run ./cmd/migrate"
+  }
+}

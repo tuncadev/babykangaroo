@@ -34,6 +34,7 @@ type Product struct {
 
 type Category struct {
 	ID          int64
+	SourceID    *string
 	ParentID    *int64
 	Slug        string
 	Name        string

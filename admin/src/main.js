@@ -16,6 +16,8 @@ const app = document.querySelector('#app');
 const state = {
   page: 'dashboard', search: '', filter: 'Усі', selectedProduct: null, selectedOrder: null,
   modal: null, payments: { mono: false, liqpay: false }, menuOpen: false,
+  products: [], productsLoading: false, productsError: '', productsLoaded: false,
+  productDetail: null, detailLoading: false, syncingProducts: false,
 };
 
 const pages = {
@@ -35,7 +37,59 @@ function render() {
   app.innerHTML = shell(state.page, pages[state.page](state)) + modal(state.modal);
   document.body.classList.toggle('menu-open', state.menuOpen);
   document.body.classList.toggle('overlay-open', Boolean(state.modal || state.selectedProduct || state.selectedOrder));
-  document.title = `${labels[state.page]} — BabyKangaroo Admin (прототип)`;
+  document.title = `${labels[state.page]} — BabyKangaroo Admin${state.page === 'products' ? '' : ' (прототип)'}`;
+}
+
+async function api(path, options) {
+  const response = await fetch(path, { ...options, headers: { Accept: 'application/json', ...options?.headers } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `API: HTTP ${response.status}`);
+  return data;
+}
+
+async function loadProducts() {
+  state.productsLoading = true;
+  state.productsError = '';
+  render();
+  try {
+    state.products = await api('/api/products');
+    state.productsLoaded = true;
+  } catch (error) {
+    state.productsError = error.message;
+  } finally {
+    state.productsLoading = false;
+    render();
+  }
+}
+
+async function loadProductDetail(id) {
+  state.productDetail = null;
+  state.detailLoading = true;
+  render();
+  try {
+    const detail = await api(`/api/products/${id}`);
+    if (state.selectedProduct === id) state.productDetail = detail;
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    state.detailLoading = false;
+    render();
+  }
+}
+
+async function syncProducts() {
+  state.syncingProducts = true;
+  render();
+  try {
+    const result = await api('/api/sync/products', { method: 'POST' });
+    toast(`Синхронізовано ${result.products} товарів і ${result.variants} варіантів.`);
+    await loadProducts();
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    state.syncingProducts = false;
+    render();
+  }
 }
 
 function toast(message) {
@@ -51,6 +105,7 @@ function resetPageState() {
   state.search = '';
   state.filter = 'Усі';
   state.selectedProduct = null;
+  state.productDetail = null;
   state.selectedOrder = null;
   state.modal = null;
   state.menuOpen = false;
@@ -61,6 +116,7 @@ window.addEventListener('hashchange', () => {
   state.selectedOrder = pendingOrder;
   pendingOrder = null;
   render();
+  if (state.page === 'products' && !state.productsLoaded) loadProducts();
   window.scrollTo(0, 0);
 });
 
@@ -102,7 +158,7 @@ app.addEventListener('click', (event) => {
     event.preventDefault();
     state.selectedProduct = Number(target.dataset.product);
     state.selectedOrder = null;
-    render();
+    loadProductDetail(state.selectedProduct);
     return;
   }
   if (target.dataset.order) {
@@ -119,8 +175,10 @@ app.addEventListener('click', (event) => {
   }
   const action = target.dataset.action;
   if (action === 'menu') state.menuOpen = true;
+  else if (action === 'sync-products') { if (!state.syncingProducts) syncProducts(); return; }
+  else if (action === 'reload-products') { loadProducts(); return; }
   else if (action === 'close-menu') state.menuOpen = false;
-  else if (action === 'close-detail') { state.selectedProduct = null; state.selectedOrder = null; }
+  else if (action === 'close-detail') { state.selectedProduct = null; state.productDetail = null; state.selectedOrder = null; }
   else if (action === 'close-modal') {
     if (target.classList.contains('modal-overlay') && event.target !== target) return;
     state.modal = null;
@@ -138,6 +196,7 @@ document.addEventListener('keydown', (event) => {
   if (state.modal || state.selectedProduct || state.selectedOrder || state.menuOpen) {
     state.modal = null;
     state.selectedProduct = null;
+    state.productDetail = null;
     state.selectedOrder = null;
     state.menuOpen = false;
     render();
@@ -145,3 +204,4 @@ document.addEventListener('keydown', (event) => {
 });
 
 render();
+if (state.page === 'products') loadProducts();
