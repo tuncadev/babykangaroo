@@ -11,6 +11,8 @@
   supplier.py new create BUNDLE --confirm ID   create identical drafts locally and on the server
   supplier.py new publish KEY... [--confirm ID]   publish priced drafts on both (prints the code first)
   supplier.py rename-option KEY ATTRIBUTE OLD NEW [--confirm ID]   rename an option value on both (undo: swap OLD/NEW)
+  supplier.py addons-plan --ai EXTRACTION.json --workbook X.xlsx   plan moving add-on variations into product add-ons
+  supplier.py addons-migrate ADDONS-PLAN.json --confirm ID          DB backups, dry run, then server and local
 
 Nothing is changed without the confirmation code from the plan or bundle the owner approved.
 Products are matched by supplier key on both environments, never by post ID.
@@ -193,6 +195,51 @@ def cmd_rename_option(args):
     print(json.dumps({'dry_run': rehearsal, 'applied': results}, ensure_ascii=False))
 
 
+def cmd_addons_plan(args):
+    from addons import plan, report
+    from workbook import load
+    products = plan(Server('plans').export(), json.loads(args.ai.read_text()), load(args.workbook))
+    body = {'source': f'add-on migration from {args.workbook.name}', 'products': products}
+    body['id'] = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
+    folder = BASE / f"addons-{datetime.now():%Y%m%d-%H%M%S}"
+    folder.mkdir(parents=True)
+    (folder / 'addons-plan.json').write_text(json.dumps(body, ensure_ascii=False, indent=1))
+    report(products, body['id'], folder / 'REPORT.md')
+    print(json.dumps({'code': body['id'], 'plan': str(folder / 'addons-plan.json'), 'products': len(products),
+                      'variations_before': sum(p['variations_before'] for p in products),
+                      'variations_after': sum(p['variations_after'] for p in products),
+                      'issues': [i for p in products for i in p['issues']]}, ensure_ascii=False))
+
+
+def cmd_addons_migrate(args):
+    path = args.plan.resolve()
+    body = json.loads(path.read_text())
+    check = {k: v for k, v in body.items() if k != 'id'}
+    if args.confirm != body['id'] or hashlib.sha256(json.dumps(check, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8] != body['id']:
+        raise SystemExit('Confirmation code does not match this add-on plan.')
+    folder = path.parent
+    if (folder / 'receipt-server.json').exists():
+        raise SystemExit('Already migrated (receipt exists).')
+    server, local = Server(f"addons-{body['id']}"), Local()
+    remote_plan = server.put(path, 'addons-plan.json')
+    remote_receipt = f'{server.workdir}/receipt-server.json'
+    rehearsal = {'server': server.wp_eval('addons_migrate.php', remote_plan, remote_receipt, 'dry-run').strip().splitlines()[-1],
+                 'local': local.wp_eval('addons_migrate.php', path, folder / 'receipt-local.json', 'dry-run').strip().splitlines()[-1]}
+    if any(json.loads(r)['refused'] for r in rehearsal.values()):
+        raise SystemExit('Dry run refused some products; nothing was changed.\n' + json.dumps(rehearsal, ensure_ascii=False, indent=1))
+    # Variations are deleted, so both databases are backed up first.
+    stamp = datetime.now().strftime('%Y%m%dT%H%M%S')
+    server._ssh(f"cd /home/citymody/babykangaroo.shop/wp && wp db export - | gzip -9 > ../backups/db/before-addons-{stamp}.sql.gz")
+    backups = HERE.parents[1] / '.agents/backups/db'
+    backups.mkdir(parents=True, exist_ok=True)
+    subprocess.run(f"wp --path={HERE.parents[1] / 'wp'} db export - | gzip -9 > {backups / f'before-addons-{stamp}.sql.gz'}", shell=True, check=True)
+    results = {'server': server.wp_eval('addons_migrate.php', remote_plan, remote_receipt).strip().splitlines()[-1]}
+    server.get(remote_receipt, folder / 'receipt-server.json')
+    results['local'] = local.wp_eval('addons_migrate.php', path, folder / 'receipt-local.json').strip().splitlines()[-1]
+    print(json.dumps({'backups': f'before-addons-{stamp}.sql.gz (server backups/db, local .agents/backups/db)',
+                      'dry_run': rehearsal, 'applied': results}, ensure_ascii=False))
+
+
 REQUIRED = ('source_id', 'name', 'type', 'categories', 'attributes', 'variants')
 
 
@@ -286,6 +333,12 @@ def main():
     mail.add_argument('--message', help='re-collect this Gmail message ID even if already processed')
     sub.add_parser('catalog').add_argument('--search')
     sub.add_parser('ai-pack').add_argument('workbook', type=Path)
+    addons_plan = sub.add_parser('addons-plan')
+    addons_plan.add_argument('--ai', type=Path, required=True)
+    addons_plan.add_argument('--workbook', type=Path, required=True)
+    addons_migrate = sub.add_parser('addons-migrate')
+    addons_migrate.add_argument('plan', type=Path)
+    addons_migrate.add_argument('--confirm', required=True)
     rename = sub.add_parser('rename-option')
     for name in ('key', 'attribute', 'old', 'new'):
         rename.add_argument(name)
@@ -308,7 +361,7 @@ def main():
     publish.add_argument('keys', nargs='+')
     publish.add_argument('--confirm')
     args = parser.parse_args()
-    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'ai-pack': cmd_ai_pack, 'rename-option': cmd_rename_option, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
+    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'ai-pack': cmd_ai_pack, 'rename-option': cmd_rename_option, 'addons-plan': cmd_addons_plan, 'addons-migrate': cmd_addons_migrate, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
         {'prepare': cmd_new_prepare, 'create': cmd_new_create, 'publish': cmd_new_publish}[args.new_command]
     handler(args)
 

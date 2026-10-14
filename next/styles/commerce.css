@@ -52,3 +52,9 @@
 .bk-wishlist__missing button { text-decoration: underline; }
 @media(max-width:900px) { .bk-cart { grid-template-columns: 1fr; } }
 @media(max-width:600px) { .bk-cart__item { grid-template-columns: 80px minmax(0,1fr); gap: 14px; } .bk-cart__item > img { width: 80px; height: 80px; } .bk-cart__line { grid-column: 2; } .bk-cart__summary { padding: 20px; } .bk-wishlist__missing { align-items: start; } }
+/* Product add-ons: optional paid extras chosen next to the variation. */
+.bk-purchase__addons { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px 4px; margin: 0 0 14px; }
+.bk-purchase__addons legend { font-size: 12px; padding: 0 4px; }
+.bk-purchase .bk-purchase__addon { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
+.bk-purchase .bk-purchase__addon input { width: 18px; min-height: 18px; height: 18px; max-width: none; padding: 0; accent-color: var(--ink); }
+.bk-purchase__addon strong { font-weight: 600; white-space: nowrap; }

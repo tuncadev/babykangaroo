@@ -30,7 +30,9 @@ export async function POST(request: NextRequest) {
     switch (input.action) {
       case 'add':
         if (!Number.isSafeInteger(input.id) || input.id < 1 || !quantityValid || !Array.isArray(input.variation) || input.variation.length > 30 || input.variation.some((v: any) => typeof v?.attribute !== 'string' || typeof v?.value !== 'string' || v.attribute.length > 200 || v.value.length > 500)) throw new CartError(400, 'Оберіть товар, параметри та кількість.');
-        path = '/add-item'; body = { id: input.id, quantity: input.quantity, variation: input.variation.map((v: any) => ({ attribute: v.attribute, value: v.value })) }; break;
+        if (input.addons !== undefined && (!Array.isArray(input.addons) || input.addons.length > 20 || input.addons.some((a: any) => typeof a !== 'string' || !/^[a-z0-9%_-]{1,200}$/i.test(a)))) throw new CartError(400, 'Некоректні додаткові опції.');
+        // Only add-on IDs are sent; WooCommerce prices them from the product's own data.
+        path = '/add-item'; body = { id: input.id, quantity: input.quantity, variation: input.variation.map((v: any) => ({ attribute: v.attribute, value: v.value })), ...(input.addons?.length ? { bk_addons: input.addons } : {}) }; break;
       case 'update': case 'remove':
         if (typeof input.key !== 'string' || !/^[a-f0-9]{32}$/.test(input.key) || (input.action === 'update' && !quantityValid)) throw new CartError(400, 'Некоректний рядок кошика.');
         path = input.action === 'update' ? '/update-item' : '/remove-item'; body = { key: input.key, ...(input.action === 'update' ? { quantity: input.quantity } : {}) }; break;

@@ -50,6 +50,8 @@
 /wp/wp-content/mu-plugins/*
 !/wp/wp-content/mu-plugins/babykangaroo-product-source.php
 !/wp/wp-content/mu-plugins/babykangaroo-product-source/
+!/wp/wp-content/mu-plugins/babykangaroo-addons.php
+!/wp/wp-content/mu-plugins/babykangaroo-addons/
 
 # Migration implementation is source; migration plans and receipts are not.
 /scripts/categories/plan.json

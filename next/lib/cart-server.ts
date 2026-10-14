@@ -20,6 +20,7 @@ export function cartView(data: Record<string, any>): Cart {
       key: item.key, id: item.id, name: plain(item.name), quantity: item.quantity,
       image: item.images?.[0]?.thumbnail || item.images?.[0]?.src || '',
       variation: (item.variation ?? []).map((attribute: { attribute: string; value: string }) => ({ attribute: plain(attribute.attribute), value: plain(attribute.value) })),
+      details: (item.item_data ?? []).map((detail: { key?: string; name?: string; value: string; display?: string }) => ({ key: plain(detail.key ?? detail.name ?? ''), value: plain(detail.display || detail.value || '') })),
       minimum: item.quantity_limits?.minimum ?? 1, maximum: item.quantity_limits?.maximum ?? 9999,
       multiple: item.quantity_limits?.multiple_of ?? 1, editable: item.quantity_limits?.editable ?? true,
       unitPrice: item.prices.price,

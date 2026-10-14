@@ -14,7 +14,7 @@ SSH_HOST = 'babykangaroo'
 SERVER_ROOT = '/home/citymody/babykangaroo.shop'
 SERVER_TOOLS = f'{SERVER_ROOT}/deploy-state/supplier'
 # PHP tools shipped to the server with every run (operational scripts, not served application code).
-TOOLS = [HERE / 'export.php', HERE / 'apply.php', HERE / 'rollback.php', HERE / 'products.php', HERE / 'rename_option.php',
+TOOLS = [HERE / 'export.php', HERE / 'apply.php', HERE / 'rollback.php', HERE / 'products.php', HERE / 'rename_option.php', HERE / 'addons_migrate.php',
          ROOT / 'scripts/viorina-import/CatalogImporter.php', ROOT / 'scripts/viorina-import/MediaImporter.php']
 
 
