@@ -109,7 +109,7 @@ chmod 600 shared/next.env.production
 RewriteEngine On
 RewriteBase /
 # Always with a trailing slash: admin menu links are relative and would otherwise resolve to the site root.
-RewriteRule ^$ADMIN_SLUG\$ /$ADMIN_SLUG/ [R=301,L]
+RewriteRule ^$ADMIN_SLUG\$ $WP_URL/$ADMIN_SLUG/ [R=301,L]
 RewriteRule ^$ADMIN_SLUG/\$ wp-admin/index.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/login/?\$ wp-login.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/(.+)\$ wp-admin/\$1 [END,QSA]
