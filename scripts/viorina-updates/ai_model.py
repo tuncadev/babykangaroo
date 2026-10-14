@@ -26,9 +26,12 @@ Per shop product (`parent_key` from the catalog) write one model:
   catalog) that select it; `cost` = wholesale (гурт/опт), `retail` = retail (роздріб). Each is
   `{"cell": "Sheet!G25", "value": 6700}`, or `null` if the list has no such price. Every shop
   variation must match exactly one base entry. A 2-D grid (e.g. height × width) is one entry per cell.
-- `addons`: option surcharges added on top of the base (side guard, mattress, LED, pillow, mechanism…),
-  same format, with `when` naming the option value that adds it. Options that do not change the
-  price (colours, "Без …") need no entry.
+- `addons`: prices of the product's **add-ons** listed in the catalog ("Add-ons" lines: id, label,
+  condition). One entry per add-on price: `{"addon": "<id>", "when": {<condition, e.g. size>},
+  "cost": {...}, "retail": {...} | null}`. Copy `when` exactly from the catalog's add-on condition
+  (empty `{}` when it has none). A surcharge that is still a shop *attribute* (not an add-on) uses
+  `when` naming that attribute value instead of `addon`. Options that do not change the price
+  (colours, "Без …") need no entry.
 - `discontinued`: rows or cells stating the item is no longer manufactured («Знято», «не
   виготовляється», …) as `{"when": {...}, "cell": "...", "text": "..."}`. Stock remarks do not count.
 - `status`: "priced", "discontinued", or "not_in_list" (product absent from this list).
@@ -60,7 +63,7 @@ def norm(text):
     return re.sub(r'\s+', ' ', str(text)).strip().lower()
 
 
-def pack(book, items, folder):
+def pack(book, items, folder, addons=None):
     """Write the AI's reading material: sheets as cell-referenced tables plus the shop catalog."""
     sheets_dir = folder / 'sheets'
     sheets_dir.mkdir(parents=True, exist_ok=True)
@@ -89,6 +92,10 @@ def pack(book, items, folder):
         lines += [f"## {variations[0]['parent_name']}", f"- key: `{key}`; status: {variations[0]['parent_status']}; "
                   f"variations: {len(variations)}; retail: {span(prices)}; cost: {span(costs)}"]
         lines += [f'- {name}: ' + ' / '.join(f'`{v}`' for v in sorted(vals)) for name, vals in sorted(values.items())]
+        for addon in (addons or {}).get(key, []):
+            for entry in addon['prices']:
+                condition = json.dumps(entry.get('when') or {}, ensure_ascii=False)
+                lines.append(f"- Add-on `{addon['id']}` ({addon['label']}), condition `{condition}`: retail {entry['price']}, cost {entry.get('cost', '—')}")
         lines.append('')
     (folder / 'catalog.md').write_text('\n'.join(lines))
     (folder / 'INSTRUCTIONS.md').write_text(INSTRUCTIONS)
@@ -156,7 +163,8 @@ class ModelCheck:
         bases = [b for b in model.get('base', []) if self._matches(b.get('when', {}), attrs)]
         if len(bases) != 1:
             return {'issue': f'AI model matches {len(bases)} base prices for this variation', 'notes': model.get('notes', []), 'confirm': model.get('confirm', [])}
-        parts = bases + [a for a in model.get('addons', []) if self._matches(a.get('when', {}), attrs)]
+        # Add-ons stored as product add-ons ("addon" key) are priced separately, not into the variation.
+        parts = bases + [a for a in model.get('addons', []) if 'addon' not in a and self._matches(a.get('when', {}), attrs)]
         result = {'cells': [], 'notes': model.get('notes', []), 'confirm': model.get('confirm', [])}
         for field in ('cost', 'retail'):
             readings = [p.get(field) for p in parts]
@@ -166,6 +174,21 @@ class ModelCheck:
                 result[field] = sum((r['actual'] for r in readings), Decimal(0))
                 result['cells'] += [r['cell'] for r in readings]
         return result
+
+    def addon_reading(self, parent_key, addon_id, when):
+        """Verified AI reading for one stored add-on price: {'cost', 'retail', 'cells'} or None."""
+        model = self.models.get(parent_key) or {}
+        target = {norm(k): norm(v) for k, v in (when or {}).items()}
+        for entry in model.get('addons', []):
+            if entry.get('addon') == addon_id and {norm(k): norm(v) for k, v in entry.get('when', {}).items()} == target:
+                result = {'cells': []}
+                for field in ('cost', 'retail'):
+                    reading = entry.get(field)
+                    result[field] = reading['actual'] if reading and reading.get('verified') else None
+                    if reading and reading.get('verified'):
+                        result['cells'].append(reading['cell'])
+                return result
+        return None
 
     def coverage(self):
         modelled = set(self.models)

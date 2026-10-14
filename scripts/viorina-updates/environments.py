@@ -33,7 +33,10 @@ class Environment:
         raise NotImplementedError
 
     def export(self):
-        return {item['key']: item for item in json.loads(self.wp_eval('export.php'))['items']}
+        """Supplier items by key; product add-ons (parent key -> add-ons) are kept on self.addons."""
+        data = json.loads(self.wp_eval('export.php'))
+        self.addons = data.get('addons') or {}
+        return {item['key']: item for item in data['items']}
 
 
 class Local(Environment):

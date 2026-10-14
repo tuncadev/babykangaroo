@@ -41,4 +41,12 @@ foreach ($ids as $id) {
         'pricing' => get_post_meta($id, '_bk_viorina_pricing', true) ?: null,
     ];
 }
-echo wp_json_encode(['exported_at' => gmdate('c'), 'items' => $items], JSON_UNESCAPED_UNICODE);
+// Product add-ons (babykangaroo-addons), by parent supplier key.
+$addons = [];
+foreach (get_posts(['post_type' => 'product', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_bk_addons']) as $id) {
+    $value = get_post_meta($id, '_bk_addons', true);
+    if (is_array($value) && $value) {
+        $addons[get_post_meta($id, '_bk_viorina_key', true)] = $value;
+    }
+}
+echo wp_json_encode(['exported_at' => gmdate('c'), 'items' => $items, 'addons' => (object) $addons], JSON_UNESCAPED_UNICODE);

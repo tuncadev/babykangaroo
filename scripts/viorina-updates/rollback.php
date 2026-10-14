@@ -20,6 +20,15 @@ $restoreMeta = static function (WC_Product $product, string $key, $value): void 
 };
 
 foreach ($receipt['applied'] as $entry) {
+    if (($entry['action'] ?? '') === 'update_addon') { // Restore the product's whole add-on list.
+        $product = wc_get_product($entry['id']);
+        if ($product) {
+            $product->update_meta_data('_bk_addons', $entry['before_addons']);
+            $product->save();
+            $restored++;
+        }
+        continue;
+    }
     $product = wc_get_product($entry['id']);
     $after = $entry['after'];
     if (! $product || $money($product->get_regular_price()) !== $after['regular_price']

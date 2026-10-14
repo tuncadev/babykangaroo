@@ -27,7 +27,54 @@ $byKey = static function (string $key): int {
 $receipt = ['plan_id' => $plan['id'], 'environment' => $env, 'started_at' => gmdate('c'),
     'use_suggested' => $useSuggested, 'applied' => [], 'skipped' => []];
 
+// Product add-on prices (babykangaroo-addons) live on the parent product's `_bk_addons`.
+$applyAddon = static function (array $change) use ($env, $money, $dryRun, $useSuggested, $plan, &$receipt): void {
+    $ids = get_posts(['post_type' => 'product', 'post_status' => 'any', 'fields' => 'ids', 'posts_per_page' => 2,
+        'meta_key' => '_bk_viorina_key', 'meta_value' => $change['parent_key']]);
+    $product = count($ids) === 1 ? wc_get_product($ids[0]) : null;
+    $planned = $change['current'][$env] ?? null;
+    $addons = $product ? $product->get_meta('_bk_addons') : null;
+    if (! $product || ! $planned || ! is_array($addons)) {
+        $receipt['skipped'][] = [$change['key'], 'add-on product not found'];
+        return;
+    }
+    foreach ($addons as $a => $addon) {
+        foreach ($addon['prices'] as $p => $entry) {
+            if ($addon['id'] !== $change['addon']['id'] || ($entry['when'] ?? []) != $change['addon']['when']) {
+                continue;
+            }
+            if ($money($entry['price'] ?? null) !== $money($planned['regular_price']) || $money($entry['cost'] ?? null) !== $money($planned['cost'])) {
+                $receipt['skipped'][] = [$change['key'], 'changed since planning'];
+                return;
+            }
+            $new = $change['new'] ?? [];
+            if ($useSuggested && empty($new['regular_price']) && ! empty($change['suggested_regular_price'])) {
+                $new['regular_price'] = $change['suggested_regular_price'];
+            }
+            $before = $addons;
+            if (isset($new['regular_price'])) { $addons[$a]['prices'][$p]['price'] = $new['regular_price']; }
+            if (isset($new['cost'])) { $addons[$a]['prices'][$p]['cost'] = $new['cost']; }
+            $cells = [];
+            foreach ($change['evidence'] ?? [] as $cell) {
+                $cells[isset($cells['cost']) ? 'retail' : 'cost'] = $cell; // script cells are listed cost first, then retail
+            }
+            if ($cells) { $addons[$a]['prices'][$p]['cells'] = $cells + ($entry['cells'] ?? []); }
+            if (! $dryRun) {
+                (new \BabyKangaroo\Addons\AddonRepository())->save($product, $addons);
+            }
+            $receipt['applied'][] = ['id' => $product->get_id(), 'key' => $change['key'], 'action' => 'update_addon',
+                'before_addons' => $before, 'after' => ['regular_price' => $new['regular_price'] ?? $entry['price'], 'cost' => $new['cost'] ?? ($entry['cost'] ?? null)]];
+            return;
+        }
+    }
+    $receipt['skipped'][] = [$change['key'], 'add-on price entry not found'];
+};
+
 foreach ($plan['changes'] as $change) {
+    if ($change['action'] === 'update_addon') {
+        $applyAddon($change);
+        continue;
+    }
     $key = $change['key'];
     $planned = $change['current'][$env] ?? null;
     $id = $byKey($key);

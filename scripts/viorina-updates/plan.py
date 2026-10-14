@@ -338,6 +338,75 @@ def combine(item, script, ai, have_ai):
     return entry
 
 
+def addon_key(parent_key, addon_id, when):
+    return f"{parent_key}#addon:{addon_id}#{json.dumps(when or {}, sort_keys=True, ensure_ascii=False)}"
+
+
+def addon_snapshot(entry):
+    return {'regular_price': money(Decimal(str(entry['price'])), True) if entry.get('price') not in (None, '') else None,
+            'cost': money(Decimal(str(entry['cost'])), False) if entry.get('cost') not in (None, '') else None,
+            'stock_status': 'instock'}
+
+
+def addon_entries(server, addons, layout, check):
+    """Price changes for stored product add-ons: AI reading vs the add-on's recorded source cells."""
+    names = {i['parent_key']: (i['parent_name'], i['parent_status']) for i in server.values()}
+    entries = []
+    for parent_key, product_addons in addons.items():
+        for addon in product_addons:
+            for stored in addon['prices']:
+                when, cells = stored.get('when') or {}, stored.get('cells') or {}
+                current = addon_snapshot(stored)
+                script = {'cells': []}
+                for field, cell_field, retail in (('cost', 'cost', False), ('regular_price', 'retail', True)):
+                    target = layout.new_ref(cells[cell_field]) if cells.get(cell_field) else None
+                    value = layout.value(layout.new, target) if target else None
+                    script[field] = price(Decimal(str(value)), retail) if is_number(value) else None
+                    if target and is_number(value):
+                        script['cells'].append(target)
+                ai = check.addon_reading(parent_key, addon['id'], when) if check else None
+                if ai:
+                    ai = {'regular_price': price(ai['retail'], True) if ai.get('retail') is not None else None,
+                          'cost': price(ai['cost'], False) if ai.get('cost') is not None else None, 'cells': ai['cells']}
+                name, status = names.get(parent_key, (parent_key, ''))
+                entry = {'key': addon_key(parent_key, addon['id'], when), 'parent_key': parent_key, 'parent_name': name,
+                         'parent_status': status, 'sku': '', 'options': f"Add-on: {addon['label']} {' '.join(when.values())}".strip(),
+                         'readings': {'script': script, 'ai': ai}, 'flags': [], 'notes': [], 'action': 'update_addon',
+                         'addon': {'id': addon['id'], 'when': when}}
+                new, conflicts = {}, {}
+                for field in ('regular_price', 'cost'):
+                    s, a = script.get(field), (ai or {}).get(field)
+                    if s is not None and a is not None and not same(s, a):
+                        conflicts[field] = {'script': s, 'ai': a}
+                    elif s is not None or a is not None:
+                        value = s if s is not None else a
+                        if (s is None or a is None) and not same(value, current[field]):
+                            entry['flags'].append(f"{'AI' if s is None else 'script'} reading only for add-on {field}")
+                        new[field] = value
+                if not check:
+                    entry['flags'].append('no AI reading (script only)')
+                changed = {f: v for f, v in new.items() if v is not None and not same(v, current[f])}
+                retail_missing = 'regular_price' not in new and 'regular_price' not in conflicts
+                cost_changed = 'cost' in changed and current['cost'] and current['regular_price']
+                if not changed and not conflicts:
+                    continue
+                entry['flags'] += unusual(current, changed)
+                entry['new'], entry['evidence'] = changed, script['cells'] or (ai or {}).get('cells', [])
+                if conflicts:
+                    entry['category'], entry['conflicts'] = 'conflict', conflicts
+                elif retail_missing and cost_changed:
+                    # Add-on retail is not in the list: keep the owner's price unless the suggestion is approved.
+                    entry['category'] = 'decision'
+                    entry['notes'].append('add-on selling price not in this list; current price kept unless suggested prices are approved')
+                    entry['suggested_regular_price'] = price(Decimal(current['regular_price']) * Decimal(changed['cost']) / Decimal(current['cost']), True)
+                elif entry['flags']:
+                    entry['category'] = 'check'
+                else:
+                    entry['category'] = 'ready'
+                entries.append(entry)
+    return entries
+
+
 def from_changes(document, server):
     """Validate an agent-written changes file (prices or discontinuations stated in an email)."""
     entries, rejected = [], list(document.get('unmatched', []))
@@ -374,9 +443,19 @@ def from_changes(document, server):
     return entries, rejected
 
 
-def attach_current(entries, server, local):
+def attach_current(entries, server, local, addons=None):
     """Record each environment's current values; apply.php refuses items that changed afterwards."""
+    addons = addons or {}
     for entry in entries:
+        if entry['action'] == 'update_addon':
+            entry['current'] = {}
+            for env in ('server', 'local'):
+                for addon in addons.get(env, {}).get(entry['parent_key'], []):
+                    for stored in addon['prices'] if addon['id'] == entry['addon']['id'] else []:
+                        if (stored.get('when') or {}) == entry['addon']['when']:
+                            entry['current'][env] = addon_snapshot(stored)
+            entry['drift'] = entry['current'].get('server') != entry['current'].get('local')
+            continue
         entry['current'] = {env: snapshot(items[entry['key']]) for env, items in (('server', server), ('local', local))
                             if entry['key'] in items}
         entry['drift'] = entry['current'].get('server') != entry['current'].get('local')
@@ -471,7 +550,9 @@ def main():
     parser.add_argument('--warning', action='append', default=[], help='Message-level warning shown at the top of the report')
     args = parser.parse_args()
     from environments import Local, Server
-    server, local = Server('plans').export(), Local().export()
+    server_env, local_env = Server('plans'), Local()
+    server, local = server_env.export(), local_env.export()
+    addons = {'server': server_env.addons, 'local': local_env.addons}
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     added = removed = marked = []
     extra = {}
@@ -501,6 +582,7 @@ def main():
                 if script and script.get('notes'):
                     entry['notes'] += [f'script: {n}' for n in script['notes']]
                 entries.append(entry)
+        entries += addon_entries(server, server_env.addons, layout, check)
         rejected = []
         out = args.workbook.resolve().parent / f'plan-{args.workbook.stem}'
         label = args.source or f'price list {args.workbook.name}'
@@ -514,7 +596,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     plan = {'source': label, 'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'items_checked': {'server': len(server), 'local': len(local)}, 'warnings': args.warning, **extra,
-            'changes': attach_current(entries, server, local), 'added_rows': added, 'missing_rows': removed, 'rejected': rejected}
+            'changes': attach_current(entries, server, local, addons), 'added_rows': added, 'missing_rows': removed, 'rejected': rejected}
     plan['id'] = plan_id(plan)
     (out / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1, default=str))
     write_csv(plan, out / 'changes.csv')

@@ -76,7 +76,7 @@ final class CartIntegration
         $offered = $this->repository->offered(wc_get_product($item['variation_id'] ?: $item['product_id']));
         foreach ($item['bk_addons'] as $id) {
             if (isset($offered[$id])) {
-                $data[] = ['key' => 'Додатково', 'value' => $offered[$id]['label'] . ' (+' . wp_strip_all_tags(wc_price($offered[$id]['price'])) . ')'];
+                $data[] = ['key' => 'Додатково', 'value' => $offered[$id]['label'] . ' (+' . self::money($offered[$id]['price']) . ')'];
             }
         }
         return $data;
@@ -91,11 +91,17 @@ final class CartIntegration
         $lines = [];
         foreach ($values['bk_addons'] as $id) {
             if (isset($offered[$id])) {
-                $lines[] = $offered[$id]['label'] . ' (+' . $offered[$id]['price'] . ' ' . get_woocommerce_currency() . ')';
+                $lines[] = $offered[$id]['label'] . ' (+' . self::money($offered[$id]['price']) . ')';
             }
         }
         $orderItem->add_meta_data('Додатково', implode('; ', $lines));
         $orderItem->add_meta_data('_bk_addons', $values['bk_addons']);
+    }
+
+    /** Whole hryvnias, Ukrainian grouping: 3 380 ₴ (owner rule: no kopecks). */
+    private static function money(float $amount): string
+    {
+        return number_format(ceil(round($amount, 6)), 0, '', "\u{00A0}") . "\u{00A0}₴";
     }
 
     /** Options endpoint: list the add-ons offered for each variation. */

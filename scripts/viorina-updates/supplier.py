@@ -67,7 +67,8 @@ def cmd_ai_pack(args):
     from ai_model import pack
     from workbook import load
     folder = args.workbook.resolve().parent / f'plan-{args.workbook.stem}' / 'ai'
-    pack(load(args.workbook), Server('plans').export(), folder)
+    server = Server('plans')
+    pack(load(args.workbook), server.export(), folder, server.addons)
     print(json.dumps({'ai_folder': str(folder), 'read': ['INSTRUCTIONS.md', 'catalog.md', 'sheets/'],
                       'write': str(folder / 'extraction.json'),
                       'then': f'supplier.py plan --workbook {args.workbook} --ai {folder / "extraction.json"}'}, ensure_ascii=False))
