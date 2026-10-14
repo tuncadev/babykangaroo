@@ -24,11 +24,11 @@ set +a
 
 core_version="$(wp --path="$LOCAL_WP" core version)"
 plugins="$(wp --path="$LOCAL_WP" plugin list --status=active,inactive --field=name --format=csv |
-  while read -r name; do printf '%s:%s ' "$name" "$(wp --path="$LOCAL_WP" plugin get "$name" --field=version)"; done)"
+  while read -r name; do printf '%s:%s ' "$name" "$(wp --path="$LOCAL_WP" plugin get "$name" --field=version </dev/null)"; done)"
 table_prefix="$(wp --path="$LOCAL_WP" config get table_prefix)"
 
 # Secrets travel on stdin only; the remote script reads them before anything else.
 scp -q "$ROOT/deploy/server/setup.sh" "$HOST:$APP_ROOT/setup.sh.tmp"
 printf '%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" |
-  ssh "$HOST" bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins"
+  ssh "$HOST" "$(printf '%q ' bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins")"  # ssh joins args; quote for the remote shell
 ssh "$HOST" rm -f "$APP_ROOT/setup.sh.tmp"

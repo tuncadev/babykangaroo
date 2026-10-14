@@ -35,7 +35,7 @@ wp --path="$LOCAL_WP" db export - --exclude_tables="$(wp --path="$LOCAL_WP" db p
 echo "Uploading…"
 scp -q "$dump" "$HOST:$APP_ROOT/deploy-incoming/db-$stamp.sql.gz"
 scp -q "$ROOT/deploy/server/sync-db.sh" "$HOST:$APP_ROOT/deploy-state/sync-db.sh"
-ssh "$HOST" bash "$APP_ROOT/deploy-state/sync-db.sh" "$APP_ROOT" "$stamp" "$REPLACEMENTS"
+ssh "$HOST" "$(printf '%q ' bash "$APP_ROOT/deploy-state/sync-db.sh" "$APP_ROOT" "$stamp" "$REPLACEMENTS")"  # ssh joins args; quote for the remote shell
 
 echo "Syncing media and translations (no deletions)…"
 rsync -az --exclude '.htaccess' "$LOCAL_WP/wp-content/uploads/" "$HOST:$APP_ROOT/wp/wp-content/uploads/"
