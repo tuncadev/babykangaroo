@@ -50,9 +50,9 @@ case "$COMPONENT" in
     (cd "$THEME" && npm run build)
     git archive HEAD "$THEME" wp/wp-content/mu-plugins | tar -x -C "$work"
     mkdir -p "$work/pkg/themes" "$work/pkg/mu-plugins"
-    cp -a "$work/$THEME" "$work/pkg/themes/"
+    rsync -a --exclude-from deploy/wp-release-exclude.txt "$work/$THEME/" "$work/pkg/themes/babykangaroo/"
     cp -a "$THEME/dist" "$work/pkg/themes/babykangaroo/dist"
-    cp -a "$work/wp/wp-content/mu-plugins/." "$work/pkg/mu-plugins/"
+    rsync -a --exclude-from deploy/wp-release-exclude.txt "$work/wp/wp-content/mu-plugins/" "$work/pkg/mu-plugins/"
     upload_and_activate wp
     ssh "$HOST" "cd $APP_ROOT/wp && wp eval 'echo get_option(\"stylesheet\"), PHP_EOL;'"
     ;;

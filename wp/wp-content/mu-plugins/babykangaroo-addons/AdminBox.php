@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace BabyKangaroo\Addons;
 
+defined('ABSPATH') || exit;
+
 /** Product edit screen: one row per add-on price (same label = same add-on). */
 final class AdminBox
 {

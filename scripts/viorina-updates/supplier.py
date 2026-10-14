@@ -167,8 +167,11 @@ def cmd_apply(args):
 def cmd_rollback(args):
     folder = args.plan_dir.resolve()
     applied = json.loads((folder / 'APPLIED.json').read_text())
+    # The server keeps nothing between runs: send the local copy of its receipt and fetch it back.
     server = Server(f"plan-{applied['plan']}")
-    print(server.wp_eval('rollback.php', applied['server_receipt']).strip())
+    remote = server.put(folder / 'receipt-server.json', 'receipt-server.json')
+    print(server.wp_eval('rollback.php', remote).strip())
+    server.get(remote, folder / 'receipt-server.json')
     print(Local().wp_eval('rollback.php', folder / 'receipt-local.json').strip())
     plan = json.loads((folder / 'plan.json').read_text())
     state = load_state()
@@ -230,10 +233,14 @@ def cmd_addons_migrate(args):
         raise SystemExit('Dry run refused some products; nothing was changed.\n' + json.dumps(rehearsal, ensure_ascii=False, indent=1))
     # Variations are deleted, so both databases are backed up first.
     stamp = datetime.now().strftime('%Y%m%dT%H%M%S')
-    server._ssh(f"cd /home/citymody/babykangaroo.shop/wp && wp db export - | gzip -9 > ../backups/db/before-addons-{stamp}.sql.gz")
+    # Owner-only files; keep the 5 newest dumps on each side.
+    keep = "ls -1t *.sql.gz 2>/dev/null | tail -n +6 | xargs -r rm -f --"
+    server._ssh(f"umask 077 && cd /home/citymody/babykangaroo.shop/wp && wp db export - | gzip -9 > ../backups/db/before-addons-{stamp}.sql.gz "
+                f"&& cd ../backups/db && {keep}")
     backups = HERE.parents[1] / '.agents/backups/db'
     backups.mkdir(parents=True, exist_ok=True)
-    subprocess.run(f"wp --path={HERE.parents[1] / 'wp'} db export - | gzip -9 > {backups / f'before-addons-{stamp}.sql.gz'}", shell=True, check=True)
+    subprocess.run(f"umask 077 && wp --path={HERE.parents[1] / 'wp'} db export - | gzip -9 > {backups / f'before-addons-{stamp}.sql.gz'} "
+                   f"&& cd {backups} && {keep}", shell=True, check=True)
     results = {'server': server.wp_eval('addons_migrate.php', remote_plan, remote_receipt).strip().splitlines()[-1]}
     server.get(remote_receipt, folder / 'receipt-server.json')
     results['local'] = local.wp_eval('addons_migrate.php', path, folder / 'receipt-local.json').strip().splitlines()[-1]
@@ -318,7 +325,9 @@ def cmd_new_publish(args):
     (folder / 'keys.json').write_text(json.dumps(sorted(args.keys)))
     server = Server(f'publish-{code}')
     remote = server.put(folder / 'keys.json', 'keys.json')
-    results = {'server': server.wp_eval('products.php', 'publish', remote, f'{server.workdir}/receipt.json').strip(),
+    results = {'server': server.wp_eval('products.php', 'publish', remote, f'{server.workdir}/receipt.json').strip()}
+    server.get(f'{server.workdir}/receipt.json', folder / 'receipt-server.json')
+    results |= {
                'local': Local().wp_eval('products.php', 'publish', folder / 'keys.json', folder / 'receipt-local.json').strip()}
     print(json.dumps(results, ensure_ascii=False))
 

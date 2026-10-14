@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace BabyKangaroo\Supplier;
 
+defined('ABSPATH') || exit;
+
 final class SourcePanel
 {
     public function register(): void

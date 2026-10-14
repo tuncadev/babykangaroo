@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace BabyKangaroo\Addons;
 
+defined('ABSPATH') || exit;
+
 /**
  * Add-ons in the cart. The client only sends add-on IDs (`bk_addons` on the Store API add-item
  * request). Prices always come from the product's own add-on data, recalculated on every total.

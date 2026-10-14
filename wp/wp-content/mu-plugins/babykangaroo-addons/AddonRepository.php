@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace BabyKangaroo\Addons;
 
+defined('ABSPATH') || exit;
+
 /**
  * Product add-ons stored on the parent product as `_bk_addons`:
  *

@@ -44,8 +44,8 @@ jobs:
       - name: Package release
         run: |
           mkdir -p release/themes release/mu-plugins
-          rsync -a --exclude node_modules --exclude '.env*' --exclude vite.hot "$THEME/" release/themes/babykangaroo/
-          cp -a wp/wp-content/mu-plugins/. release/mu-plugins/
+          rsync -a --exclude-from deploy/wp-release-exclude.txt "$THEME/" release/themes/babykangaroo/
+          rsync -a --exclude-from deploy/wp-release-exclude.txt wp/wp-content/mu-plugins/ release/mu-plugins/
           test -f release/themes/babykangaroo/dist/manifest.json
           tar -C release -czf "$RELEASE.tar.gz" .
           sha256sum "$RELEASE.tar.gz" > "$RELEASE.tar.gz.sha256"

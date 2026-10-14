@@ -1,0 +1,12 @@
+# Development files never shipped in a WordPress release (theme + mu-plugins). Used by CI and release-local.sh.
+node_modules/
+vite.hot
+.env*
+.editorconfig
+.gitignore
+package.json
+package-lock.json
+vite.config.js
+README.md
+*.md
+*.map

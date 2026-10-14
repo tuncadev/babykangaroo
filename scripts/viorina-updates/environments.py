@@ -3,7 +3,10 @@
 Both environments run the same PHP files with the same input, so they stay consistent.
 Products are always addressed by supplier key (_bk_viorina_key), never by post ID.
 """
+import atexit
 import json
+import os
+import secrets
 import shlex
 import subprocess
 from pathlib import Path
@@ -12,7 +15,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SSH_HOST = 'babykangaroo'
 SERVER_ROOT = '/home/citymody/babykangaroo.shop'
-SERVER_TOOLS = f'{SERVER_ROOT}/deploy-state/supplier'
+# Each run gets its own folder (tools + work files), removed when the run ends: nothing operational
+# (tools, plans with wholesale costs, receipts) stays on the shared server. Receipts are fetched first.
+SERVER_TOOLS = f'{SERVER_ROOT}/deploy-state/supplier/run-{os.getpid()}-{secrets.token_hex(4)}'
+_used = []
+
+
+@atexit.register
+def _cleanup_server():
+    if _used:
+        subprocess.run(['ssh', SSH_HOST, f'rm -rf -- {shlex.quote(SERVER_TOOLS)}'], capture_output=True)
 # PHP tools shipped to the server with every run (operational scripts, not served application code).
 TOOLS = [HERE / 'export.php', HERE / 'apply.php', HERE / 'rollback.php', HERE / 'products.php', HERE / 'rename_option.php', HERE / 'addons_migrate.php',
          ROOT / 'scripts/viorina-import/CatalogImporter.php', ROOT / 'scripts/viorina-import/MediaImporter.php']
@@ -74,7 +86,8 @@ class Server(Environment):
     def _ensure_tools(self):
         if self._ready:
             return
-        self._ssh(f'install -d -m 750 {shlex.quote(SERVER_TOOLS)} {shlex.quote(self.workdir)}')
+        self._ssh(f'install -d -m 700 {shlex.quote(SERVER_TOOLS)} {shlex.quote(self.workdir)}')
+        _used.append(self)
         subprocess.run(['scp', '-q', *map(str, TOOLS), f'{SSH_HOST}:{SERVER_TOOLS}/'], check=True)
         self._ready = True
 

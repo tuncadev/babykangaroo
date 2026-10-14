@@ -5,7 +5,13 @@ read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r 
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
-install -d -m 750 "$WP" shared releases/next releases/wp deploy-incoming deploy-state backups/db
+install -d -m 750 "$WP" releases/next releases/wp
+install -d -m 700 shared deploy-incoming deploy-state backups backups/db
+# Owner-only for operational data (settings, backups, deploy state); also fixes folders created earlier.
+chmod 700 shared deploy-incoming deploy-state backups backups/db
+chmod 750 releases releases/next releases/wp
+find backups shared deploy-incoming -type f -exec chmod 600 {} +
+[[ -d launcher-backups ]] && chmod 700 launcher-backups
 
 if [[ ! -f "$WP/wp-load.php" ]]; then
   wp core download --path="$WP" --version="$CORE" --skip-content
@@ -100,6 +106,14 @@ RewriteRule . /index.php [L]
 <Files wp-config.php>
   Require all denied
 </Files>
+# WordPress loads our theme and mu-plugin PHP internally; refuse direct web requests to it,
+# and to development/config files anywhere in our code (static assets and style.css stay public).
+<If "%{REQUEST_URI} =~ m#^/wp-content/(themes/babykangaroo|mu-plugins|bk-current)/.*\.(php|phtml|phar)$#i">
+  Require all denied
+</If>
+<If "%{REQUEST_URI} =~ m#^/wp-content/(themes/babykangaroo|mu-plugins|bk-current)/(.*/)?(\.[^/]*|[^/]*\.(json|lock|md|map|ya?ml|sh|py|example)|vite\.config\.js)$#i">
+  Require all denied
+</If>
 HTACCESS
 } > "$WP/.htaccess.new"
 mv -f "$WP/.htaccess.new" "$WP/.htaccess"
