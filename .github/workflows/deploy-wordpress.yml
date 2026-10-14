@@ -59,7 +59,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
-          printf 'Host prod\n  HostName citymody.ftp.tools\n  User citymody\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n' > ~/.ssh/config
+          printf 'Host prod\n  HostName citymody.ftp.tools\n  User citymody\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n  AddressFamily inet\n  ControlMaster auto\n  ControlPath ~/.ssh/cm-%%C\n  ControlPersist 5m\n' > ~/.ssh/config
 
       - name: Upload, verify and activate
         # release.sh syntax-checks every PHP file and requires the asset manifest before switching.
