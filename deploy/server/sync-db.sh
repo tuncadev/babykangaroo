@@ -18,7 +18,7 @@ if [[ -n "$(wpc db query 'SHOW TABLES' --skip-column-names --skip-plugins --skip
   echo "Backed up production to backups/db/before-sync-$STAMP.sql.gz"
 fi
 # Keep the five most recent backups.
-ls -1t "$APP_ROOT"/backups/db/before-sync-*.sql.gz 2>/dev/null | tail -n +6 | xargs -r rm -f --
+{ ls -1t "$APP_ROOT"/backups/db/before-sync-*.sql.gz 2>/dev/null || true; } | tail -n +6 | xargs -r rm -f --
 
 # 2. Import and rewrite local URLs.
 gunzip -c "$DUMP" | wpc db import - --skip-plugins --skip-themes
