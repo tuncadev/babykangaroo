@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, then domain login and password, from stdin.
+# Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, domain login, domain password and admin slug from stdin.
 set -euo pipefail
-read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true
+read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
@@ -44,6 +44,10 @@ if [[ ! -f "$WP/wp-config.php" ]]; then
   echo "wp-config.php created"
 fi
 chmod 600 "$WP/wp-config.php"
+[[ "$ADMIN_SLUG" =~ ^[a-z0-9-]{4,40}$ ]] || { echo "invalid admin slug" >&2; exit 1; }
+# Private admin path (mu-plugin babykangaroo-backend-access); auth cookies must reach /<slug>/, not only /wp-admin.
+wp config set --path="$WP" BK_ADMIN_SLUG "$ADMIN_SLUG" --type=constant >/dev/null
+wp config set --path="$WP" ADMIN_COOKIE_PATH / --type=constant >/dev/null
 
 # Exact local plugin versions from wordpress.org. WP-CLI's installer needs an installed site,
 # which only exists after the first data sync, so download the release zips directly.
@@ -98,6 +102,23 @@ chmod 600 shared/next.env.production
 # password as an application-password login and reject REST requests.
 {
   [[ -n "$AUTH_BLOCK" ]] && printf '%s\n' "$AUTH_BLOCK"
+  cat <<HTACCESS
+# BabyKangaroo backend routing: the admin lives at /$ADMIN_SLUG/; every other URL that is not an API,
+# asset or cron request goes to the storefront (which shows its own 404 for /wp-admin etc.).
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^$ADMIN_SLUG/?\$ wp-admin/index.php [END,QSA]
+RewriteRule ^$ADMIN_SLUG/login/?\$ wp-login.php [END,QSA]
+RewriteRule ^$ADMIN_SLUG/(.+)\$ wp-admin/\$1 [END,QSA]
+RewriteCond %{REQUEST_URI} ^/wp-admin/(load-(scripts|styles)\.php|css/|js/|images/) [NC,OR]
+RewriteCond %{REQUEST_URI} ^/(wp-content|wp-includes)/ [NC,OR]
+RewriteCond %{REQUEST_URI} ^/(graphql|wp-cron\.php|wp-json/) [NC,OR]
+RewriteCond %{QUERY_STRING} (^|&)(rest_route|graphql|wc-ajax)= [NC]
+RewriteRule ^ - [S=1]
+RewriteRule ^ $SITE_URL%{REQUEST_URI} [R=302,L]
+</IfModule>
+HTACCESS
   cat <<'HTACCESS'
 # BEGIN WordPress
 <IfModule mod_rewrite.c>
