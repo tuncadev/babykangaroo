@@ -74,6 +74,7 @@ jobs:
         continue-on-error: true
         env:
           WORDPRESS_URL: ${{ vars.WORDPRESS_URL }}
+          BASIC_AUTH: ${{ secrets.DOMAIN_BASIC_AUTH }}
         run: |
           # Loads WordPress with the new theme and mu-plugins; a PHP fatal error fails this step.
           ssh prod "cd '$APP_ROOT/wp' && wp eval 'echo get_option(\"stylesheet\");'" | grep -qx babykangaroo

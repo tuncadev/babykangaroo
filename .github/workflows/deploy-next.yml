@@ -85,6 +85,7 @@ jobs:
         continue-on-error: true
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          BASIC_AUTH: ${{ secrets.DOMAIN_BASIC_AUTH }}
         run: ../deploy/healthcheck.sh "$SITE_URL" / /catalog-1 /cart /robots.txt
 
       - name: Roll back failed release
