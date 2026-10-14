@@ -7,6 +7,8 @@
 !/scripts/
 !/wp/
 !/backend/
+!/deploy/
+!/.github/
 
 # Local secrets, dependencies and generated output.
 **/.env

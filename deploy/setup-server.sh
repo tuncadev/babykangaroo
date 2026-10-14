@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# One-time, idempotent production setup for babykangaroo.shop. Run locally from the repository root.
+#
+#   deploy/setup-server.sh
+#
+# Creates the server layout, installs WordPress core and the exact local plugin versions,
+# writes wp-config.php (Redis object cache, production hardening) and the storefront's shared
+# environment file. Database credentials are read from wp/.env and sent over SSH stdin only.
+# It never imports data; see sync-db-to-production.sh for that.
+set -euo pipefail
+
+readonly HOST=babykangaroo
+readonly APP_ROOT=/home/citymody/babykangaroo.shop
+readonly SITE_URL=https://babykangaroo.shop
+readonly WP_URL=https://wp.babykangaroo.shop
+readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+readonly LOCAL_WP="$ROOT/wp"
+
+set -a
+# shellcheck disable=SC1091
+. "$LOCAL_WP/.env"
+set +a
+: "${HOST_DATABASE:?}" "${HOST_DATABASE_NAME:?}" "${HOST_DATABASE_USER:?}" "${HOST_DATABASE_PASSWORD:?}"
+
+core_version="$(wp --path="$LOCAL_WP" core version)"
+plugins="$(wp --path="$LOCAL_WP" plugin list --status=active,inactive --field=name --format=csv |
+  while read -r name; do printf '%s:%s ' "$name" "$(wp --path="$LOCAL_WP" plugin get "$name" --field=version)"; done)"
+table_prefix="$(wp --path="$LOCAL_WP" config get table_prefix)"
+
+# Secrets travel on stdin only; the remote script reads them before anything else.
+scp -q "$ROOT/deploy/server/setup.sh" "$HOST:$APP_ROOT/setup.sh.tmp"
+printf '%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" |
+  ssh "$HOST" bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins"
+ssh "$HOST" rm -f "$APP_ROOT/setup.sh.tmp"

@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# BabyKangaroo server-side release manager (runs on the hosting account).
+#
+#   release.sh next|wp activate <sha>   unpack, verify, smoke-test, then atomically switch
+#   release.sh next|wp rollback <sha>   switch back to the release that <sha> replaced
+#   release.sh next|wp prune <sha>      keep current, previous and one older release
+#
+# Every check runs before the live symlink changes, so a failed deploy leaves the site untouched.
+set -euo pipefail
+
+readonly COMPONENT="${1:-}"
+readonly ACTION="${2:-}"
+readonly SHA="${3:-}"
+readonly APP_ROOT="/home/citymody/babykangaroo.shop"
+readonly WEB_ROOT="$APP_ROOT/www"
+readonly WP_CONTENT="$APP_ROOT/wp/wp-content"
+readonly SHARED_ROOT="$APP_ROOT/shared"
+readonly INCOMING_ROOT="$APP_ROOT/deploy-incoming"
+readonly STATE_ROOT="$APP_ROOT/deploy-state"
+readonly RELEASES_ROOT="$APP_ROOT/releases/$COMPONENT"
+readonly RELEASE_ROOT="$RELEASES_ROOT/$SHA"
+readonly PREVIOUS_STATE="$STATE_ROOT/$COMPONENT-$SHA.previous"
+readonly NODE="/usr/local/node26/bin/node"
+readonly PHP="/usr/local/php83/bin/php"
+
+fail() { echo "release: $*" >&2; exit 1; }
+
+[[ "$COMPONENT" == next || "$COMPONENT" == wp ]] || fail "component must be next or wp"
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "invalid release SHA"
+
+# The live pointer: www/current for Next.js, wp-content/bk-current for WordPress code.
+live_link() {
+  if [[ "$COMPONENT" == next ]]; then echo "$WEB_ROOT/current"; else echo "$WP_CONTENT/bk-current"; fi
+}
+relative_target() {
+  if [[ "$COMPONENT" == next ]]; then echo "../releases/next/$1"; else echo "../../releases/wp/$1"; fi
+}
+
+switch_to() { # Atomic: rename a new symlink over the old one.
+  local link target
+  link="$(live_link)"
+  target="$1"
+  ln -sfn "$target" "$link.next"
+  mv -Tf "$link.next" "$link"
+}
+
+unpack() {
+  local archive="$INCOMING_ROOT/$COMPONENT-$SHA.tar.gz"
+  install -d -m 750 "$RELEASES_ROOT" "$STATE_ROOT"
+  [[ -f "$archive" && -f "$archive.sha256" ]] || fail "release archive missing"
+  (cd "$INCOMING_ROOT" && sha256sum --check --quiet "$COMPONENT-$SHA.tar.gz.sha256") || fail "checksum mismatch"
+  if [[ ! -d "$RELEASE_ROOT" ]]; then
+    mkdir -m 750 "$RELEASE_ROOT.partial"
+    tar -xzf "$archive" -C "$RELEASE_ROOT.partial"
+    mv -T "$RELEASE_ROOT.partial" "$RELEASE_ROOT"
+  fi
+}
+
+install_launcher() { # Managed Node.js runs `npm start` in www/; the launcher follows www/current.
+  if [[ ! -f "$WEB_ROOT/.babykangaroo-launcher" ]]; then
+    install -d -m 750 "$APP_ROOT/launcher-backups"
+    for file in server.js package.json index.html; do
+      [[ -f "$WEB_ROOT/$file" ]] && cp -p "$WEB_ROOT/$file" "$APP_ROOT/launcher-backups/$file.before-deploy"
+    done
+    cat > "$WEB_ROOT/server.js" <<'JS'
+const fs = require("node:fs");
+const path = require("node:path");
+
+const releaseRoot = fs.realpathSync(path.join(__dirname, "current"));
+process.chdir(releaseRoot);
+require(path.join(releaseRoot, "server.js"));
+JS
+    cat > "$WEB_ROOT/package.json" <<'JSON'
+{
+  "name": "babykangaroo-production-launcher",
+  "private": true,
+  "scripts": {
+    "start": "node --max-old-space-size=768 server.js"
+  }
+}
+JSON
+    touch "$WEB_ROOT/.babykangaroo-launcher"
+  fi
+}
+
+smoke_test_next() { # Start the new release on a private port and render real pages before switching.
+  local port status path
+  port=$(( 40000 + RANDOM % 9000 ))
+  SMOKE_BODY="$(mktemp)"
+  (cd "$RELEASE_ROOT" && PORT="$port" HOSTNAME=127.0.0.1 NODE_ENV=production \
+    exec "$NODE" --max-old-space-size=512 server.js) >"$STATE_ROOT/next-$SHA.smoke.log" 2>&1 &
+  SMOKE_PID=$!
+  # EXIT (not RETURN) so the test server also stops when a check fails.
+  trap 'kill "$SMOKE_PID" 2>/dev/null || true; rm -f "$SMOKE_BODY"' EXIT
+  local pid="$SMOKE_PID" body="$SMOKE_BODY"
+  for _ in $(seq 1 60); do
+    curl --silent --max-time 2 --output /dev/null "http://127.0.0.1:$port/robots.txt" && break
+    kill -0 "$pid" 2>/dev/null || fail "new release exited during startup (see next-$SHA.smoke.log)"
+    sleep 1
+  done
+  for path in / /catalog-1 /cart; do
+    status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path")"
+    [[ "$status" == 200 ]] || fail "smoke test $path returned $status"
+    if grep -q -i -E 'Application error: a server-side exception|Internal Server Error' "$body"; then
+      fail "smoke test $path rendered an error page"
+    fi
+  done
+  kill "$pid" 2>/dev/null || true
+}
+
+verify_wp() { # Syntax-check every PHP file and require the built asset manifest.
+  local file
+  [[ -f "$RELEASE_ROOT/themes/babykangaroo/dist/manifest.json" ]] || fail "theme build manifest missing"
+  while IFS= read -r -d '' file; do
+    "$PHP" -l "$file" >/dev/null || fail "PHP syntax error in ${file#"$RELEASE_ROOT/"}"
+  done < <(find "$RELEASE_ROOT" -name '*.php' -print0)
+}
+
+ensure_wp_links() { # Permanent links into bk-current, so one rename switches theme and mu-plugins together.
+  local entry name
+  [[ -d "$WP_CONTENT/themes" && -d "$WP_CONTENT/mu-plugins" ]] || fail "WordPress is not installed at $WP_CONTENT"
+  [[ -L "$WP_CONTENT/themes/babykangaroo" ]] || [[ ! -e "$WP_CONTENT/themes/babykangaroo" ]] || fail "themes/babykangaroo exists and is not a deploy link"
+  ln -sfn ../bk-current/themes/babykangaroo "$WP_CONTENT/themes/babykangaroo"
+  for entry in "$RELEASE_ROOT"/mu-plugins/*; do
+    name="${entry##*/}"
+    [[ -L "$WP_CONTENT/mu-plugins/$name" ]] || [[ ! -e "$WP_CONTENT/mu-plugins/$name" ]] || fail "mu-plugins/$name exists and is not a deploy link"
+    # A link created before the switch dangles harmlessly; WordPress skips unreadable mu-plugins.
+    ln -sfn "../bk-current/mu-plugins/$name" "$WP_CONTENT/mu-plugins/$name"
+  done
+}
+
+activate() {
+  local link previous=""
+  unpack
+  if [[ "$COMPONENT" == next ]]; then
+    [[ -f "$RELEASE_ROOT/server.js" && -d "$RELEASE_ROOT/.next/static" ]] || fail "incomplete Next.js release"
+    [[ -f "$SHARED_ROOT/next.env.production" ]] || fail "shared/next.env.production missing"
+    ln -sfn ../../../shared/next.env.production "$RELEASE_ROOT/.env.production"
+    smoke_test_next
+    install_launcher
+  else
+    verify_wp
+    ensure_wp_links
+  fi
+  link="$(live_link)"
+  [[ -L "$link" ]] && previous="$(readlink "$link")"
+  printf '%s\n' "$previous" > "$PREVIOUS_STATE"
+  switch_to "$(relative_target "$SHA")"
+  echo "activated $COMPONENT $SHA (previous: ${previous:-none})"
+}
+
+rollback() {
+  local previous
+  [[ -f "$PREVIOUS_STATE" ]] || fail "no rollback state for $SHA"
+  previous="$(cat "$PREVIOUS_STATE")"
+  [[ -n "$previous" ]] || fail "$SHA was the first release; nothing to roll back to"
+  [[ -d "$(dirname "$(live_link)")/$previous" ]] || fail "previous release directory is missing"
+  switch_to "$previous"
+  echo "rolled back $COMPONENT to $previous"
+}
+
+prune() {
+  local current previous name
+  local -A keep=()
+  current="$(readlink "$(live_link)")"
+  [[ "${current##*/}" == "$SHA" ]] || fail "$SHA is not the live release; refusing to prune"
+  keep["$SHA"]=1
+  if [[ -f "$PREVIOUS_STATE" ]]; then
+    previous="$(cat "$PREVIOUS_STATE")"
+    [[ -n "$previous" ]] && keep["${previous##*/}"]=1
+  fi
+  # Keep one more recent release as a second rollback option.
+  while IFS= read -r name; do
+    [[ "$name" =~ ^[0-9a-f]{40}$ ]] || continue
+    if (( ${#keep[@]} < 3 )); then keep["$name"]=1; fi
+    [[ -n "${keep[$name]:-}" ]] && continue
+    rm -r -- "${RELEASES_ROOT:?}/$name"
+    rm -f -- "$STATE_ROOT/$COMPONENT-$name.previous" "$STATE_ROOT/$COMPONENT-$name.smoke.log"
+    rm -f -- "$INCOMING_ROOT/$COMPONENT-$name.tar.gz" "$INCOMING_ROOT/$COMPONENT-$name.tar.gz.sha256"
+  done < <(find "$RELEASES_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -nr | cut -d ' ' -f 2-)
+}
+
+case "$ACTION" in
+  activate) activate ;;
+  rollback) rollback ;;
+  prune) prune ;;
+  *) fail "usage: release.sh next|wp activate|rollback|prune <sha>" ;;
+esac

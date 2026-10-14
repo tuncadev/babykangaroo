@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   ],
   // Local HTTPS proxy (config/nginx/kangaroo.local.conf) in front of `next dev`.
   allowedDevOrigins: ["kangaroo.local"],
+  // /_next/static is content-hashed and already immutable; these public files keep stable names.
+  headers: async () => [
+    { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+    { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+  ],
   output: "standalone",
   poweredByHeader: false,
   compress: true,

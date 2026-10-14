@@ -1,0 +1,90 @@
+name: Deploy WordPress code (theme + mu-plugins)
+
+# Deploys only tracked BabyKangaroo code. Never touches WordPress core, plugins, uploads or the database.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "wp/wp-content/themes/babykangaroo/**"
+      - "wp/wp-content/mu-plugins/**"
+      - "deploy/**"
+      - ".github/workflows/deploy-wordpress.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: babykangaroo-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_ROOT: /home/citymody/babykangaroo.shop
+  RELEASE: wp-${{ github.sha }}
+  THEME: wp/wp-content/themes/babykangaroo
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: wp/wp-content/themes/babykangaroo/package-lock.json
+
+      - name: Build theme assets
+        working-directory: ${{ env.THEME }}
+        run: npm ci && npm run build
+
+      - name: Package release
+        run: |
+          mkdir -p release/themes release/mu-plugins
+          rsync -a --exclude node_modules --exclude '.env*' --exclude vite.hot "$THEME/" release/themes/babykangaroo/
+          cp -a wp/wp-content/mu-plugins/. release/mu-plugins/
+          test -f release/themes/babykangaroo/dist/manifest.json
+          tar -C release -czf "$RELEASE.tar.gz" .
+          sha256sum "$RELEASE.tar.gz" > "$RELEASE.tar.gz.sha256"
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName citymody.ftp.tools\n  User citymody\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n' > ~/.ssh/config
+
+      - name: Upload, verify and activate
+        # release.sh syntax-checks every PHP file and requires the asset manifest before switching.
+        run: |
+          ssh prod "install -d -m 750 '$APP_ROOT/deploy-incoming' '$APP_ROOT/deploy-state'"
+          scp "$RELEASE.tar.gz" "$RELEASE.tar.gz.sha256" prod:"$APP_ROOT/deploy-incoming/"
+          scp deploy/server/release.sh prod:"$APP_ROOT/deploy-state/release.sh"
+          ssh prod "bash '$APP_ROOT/deploy-state/release.sh' wp activate '$GITHUB_SHA'"
+
+      - name: Verify WordPress
+        id: health
+        continue-on-error: true
+        env:
+          WORDPRESS_URL: ${{ vars.WORDPRESS_URL }}
+        run: |
+          # Loads WordPress with the new theme and mu-plugins; a PHP fatal error fails this step.
+          ssh prod "cd '$APP_ROOT/wp' && wp eval 'echo get_option(\"stylesheet\");'" | grep -qx babykangaroo
+          deploy/healthcheck.sh "$WORDPRESS_URL" '/index.php?rest_route=/' '/wp-login.php'
+
+      - name: Roll back failed release
+        if: steps.health.outcome == 'failure'
+        run: |
+          ssh prod "bash '$APP_ROOT/deploy-state/release.sh' wp rollback '$GITHUB_SHA'"
+          exit 1
+
+      - name: Prune old releases
+        if: steps.health.outcome == 'success'
+        run: ssh prod "bash '$APP_ROOT/deploy-state/release.sh' wp prune '$GITHUB_SHA'"

@@ -1,0 +1,102 @@
+name: Deploy storefront (Next.js)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "next/**"
+      - "deploy/**"
+      - ".github/workflows/deploy-next.yml"
+  workflow_dispatch:
+
+# One production deploy at a time (shared with the WordPress workflow); never cancel a running one.
+concurrency:
+  group: babykangaroo-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_ROOT: /home/citymody/babykangaroo.shop
+  RELEASE: next-${{ github.sha }}
+
+jobs:
+  deploy:
+    # Enable with the repository variable DEPLOY_ENABLED=true once the hosting site is set up.
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: next
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: next/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build standalone release
+        env:
+          WORDPRESS_URL: ${{ vars.WORDPRESS_URL }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm run build
+          mkdir -p ../release/.next
+          cp -a .next/standalone/. ../release/
+          cp -a .next/static ../release/.next/static
+          cp -a public ../release/public
+          tar -C ../release -czf "../$RELEASE.tar.gz" .
+          (cd .. && sha256sum "$RELEASE.tar.gz" > "$RELEASE.tar.gz.sha256")
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName citymody.ftp.tools\n  User citymody\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n' > ~/.ssh/config
+
+      - name: Upload, smoke-test and activate
+        # release.sh starts the new build on a private port and renders real pages before switching.
+        run: |
+          ssh prod "install -d -m 750 '$APP_ROOT/deploy-incoming' '$APP_ROOT/deploy-state'"
+          scp "../$RELEASE.tar.gz" "../$RELEASE.tar.gz.sha256" prod:"$APP_ROOT/deploy-incoming/"
+          scp ../deploy/server/release.sh prod:"$APP_ROOT/deploy-state/release.sh"
+          ssh prod "bash '$APP_ROOT/deploy-state/release.sh' next activate '$GITHUB_SHA'"
+
+      - name: Restart managed Node.js
+        env:
+          ADM_TOOLS_API_TOKEN: ${{ secrets.ADM_TOOLS_API_TOKEN }}
+          ADM_TOOLS_HOST_ID: ${{ vars.ADM_TOOLS_HOST_ID }}
+        run: ../deploy/adm-tools-node-reload.sh
+
+      - name: Verify production
+        id: health
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: ../deploy/healthcheck.sh "$SITE_URL" / /catalog-1 /cart /robots.txt
+
+      - name: Roll back failed release
+        if: steps.health.outcome == 'failure'
+        env:
+          ADM_TOOLS_API_TOKEN: ${{ secrets.ADM_TOOLS_API_TOKEN }}
+          ADM_TOOLS_HOST_ID: ${{ vars.ADM_TOOLS_HOST_ID }}
+        run: |
+          ssh prod "bash '$APP_ROOT/deploy-state/release.sh' next rollback '$GITHUB_SHA'"
+          ../deploy/adm-tools-node-reload.sh
+          exit 1
+
+      - name: Prune old releases
+        if: steps.health.outcome == 'success'
+        run: ssh prod "bash '$APP_ROOT/deploy-state/release.sh' next prune '$GITHUB_SHA'"
