@@ -51,3 +51,4 @@
 
 # Migration implementation is source; migration plans and receipts are not.
 /scripts/categories/plan.json
+**/__pycache__/
