@@ -10,6 +10,7 @@
   supplier.py new prepare SPEC.json            build a new-product bundle (WebP images) and print its code
   supplier.py new create BUNDLE --confirm ID   create identical drafts locally and on the server
   supplier.py new publish KEY... [--confirm ID]   publish priced drafts on both (prints the code first)
+  supplier.py rename-option KEY ATTRIBUTE OLD NEW [--confirm ID]   rename an option value on both (undo: swap OLD/NEW)
 
 Nothing is changed without the confirmation code from the plan or bundle the owner approved.
 Products are matched by supplier key on both environments, never by post ID.
@@ -29,7 +30,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / 'scripts/viorina-import'))
 from environments import Local, Server  # noqa: E402
 from fetch import BASE, load_state, save_state  # noqa: E402
-from pricing import money  # noqa: E402
+from plan import price  # noqa: E402  Selling prices: whole hryvnias, rounded up.
 
 
 def now():
@@ -174,6 +175,24 @@ def cmd_rollback(args):
     (folder / 'APPLIED.json').rename(folder / f'ROLLED-BACK-{datetime.now():%Y%m%d%H%M%S}.json')
 
 
+def cmd_rename_option(args):
+    code = hashlib.sha256(json.dumps([args.key, args.attribute, args.old, args.new], ensure_ascii=False).encode()).hexdigest()[:8]
+    if args.confirm != code:
+        print(json.dumps({'rename': [args.key, args.attribute, args.old, args.new], 'code': code}, ensure_ascii=False))
+        return
+    folder = BASE / 'renames' / f'{datetime.now():%Y%m%d-%H%M%S}-{code}'
+    folder.mkdir(parents=True)
+    server, local = Server(f'rename-{code}'), Local()
+    remote_receipt = f'{server.workdir}/receipt-server.json'
+    params = [args.key, args.attribute, args.old, args.new]
+    rehearsal = {env.name: json.loads(env.wp_eval('rename_option.php', *params, receipt, 'dry-run').strip().splitlines()[-1])
+                 for env, receipt in ((server, remote_receipt), (local, folder / 'receipt-local.json'))}
+    results = {'server': json.loads(server.wp_eval('rename_option.php', *params, remote_receipt).strip().splitlines()[-1])}
+    server.get(remote_receipt, folder / 'receipt-server.json')
+    results['local'] = json.loads(local.wp_eval('rename_option.php', *params, folder / 'receipt-local.json').strip().splitlines()[-1])
+    print(json.dumps({'dry_run': rehearsal, 'applied': results}, ensure_ascii=False))
+
+
 REQUIRED = ('source_id', 'name', 'type', 'categories', 'attributes', 'variants')
 
 
@@ -216,7 +235,7 @@ def cmd_new_prepare(args):
             pricing = variant.setdefault('pricing', {})
             for field, ceiling in (('regular_price', True), ('cost', False)):
                 value = pricing.get(field)
-                pricing[field] = money(Decimal(str(value)), ceiling) if value not in (None, '') else None
+                pricing[field] = price(Decimal(str(value)), ceiling) if value not in (None, '') else None
             pricing.setdefault('mode', 'supplier-update'), pricing.setdefault('evidence_cells', []), pricing.setdefault('review_notes', [])
         products.append(product)
     body = {'source': spec.get('source', ''), 'products': products, 'images': images}
@@ -267,6 +286,10 @@ def main():
     mail.add_argument('--message', help='re-collect this Gmail message ID even if already processed')
     sub.add_parser('catalog').add_argument('--search')
     sub.add_parser('ai-pack').add_argument('workbook', type=Path)
+    rename = sub.add_parser('rename-option')
+    for name in ('key', 'attribute', 'old', 'new'):
+        rename.add_argument(name)
+    rename.add_argument('--confirm')
     sub.add_parser('plan', help='see plan.py --help')
     apply = sub.add_parser('apply')
     apply.add_argument('plan', type=Path)
@@ -285,7 +308,7 @@ def main():
     publish.add_argument('keys', nargs='+')
     publish.add_argument('--confirm')
     args = parser.parse_args()
-    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'ai-pack': cmd_ai_pack, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
+    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'ai-pack': cmd_ai_pack, 'rename-option': cmd_rename_option, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
         {'prepare': cmd_new_prepare, 'create': cmd_new_create, 'publish': cmd_new_publish}[args.new_command]
     handler(args)
 

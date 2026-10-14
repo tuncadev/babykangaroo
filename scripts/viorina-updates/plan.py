@@ -26,6 +26,16 @@ sys.path.insert(0, str(ROOT / 'scripts/viorina-import'))
 from workbook import load, is_number, split_ref  # noqa: E402
 from pricing import money  # noqa: E402  Same rounding as the original import.
 
+def price(value, retail):
+    """Owner rule (2026-10-14): selling prices are whole hryvnias, rounded UP; costs keep kopecks (half-up)."""
+    if value is None:
+        return None
+    if not retail:
+        return money(value, False)
+    whole = Decimal(str(value)).quantize(Decimal('.000001')).quantize(Decimal('1'), rounding=ROUND_CEILING)
+    return str(whole.quantize(Decimal('.01')))
+
+
 # Explicit supplier wording for "no longer manufactured". Stock declarations are deliberately ignored.
 DISCONTINUED = re.compile(r'знят|не\s+виготовля|не\s+виробля|припинен|виведен', re.I)
 
@@ -132,7 +142,7 @@ def evaluate(item, layout):
             continue
         candidates = reproduce(field_refs, stored, ceiling, layout)
         # Equal source cells can make several combinations reproduce; they must also agree on the new value.
-        outcomes = {money(total([layout.value(layout.new, layout.new_ref(field_refs[i]) or '!A0') for i in c]), ceiling)
+        outcomes = {price(total([layout.value(layout.new, layout.new_ref(field_refs[i]) or '!A0') for i in c]), ceiling)
                     for c in candidates}
         if not candidates or len(outcomes) > 1:
             notes.append(f'{field}: stored {stored} is not reproducible from baseline cells {field_refs}; review manually.')
@@ -149,7 +159,7 @@ def evaluate(item, layout):
             if field == 'regular_price':
                 entry['suggested_regular_price'] = suggest(field_refs, targets, [cost_refs[i] for i in used], layout)
             continue
-        new[field] = money(total([layout.value(layout.new, t) for t in targets]), ceiling)
+        new[field] = price(total([layout.value(layout.new, t) for t in targets]), ceiling)
 
     cost_changed = new['cost'] not in (None, 'review') and not same(new['cost'], item['cost'])
     retail_changed = new['regular_price'] not in (None, 'review') and not same(new['regular_price'], item['regular_price'] or None)
@@ -165,13 +175,15 @@ def reproduce(refs, stored, ceiling, layout):
     The import summed all components, except that an add-on mattress fell back from the bed's
     sheet to the mattress sheet, recording both. So try the full set, then each one-omitted set.
     """
-    def value(indices):
-        return money(total([layout.value(layout.old, refs[i]) for i in indices]), ceiling)
+    def matches(indices):
+        amount = total([layout.value(layout.old, refs[i]) for i in indices])
+        # Stored selling prices may be kopeck-exact (before 2026-10-14) or whole hryvnias (owner rule since).
+        return same(money(amount, ceiling), stored) or (ceiling and same(price(amount, True), stored))
     every = list(range(len(refs)))
-    if same(value(every), stored):
+    if matches(every):
         return [every]
     candidates = [[i for i in every if i != skip] for skip in every if len(refs) > 1]
-    return [c for c in candidates if same(value(c), stored)]
+    return [c for c in candidates if matches(c)]
 
 
 def suggest(retail_refs, targets, cost_refs, layout):
@@ -186,7 +198,7 @@ def suggest(retail_refs, targets, cost_refs, layout):
         if not (is_number(old_cost) and is_number(new_cost) and is_number(layout.value(layout.old, old_retail))) or Decimal(old_cost) == 0:
             return None
         amount += Decimal(layout.value(layout.old, old_retail)) * Decimal(new_cost) / Decimal(old_cost)
-    return money(amount.quantize(Decimal('.000001')), True)
+    return price(amount, True)
 
 
 def structure(layout):
@@ -241,8 +253,8 @@ def ai_reading(reading):
         return reading
     if reading.get('discontinued'):
         return reading
-    return {'regular_price': money(reading['retail'], True) if reading.get('retail') is not None else None,
-            'cost': money(reading['cost'], False) if reading.get('cost') is not None else None,
+    return {'regular_price': price(reading['retail'], True) if reading.get('retail') is not None else None,
+            'cost': price(reading['cost'], False) if reading.get('cost') is not None else None,
             'cells': reading.get('cells', []), 'notes': reading.get('notes', []), 'confirm': reading.get('confirm', [])}
 
 
@@ -347,7 +359,7 @@ def from_changes(document, server):
             new = {}
             for field, ceiling in (('regular_price', True), ('cost', False)):
                 if change.get(field) not in (None, ''):
-                    new[field] = money(Decimal(str(change[field]).replace(' ', '').replace(',', '.')), ceiling)
+                    new[field] = price(Decimal(str(change[field]).replace(' ', '').replace(',', '.')), ceiling)
             if not new:
                 rejected.append({'text': json.dumps(change, ensure_ascii=False), 'reason': 'no regular_price or cost'})
                 continue
@@ -356,8 +368,9 @@ def from_changes(document, server):
             if not changed:
                 continue
             flags = unusual(current, changed)
-            entries.append({**entry, 'action': 'update_price', 'new': changed, 'evidence': [change.get('evidence', '')],
-                            'flags': flags, 'category': 'check' if flags else 'ready'})
+            # Keep the recorded price cells: text evidence goes to source_text, not evidence_cells.
+            entries.append({**entry, 'action': 'update_price', 'new': changed, 'evidence': [],
+                            'source_text': change.get('evidence', ''), 'flags': flags, 'category': 'check' if flags else 'ready'})
     return entries, rejected
 
 
