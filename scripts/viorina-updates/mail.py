@@ -1,7 +1,7 @@
 """Collect new Viorina Deko emails over IMAP (read-only) into private inbox folders.
 
-Credentials: GMAIL_IMAP_USER (default tunca.development@gmail.com) and GMAIL_APP_PASSWORD
-(a Google app password) in /home/strangedenial/.codex/.env. babykangaroomebel@gmail.com
+Credentials: GMAIL_APP_PASSWORD (a Google app password) and optional GMAIL_IMAP_USER (default
+tunca.development@gmail.com) in the project's wp/.env (or /home/strangedenial/.codex/.env). babykangaroomebel@gmail.com
 forwards Viorina mail to that mailbox. Messages are fetched with BODY.PEEK, so nothing is
 marked as read. Each new message becomes .agents/artifacts/viorina-updates/inbox/<date>_<id>/
 with message.eml, body.txt, attachments/ and linked price lists.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from fetch import BASE, download, file_id, load_state, save_state
 
-ENV_FILE = Path('/home/strangedenial/.codex/.env')
+ENV_FILES = (BASE.parents[2] / 'wp/.env', Path('/home/strangedenial/.codex/.env'))
 SENDERS = ('logist@viorinadeko.com', 'vd@viorinadeko.com', 'workviorina@gmail.com')
 FORWARDER = 'babykangaroomebel@gmail.com'
 QUERY = ('newer_than:{days}d (from:(' + ' OR '.join(SENDERS) + f') OR (from:{FORWARDER} '
@@ -28,13 +28,15 @@ SPREADSHEET = re.compile(r'\.(xlsx|xlsm)$', re.I)
 
 def credentials():
     values = {}
-    for line in ENV_FILE.read_text().splitlines():
-        key, sep, value = line.partition('=')
-        if sep:
-            values[key.strip()] = value.strip().strip('"\'')
+    for env_file in reversed(ENV_FILES):  # The project file wins.
+        if env_file.exists():
+            for line in env_file.read_text().splitlines():
+                key, sep, value = line.partition('=')
+                if sep and value.strip():
+                    values[key.strip()] = value.strip().strip('"\'')
     password = values.get('GMAIL_APP_PASSWORD', '').replace(' ', '')
     if not password:
-        raise SystemExit(f'GMAIL_APP_PASSWORD is missing in {ENV_FILE} (create a Google app password).')
+        raise SystemExit('GMAIL_APP_PASSWORD is missing in wp/.env (create a Google app password).')
     return values.get('GMAIL_IMAP_USER', 'tunca.development@gmail.com'), password
 
 
@@ -64,7 +66,8 @@ def safe_name(name):
     return re.sub(r'[^\w.\-]+', '_', name, flags=re.UNICODE).strip('_') or 'attachment'
 
 
-def collect(days=14):
+def collect(days=14, only=None):
+    """Collect unprocessed Viorina mail; `only` re-collects one Gmail message ID even if processed."""
     user, password = credentials()
     state = load_state()
     processed = state.setdefault('processed_messages', {})
@@ -79,7 +82,7 @@ def collect(days=14):
             status, parts = imap.uid('FETCH', uid, '(X-GM-MSGID BODY.PEEK[])')
             meta, raw = parts[0][0].decode(), parts[0][1]
             gmail_id = format(int(re.search(r'X-GM-MSGID (\d+)', meta).group(1)), 'x')
-            if gmail_id in processed:
+            if (only and gmail_id != only) or (not only and gmail_id in processed):
                 continue
             message = email.message_from_bytes(raw)
             sent = parsedate_to_datetime(message['Date']) if message['Date'] else datetime.now(timezone.utc)

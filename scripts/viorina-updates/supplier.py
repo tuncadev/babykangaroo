@@ -3,8 +3,9 @@
 
   supplier.py mail [--days 14]                 collect new Viorina mail (IMAP, read-only) and plan its price lists
   supplier.py catalog [--search TEXT]          production catalog with supplier keys (for mapping email text)
-  supplier.py plan --workbook X.xlsx | --changes changes.json [--source LABEL]
-  supplier.py apply PLAN.json --confirm ID [--use-suggested]   server first, then local
+  supplier.py ai-pack X.xlsx                   sheets + catalog + instructions for the AI reading (plan-<name>/ai/)
+  supplier.py plan --workbook X.xlsx [--ai plan-X/ai/extraction.json] | --changes changes.json [--source LABEL]
+  supplier.py apply PLAN.json --confirm ID [--include-check] [--conflicts ai|script] [--use-suggested]
   supplier.py rollback PLAN_DIR                restore both environments from the receipts
   supplier.py new prepare SPEC.json            build a new-product bundle (WebP images) and print its code
   supplier.py new create BUNDLE --confirm ID   create identical drafts locally and on the server
@@ -42,18 +43,50 @@ def run_plan(*args):
     return json.loads(result.stdout.strip().splitlines()[-1])
 
 
+def workbook_differences(paths):
+    """Describe how several price lists attached to one email differ (cell counts per sheet)."""
+    from workbook import load
+    books = {Path(p).name: load(p) for p in paths}
+    names = list(books)
+    notes = []
+    for other in names[1:]:
+        a, b = books[names[0]], books[other]
+        diff = {s: sum(a.get(s, {}).get(r) != b.get(s, {}).get(r) for r in set(a.get(s, {})) | set(b.get(s, {})))
+                for s in set(a) | set(b)}
+        changed = {s: n for s, n in diff.items() if n}
+        if changed:
+            notes.append(f"This email has different price lists: {names[0]} vs {other} differ in " +
+                         ', '.join(f'{s} ({n} cells)' for s, n in sorted(changed.items())) + '. Confirm which one is valid.')
+    return notes
+
+
+def cmd_ai_pack(args):
+    from ai_model import pack
+    from workbook import load
+    folder = args.workbook.resolve().parent / f'plan-{args.workbook.stem}' / 'ai'
+    pack(load(args.workbook), Server('plans').export(), folder)
+    print(json.dumps({'ai_folder': str(folder), 'read': ['INSTRUCTIONS.md', 'catalog.md', 'sheets/'],
+                      'write': str(folder / 'extraction.json'),
+                      'then': f'supplier.py plan --workbook {args.workbook} --ai {folder / "extraction.json"}'}, ensure_ascii=False))
+
+
 def cmd_mail(args):
     from mail import collect
-    entries = collect(args.days)
+    entries = collect(args.days, args.message)
     if not entries:
         print(json.dumps({'new_messages': 0}))
         return
     for entry in entries:
         entry['plans'] = []
+        warnings = workbook_differences(entry['spreadsheets']) if len(entry['spreadsheets']) > 1 else []
+        entry['warnings'] = warnings
         for workbook in entry['spreadsheets']:
             try:
+                # Script-only preliminary plan + AI pack; the agent then writes extraction.json and re-plans with --ai.
+                extra = [arg for w in warnings for arg in ('--warning', w)]
                 entry['plans'].append(run_plan('--workbook', workbook, '--source',
-                                               f"email {entry['date'][:10]} {entry['from']}: {entry['subject']}"))
+                                               f"email {entry['date'][:10]} {entry['from']}: {entry['subject']}", *extra))
+                cmd_ai_pack(argparse.Namespace(workbook=Path(workbook)))
             except SystemExit as error:
                 entry['plans'].append({'workbook': workbook, 'error': str(error)})
         # Without a spreadsheet the agent reads body.txt and writes changes.json (see the skill).
@@ -83,8 +116,27 @@ def cmd_apply(args):
     folder = path.parent
     if (folder / 'receipt-server.json').exists() or (folder / 'receipt-local.json').exists():
         raise SystemExit('This plan already has receipts; it was applied. Create a fresh plan.')
+    # Only the approved groups are applied: Ready always; Check / Conflicts / Decision only when named.
+    selected = []
+    for change in plan['changes']:
+        category = change.get('category', 'ready')
+        if category == 'check' and not args.include_check:
+            continue
+        if category == 'conflict':
+            if not args.conflicts:
+                continue
+            change = {**change, 'new': {**change.get('new', {}),
+                                        **{f: v[args.conflicts] for f, v in change['conflicts'].items() if v[args.conflicts] is not None}}}
+        if category == 'decision' and not args.use_suggested and not change.get('new'):
+            continue
+        selected.append(change)
+    if not selected:
+        raise SystemExit('Nothing selected to apply with these options.')
+    apply_set = folder / 'apply-set.json'
+    apply_set.write_text(json.dumps({**plan, 'changes': selected}, ensure_ascii=False, default=str))
+    path = apply_set
     extra = ['use-suggested'] if args.use_suggested else []
-    results = {}
+    results = {'selected': len(selected)}
     server = Server(f"plan-{plan['id']}")
     remote_plan = server.put(path, 'plan.json')
     remote_receipt = f'{server.workdir}/receipt-server.json'
@@ -210,13 +262,18 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('mail').add_argument('--days', type=int, default=14)
+    mail = sub.add_parser('mail')
+    mail.add_argument('--days', type=int, default=14)
+    mail.add_argument('--message', help='re-collect this Gmail message ID even if already processed')
     sub.add_parser('catalog').add_argument('--search')
+    sub.add_parser('ai-pack').add_argument('workbook', type=Path)
     sub.add_parser('plan', help='see plan.py --help')
     apply = sub.add_parser('apply')
     apply.add_argument('plan', type=Path)
     apply.add_argument('--confirm', required=True)
-    apply.add_argument('--use-suggested', action='store_true')
+    apply.add_argument('--use-suggested', action='store_true', help='also apply suggested selling prices (Decision group)')
+    apply.add_argument('--include-check', action='store_true', help='also apply the Check group (unusual / single reading)')
+    apply.add_argument('--conflicts', choices=['ai', 'script'], help='also apply Conflicts using this reading')
     apply.add_argument('--allow-skips', action='store_true', help='apply even if the dry run skipped some items')
     sub.add_parser('rollback').add_argument('plan_dir', type=Path)
     new = sub.add_parser('new').add_subparsers(dest='new_command', required=True)
@@ -228,7 +285,7 @@ def main():
     publish.add_argument('keys', nargs='+')
     publish.add_argument('--confirm')
     args = parser.parse_args()
-    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
+    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'ai-pack': cmd_ai_pack, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
         {'prepare': cmd_new_prepare, 'create': cmd_new_create, 'publish': cmd_new_publish}[args.new_command]
     handler(args)
 

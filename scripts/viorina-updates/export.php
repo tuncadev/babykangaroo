@@ -13,6 +13,17 @@ foreach ($ids as $id) {
     }
     $parentId = $product->get_parent_id() ?: $id;
     $parent = $parentId === $id ? $product : wc_get_product($parentId);
+    // Variation attributes as "Attribute name" => "value" (custom attributes keep their display names).
+    $attributes = [];
+    if ($product->is_type('variation') && $parent) {
+        $names = [];
+        foreach ($parent->get_attributes() as $slug => $attribute) {
+            $names[$slug] = $attribute->get_name();
+        }
+        foreach ($product->get_attributes() as $slug => $value) {
+            $attributes[$names[$slug] ?? $slug] = $value;
+        }
+    }
     $items[] = [
         'id' => $id,
         'parent_id' => $parentId,
@@ -23,6 +34,7 @@ foreach ($ids as $id) {
         'parent_key' => get_post_meta($parentId, '_bk_viorina_key', true),
         'sku' => $product->get_sku(),
         'options' => $product->is_type('variation') ? wc_get_formatted_variation($product, true, false, false) : '',
+        'attributes' => (object) $attributes,
         'regular_price' => $product->get_regular_price(),
         'cost' => $product->get_cogs_value(),
         'stock_status' => $product->get_stock_status(),
