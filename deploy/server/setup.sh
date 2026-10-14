@@ -111,11 +111,13 @@ RewriteBase /
 RewriteRule ^$ADMIN_SLUG/?\$ wp-admin/index.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/login/?\$ wp-login.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/(.+)\$ wp-admin/\$1 [END,QSA]
-RewriteCond %{REQUEST_URI} ^/wp-admin/(load-(scripts|styles)\.php|css/|js/|images/) [NC,OR]
-RewriteCond %{REQUEST_URI} ^/(wp-content|wp-includes)/ [NC,OR]
-RewriteCond %{REQUEST_URI} ^/(graphql|wp-cron\.php|wp-json/) [NC,OR]
-RewriteCond %{QUERY_STRING} (^|&)(rest_route|graphql|wc-ajax)= [NC]
-RewriteRule ^ - [S=1]
+# Only the original request (REDIRECT_STATUS empty): WordPress's own rule rewrites /graphql to
+# /index.php internally, and that second pass must not be redirected.
+RewriteCond %{ENV:REDIRECT_STATUS} ^\$
+RewriteCond %{REQUEST_URI} !^/wp-admin/(load-(scripts|styles)\.php|css/|js/|images/) [NC]
+RewriteCond %{REQUEST_URI} !^/(wp-content|wp-includes)/ [NC]
+RewriteCond %{REQUEST_URI} !^/(graphql|wp-cron\.php|wp-json/) [NC]
+RewriteCond %{QUERY_STRING} !(^|&)(rest_route|graphql|wc-ajax)= [NC]
 RewriteRule ^ $SITE_URL%{REQUEST_URI} [R=302,L]
 </IfModule>
 HTACCESS
