@@ -43,6 +43,16 @@ they are), and `observations` (anything unusual about the file as a whole).
 
 Rules: never invent a value or a cell; if unsure, use `null` and explain in `notes`. Do not use
 the current shop prices to "correct" what the list says; they are only for identifying products.
+
+Owner decisions (2026-10-14). Apply these without asking again, and mention them in `notes`:
+- The price list is the source of truth. When a shop size/name differs slightly from the list
+  (e.g. ELIT shop `1550*700` = list «сп.м 1500*700», `1750` = 1700), use the list row.
+- The same item with different prices in the list (e.g. on two sheets): use the HIGHEST price.
+- KINDER-COOL: column G is wholesale even when its header cell is damaged (e.g. holds a number).
+- A sheet without column headers (e.g. RICHI): first price column = cost (wholesale), second = selling price.
+- Accessories sold as separate products (e.g. waterproof mattress protector): use a retail price
+  from any sheet that lists one for that size.
+Ask in `confirm` only for new kinds of judgment not covered above.
 """
 
 
