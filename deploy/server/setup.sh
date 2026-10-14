@@ -55,6 +55,27 @@ if [[ ! -f shared/next.env.production ]]; then
   echo "shared/next.env.production created"
 fi
 
+# Apache front controller: pretty permalinks and /graphql need WordPress rewrites.
+if [[ ! -f "$WP/.htaccess" ]]; then
+  cat > "$WP/.htaccess" <<'HTACCESS'
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
+<Files wp-config.php>
+  Require all denied
+</Files>
+HTACCESS
+  echo ".htaccess created"
+fi
+
 # Uploads are replaced rarely: 30 days in browsers, 1 more day stale while revalidating.
 if [[ ! -f "$WP/wp-content/uploads/.htaccess" ]]; then
   cat > "$WP/wp-content/uploads/.htaccess" <<'HTACCESS'
