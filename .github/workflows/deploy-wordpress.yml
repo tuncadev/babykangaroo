@@ -64,7 +64,7 @@ jobs:
       - name: Upload, verify and activate
         # release.sh syntax-checks every PHP file and requires the asset manifest before switching.
         run: |
-          ssh prod "install -d -m 750 '$APP_ROOT/deploy-incoming' '$APP_ROOT/deploy-state'"
+          ssh prod "install -d -m 700 '$APP_ROOT/deploy-incoming' '$APP_ROOT/deploy-state'"
           scp "$RELEASE.tar.gz" "$RELEASE.tar.gz.sha256" prod:"$APP_ROOT/deploy-incoming/"
           scp deploy/server/release.sh prod:"$APP_ROOT/deploy-state/release.sh"
           ssh prod "bash '$APP_ROOT/deploy-state/release.sh' wp activate '$GITHUB_SHA'"

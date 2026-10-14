@@ -11,6 +11,8 @@ install -d -m 700 shared deploy-incoming deploy-state backups backups/db
 chmod 700 shared deploy-incoming deploy-state backups backups/db
 chmod 750 releases releases/next releases/wp
 find backups shared deploy-incoming -type f -exec chmod 600 {} +
+find deploy-state -maxdepth 1 -type f ! -name '*.sh' -exec chmod 600 {} +
+find deploy-state -maxdepth 1 -type f -name '*.sh' -exec chmod 700 {} +
 [[ -d launcher-backups ]] && chmod 700 launcher-backups
 
 if [[ ! -f "$WP/wp-load.php" ]]; then

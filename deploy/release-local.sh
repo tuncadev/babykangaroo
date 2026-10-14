@@ -33,6 +33,10 @@ upload_and_activate() {
   ssh "$HOST" "bash $APP_ROOT/deploy-state/release.sh $1 activate $sha"
 }
 
+prune() { # Keep current, previous and one older release (same as CI).
+  ssh "$HOST" "bash $APP_ROOT/deploy-state/release.sh $1 prune $sha"
+}
+
 case "$COMPONENT" in
   next)
     [[ -z "$(git status --porcelain -- next deploy)" ]] || { echo "Commit next/ and deploy/ changes first." >&2; exit 1; }
@@ -44,6 +48,7 @@ case "$COMPONENT" in
     cp -a next/public "$work/pkg/public"
     upload_and_activate next
     restart_node
+    prune next
     ;;
   wp)
     [[ -z "$(git status --porcelain -- "$THEME" wp/wp-content/mu-plugins deploy)" ]] || { echo "Commit theme, mu-plugin and deploy/ changes first." >&2; exit 1; }
@@ -55,6 +60,7 @@ case "$COMPONENT" in
     rsync -a --exclude-from deploy/wp-release-exclude.txt "$work/wp/wp-content/mu-plugins/" "$work/pkg/mu-plugins/"
     upload_and_activate wp
     ssh "$HOST" "cd $APP_ROOT/wp && wp eval 'echo get_option(\"stylesheet\"), PHP_EOL;'"
+    prune wp
     ;;
   launcher)
     scp -q deploy/server/release.sh "$HOST:$APP_ROOT/deploy-state/release.sh"

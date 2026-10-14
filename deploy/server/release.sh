@@ -46,7 +46,8 @@ switch_to() { # Atomic: rename a new symlink over the old one.
 
 unpack() {
   local archive="$INCOMING_ROOT/$COMPONENT-$SHA.tar.gz"
-  install -d -m 750 "$RELEASES_ROOT" "$STATE_ROOT"
+  install -d -m 750 "$RELEASES_ROOT"
+  install -d -m 700 "$STATE_ROOT"
   [[ -f "$archive" && -f "$archive.sha256" ]] || fail "release archive missing"
   (cd "$INCOMING_ROOT" && sha256sum --check --quiet "$COMPONENT-$SHA.tar.gz.sha256") || fail "checksum mismatch"
   if [[ ! -d "$RELEASE_ROOT" ]]; then
