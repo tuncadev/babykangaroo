@@ -1,0 +1,13 @@
+{
+  "source": "email 2026-11-02 vd@viorinadeko.com: Нові ціни на ліжко Sofia",
+  "effective_date": "2026-11-05",
+  "changes": [
+    {"key": "variant:lizhko-sofia:5154", "action": "price", "regular_price": "9590", "cost": "6700",
+     "evidence": "Sofia 1900*800, без бортика, без матрацу — опт 6700, роздріб 9590"},
+    {"key": "product:lizhko-cloud", "action": "discontinue",
+     "evidence": "Ліжко Cloud знято з виробництва з 01.11"}
+  ],
+  "unmatched": [
+    {"text": "Шафа «Нова» 1600 — 8 900 грн", "reason": "no such product in the shop; new-product flow"}
+  ]
+}

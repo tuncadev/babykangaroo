@@ -1,0 +1,26 @@
+{
+  "source": "email 2026-11-02 vd@viorinadeko.com: Новинка — ліжко Luna",
+  "images": {
+    "luna-main": {"path": "/home/strangedenial/Documents/Kangaroo/04_Products/Beds/Children/LUNA/Images/luna-1.jpg"},
+    "luna-grey": {"path": "/home/strangedenial/Documents/Kangaroo/04_Products/Beds/Children/LUNA/Images/luna-grey.jpg"}
+  },
+  "products": [
+    {
+      "source_id": "lizhko-luna",
+      "name": "Ліжко \"Luna\"",
+      "type": "variable",
+      "categories": ["Дитячі ліжка"],
+      "description_html": "<p>Опис від постачальника…</p>",
+      "attributes": [{"name": "Розмір спального місця", "values": ["1600*800мм", "1900*800мм"]},
+                     {"name": "Колір", "values": ["Сірий"]}],
+      "variants": [
+        {"source_variant": "1", "options": {"Розмір спального місця": "1600*800мм", "Колір": "Сірий"},
+         "images": ["luna-main", "luna-grey"], "pricing": {"regular_price": "10990", "cost": "7900"}},
+        {"source_variant": "2", "options": {"Розмір спального місця": "1900*800мм", "Колір": "Сірий"},
+         "images": ["luna-main", "luna-grey"], "pricing": {"regular_price": "11690", "cost": "8400"}}
+      ],
+      "source_dimensions_text": ["Габарити: 1650 × 850 × 900 мм"],
+      "warnings": []
+    }
+  ]
+}

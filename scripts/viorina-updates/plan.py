@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Compare a new Viorina price list with the baseline and prepare an apply-ready plan.
+"""Build an apply-ready supplier plan from a Viorina price list or an agent-written changes file.
 
-Read-only for WooCommerce. Writes plan.json and REPORT.md next to the new workbook.
+Current values are read from BOTH environments (production server = primary, plus local) and
+every item is addressed by supplier key. Read-only. Writes plan.json, changes.csv and REPORT.md;
+the plan ID is the confirmation code the owner must give to supplier.py apply.
 """
 import argparse
+import csv
 import difflib
 import hashlib
 import json
@@ -106,8 +109,7 @@ def evaluate(item, layout):
     """Return a plan entry for one simple product/variation, or None when nothing changes."""
     pricing = item['pricing'] or {}
     refs = pricing.get('evidence_cells') or []
-    entry = {k: item[k] for k in ('id', 'parent_id', 'parent_name', 'parent_status', 'sku', 'options')}
-    entry['current'] = {'regular_price': item['regular_price'] or None, 'cost': item['cost'], 'stock_status': item['stock_status']}
+    entry = {k: item[k] for k in ('key', 'parent_key', 'parent_name', 'parent_status', 'sku', 'options')}
     if not refs:
         return None  # Never priced from the workbook; nothing to compare.
     mapped = [layout.new_ref(r) for r in refs]
@@ -201,84 +203,173 @@ def structure(layout):
     return added, removed, marked
 
 
+
+
+def snapshot(item):
+    return {'regular_price': money(Decimal(str(item['regular_price'])), True) if item.get('regular_price') not in (None, '') else None,
+            'cost': money(Decimal(str(item['cost'])), False) if item.get('cost') not in (None, '') else None,
+            'stock_status': item['stock_status']}
+
+
+def from_changes(document, server):
+    """Validate an agent-written changes file (prices or discontinuations stated in an email)."""
+    entries, rejected = [], list(document.get('unmatched', []))
+    children = {}
+    for item in server.values():
+        children.setdefault(item['parent_key'], []).append(item)
+    for change in document['changes']:
+        action, key = change.get('action', 'price'), change.get('key', '')
+        targets = [server[key]] if key in server else children.get(key, []) if action == 'discontinue' else []
+        if not targets:
+            rejected.append({'text': json.dumps(change, ensure_ascii=False), 'reason': f'unknown or non-variation key {key!r}'})
+            continue
+        for item in targets:
+            entry = {k: item[k] for k in ('key', 'parent_key', 'parent_name', 'parent_status', 'sku', 'options')}
+            if action == 'discontinue':
+                if item['stock_status'] != 'outofstock':
+                    entries.append({**entry, 'action': 'discontinue', 'evidence': [change.get('evidence', '')], 'notes': []})
+                continue
+            new = {}
+            for field, ceiling in (('regular_price', True), ('cost', False)):
+                if change.get(field) not in (None, ''):
+                    new[field] = money(Decimal(str(change[field]).replace(' ', '').replace(',', '.')), ceiling)
+            if not new:
+                rejected.append({'text': json.dumps(change, ensure_ascii=False), 'reason': 'no regular_price or cost'})
+                continue
+            current = snapshot(item)
+            if all(same(new[f], current[f]) for f in new):
+                continue
+            entries.append({**entry, 'action': 'update_price', 'new': new, 'evidence': [], 'notes': [],
+                            'source_text': change.get('evidence', '')})
+    return entries, rejected
+
+
+def attach_current(entries, server, local):
+    """Record each environment's current values; apply.php refuses items that changed afterwards."""
+    for entry in entries:
+        entry['current'] = {env: snapshot(items[entry['key']]) for env, items in (('server', server), ('local', local))
+                            if entry['key'] in items}
+        entry['drift'] = entry['current'].get('server') != entry['current'].get('local')
+    return entries
+
+
+def plan_id(plan):
+    canonical = json.dumps([[c['key'], c['action'], c.get('new'), c.get('suggested_regular_price')] for c in plan['changes']],
+                           sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256((plan['source'] + canonical).encode()).hexdigest()[:8]
+
+
+def write_csv(plan, path):
+    with path.open('w', newline='') as handle:
+        writer = csv.writer(handle)
+        writer.writerow(['action', 'product', 'options', 'sku', 'status', 'server_price', 'new_price', 'suggested_price',
+                         'server_cost', 'new_cost', 'local_price', 'local_differs', 'notes'])
+        for c in plan['changes']:
+            server, local, new = c['current'].get('server', {}), c['current'].get('local', {}), c.get('new', {})
+            writer.writerow([c['action'], c['parent_name'], c['options'], c['sku'], c['parent_status'],
+                             server.get('regular_price'), new.get('regular_price', ''), c.get('suggested_regular_price', ''),
+                             server.get('cost'), new.get('cost', ''), local.get('regular_price'), 'yes' if c['drift'] else '',
+                             ' | '.join(c.get('notes', []))])
+
+
 def report(plan, path):
     changes = [c for c in plan['changes'] if c['action'] == 'update_price']
     gone = [c for c in plan['changes'] if c['action'] == 'discontinue']
-    review = [c for c in plan['changes'] if c['notes']]
-    lines = [f"# Viorina price list update — {plan['workbook_name']}", '',
-             f"Generated {plan['generated_at']}. Baseline: `{Path(plan['baseline']).name}`. Nothing has been applied.", '',
+    review = [c for c in plan['changes'] if c.get('notes') and c['action'] != 'discontinue']
+    lines = [f"# Supplier update plan `{plan['id']}`", '',
+             f"Source: {plan['source']}. Generated {plan['generated_at']}. Current values read from the production server "
+             f"(primary) and local. **Nothing has been applied.**", '',
              '## Summary', '',
-             f"- Price updates ready: **{len(changes)}** variations in {len({c['parent_id'] for c in changes})} products",
-             f"- Discontinued (explicit «Знято» etc.) → out of stock: **{len(gone)}**",
+             f"- Price updates ready: **{len(changes)}** variations in {len({c['parent_key'] for c in changes})} products",
+             f"- Remove from sale (out of stock, explicit supplier statement): **{len(gone)}**",
              f"- Need your decision: **{len(review)}** (selling price kept until you decide)",
-             f"- New rows in the price list: **{len(plan['added_rows'])}**; rows missing from the list: **{len(plan['missing_rows'])}**",
-             f"- New «discontinued» wording found in the list: **{len(plan['discontinued_marks'])}** cells", '']
+             f"- New rows / products to review: **{len(plan['added_rows'])}**; rows missing from the list (report only): **{len(plan['missing_rows'])}**",
+             f"- Lines that could not be matched: **{len(plan['rejected'])}**",
+             f"- Items whose local values differ from the server (each environment is checked separately): **{sum(c['drift'] for c in plan['changes'])}**", '',
+             'Full per-variation list with current and new prices: `changes.csv`.', '']
     by_product = {}
     for c in changes:
         by_product.setdefault((c['parent_name'], c['parent_status']), []).append(c)
     if changes:
-        lines += ['## Price updates', '', '| Product | Status | Variations | Selling price | Cost |', '|---|---|---|---|---|']
+        lines += ['## Price updates (server price → new)', '', '| Product | Status | Variations | Selling price | Cost |', '|---|---|---|---|---|']
         for (name, status), rows in sorted(by_product.items()):
-            def spread(key, sub):
-                pairs = [(c['current'][key], c['new'].get(key)) for c in rows if c['new'].get(key)]
+            def spread(key):
+                pairs = [(c['current'].get('server', {}).get(key), c['new'][key]) for c in rows if c['new'].get(key)]
                 if not pairs:
                     return 'unchanged'
-                deltas = sorted(Decimal(str(n)) - Decimal(str(o or 0)) for o, n in pairs)
-                return f'{len(pairs)}× {deltas[0]:+} … {deltas[-1]:+}' if deltas[0] != deltas[-1] else f'{len(pairs)}× {deltas[0]:+}'
-            lines.append(f"| {name} | {status} | {len(rows)} | {spread('regular_price', 'retail')} | {spread('cost', 'cost')} |")
+                olds, news = sorted(Decimal(str(o or 0)) for o, _ in pairs), sorted(Decimal(n) for _, n in pairs)
+                span = lambda v: f'{v[0]}' if v[0] == v[-1] else f'{v[0]}…{v[-1]}'
+                return f'{len(pairs)}×: {span(olds)} → {span(news)}'
+            lines.append(f"| {name} | {status} | {len(rows)} | {spread('regular_price')} | {spread('cost')} |")
         lines.append('')
     if gone:
-        lines += ['## Discontinued → out of stock', '']
-        lines += [f"- {c['parent_name']} — {c['options'] or c['sku']} ({'; '.join(c['notes'])})" for c in gone]
+        lines += ['## Remove from sale → out of stock', '']
+        lines += [f"- {c['parent_name']} — {c['options'] or c['sku']} ({'; '.join(map(str, c['evidence']))})" for c in gone]
         lines.append('')
     if review:
         lines += ['## Needs your decision', '']
         groups = {}
         for c in review:
             groups.setdefault((c['parent_name'], tuple(re.sub(r'[A-Z]+\d+', '#', n) for n in c['notes'])), []).append(c)
-        for (name, notes), rows in sorted(groups.items()):
-            suggested = sorted({r['suggested_regular_price'] for r in rows if r.get('suggested_regular_price')})
-            hint = f" Suggested selling price (old price scaled by cost change): {suggested[0]}–{suggested[-1]}." if suggested else ''
+        for (name, _), rows in sorted(groups.items()):
+            suggested = sorted({Decimal(r['suggested_regular_price']) for r in rows if r.get('suggested_regular_price')})
+            hint = f" Suggested selling price: {suggested[0]}–{suggested[-1]}." if suggested else ''
             lines.append(f"- **{name}** — {len(rows)} variations: {rows[0]['notes'][0]}{hint}")
         lines.append('')
-    for title, rows in (('New rows in the price list (possible new products)', plan['added_rows']),
+    for title, rows in (('New rows in the price list (possible new products: use the new-product flow)', plan['added_rows']),
                         ('Rows missing from the new list (report only)', plan['missing_rows']),
-                        ('New «discontinued» wording', plan['discontinued_marks'])):
+                        ('New «discontinued» wording in the list', plan['discontinued_marks']),
+                        ('Not matched (not applied)', plan['rejected'])):
         if rows:
             lines += [f'## {title}', '']
-            lines += [f"- {r['sheet']}{'!' + str(r.get('row') or r.get('cell')) if (r.get('row') or r.get('cell')) else ''}: {r.get('label') or r.get('text')}" for r in rows]
+            lines += [f"- {r.get('sheet', '')}{'!' + str(r.get('row') or r.get('cell')) if (r.get('row') or r.get('cell')) else ''} "
+                      f"{r.get('label') or r.get('text')}{' — ' + r['reason'] if r.get('reason') else ''}" for r in rows]
             lines.append('')
-    lines += ['## Deploy', '', 'Reply **deploy** to apply exactly this plan, or describe changes. '
-              'Applying saves the previous values for rollback.', '']
+    lines += ['## Confirm', '', f"Reply **deploy {plan['id']}** to apply exactly this plan to the server and local, "
+              f"or **deploy {plan['id']} with suggested prices**, or describe changes. Both environments keep receipts for rollback.", '']
     path.write_text('\n'.join(lines))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('workbook', type=Path, help='New price list .xlsx (from fetch.py)')
-    parser.add_argument('--baseline', type=Path, help='Workbook the current shop prices came from')
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--workbook', type=Path, help='New Viorina price list .xlsx')
+    source.add_argument('--changes', type=Path, help='Agent-written changes.json (prices/removals stated in an email)')
+    parser.add_argument('--baseline', type=Path, help='Workbook the current prices came from (workbook mode)')
+    parser.add_argument('--source', help='Human label, e.g. "email 2026-10-08 vd@viorinadeko.com: Зміна вартості"')
     args = parser.parse_args()
+    from environments import Local, Server
+    server, local = Server('plans').export(), Local().export()
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
-    baseline = args.baseline or Path(state.get('baseline_workbook', FIRST_BASELINE))
-    if sha(baseline) == sha(args.workbook):
-        sys.exit('The new workbook is identical to the baseline; nothing to plan.')
-    exported = subprocess.run(['wp', f'--path={ROOT / "wp"}', '--skip-themes', 'eval-file', str(HERE / 'export.php')],
-                              check=True, capture_output=True, text=True).stdout
-    items = json.loads(exported)['items']
-    layout = Layout(load(baseline), load(args.workbook))
-    added, removed, marked = structure(layout)
-    changes = [e for e in (evaluate(i, layout) for i in items) if e]
-    plan = {'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-            'workbook': str(args.workbook.resolve()), 'workbook_name': args.workbook.name, 'workbook_sha256': sha(args.workbook),
-            'baseline': str(baseline), 'baseline_sha256': sha(baseline), 'items_checked': len(items),
-            'changes': changes, 'added_rows': added, 'missing_rows': removed, 'discontinued_marks': marked}
-    out = args.workbook.resolve().parent
+    added = removed = marked = []
+    if args.workbook:
+        baseline = args.baseline or Path(state.get('baseline_workbook', FIRST_BASELINE))
+        if sha(baseline) == sha(args.workbook):
+            sys.exit('The new workbook is identical to the baseline; nothing to plan.')
+        layout = Layout(load(baseline), load(args.workbook))
+        added, removed, marked = structure(layout)
+        # Evidence and stored prices come from production (the primary environment).
+        entries, rejected = [e for e in (evaluate(i, layout) for i in server.values()) if e], []
+        out, label = args.workbook.resolve().parent, args.source or f'price list {args.workbook.name}'
+        extra = {'workbook': str(args.workbook.resolve()), 'workbook_sha256': sha(args.workbook),
+                 'baseline': str(baseline), 'baseline_sha256': sha(baseline)}
+    else:
+        document = json.loads(args.changes.read_text())
+        entries, rejected = from_changes(document, server)
+        out, label = args.changes.resolve().parent, args.source or document.get('source', args.changes.name)
+        extra = {'changes_file': str(args.changes.resolve()), 'effective_date': document.get('effective_date')}
+    plan = {'source': label, 'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'items_checked': {'server': len(server), 'local': len(local)}, **extra,
+            'changes': attach_current(entries, server, local), 'added_rows': added, 'missing_rows': removed,
+            'discontinued_marks': marked, 'rejected': rejected}
+    plan['id'] = plan_id(plan)
     (out / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1))
+    write_csv(plan, out / 'changes.csv')
     report(plan, out / 'REPORT.md')
-    counts = {a: sum(c['action'] == a for c in changes) for a in ('update_price', 'discontinue', 'review')}
-    print(json.dumps({'plan': str(out / 'plan.json'), 'report': str(out / 'REPORT.md'), **counts,
-                      'needs_decision': sum(bool(c['notes']) for c in changes), 'added_rows': len(added),
-                      'missing_rows': len(removed)}, ensure_ascii=False))
+    counts = {a: sum(c['action'] == a for c in plan['changes']) for a in ('update_price', 'discontinue', 'review')}
+    print(json.dumps({'plan_id': plan['id'], 'report': str(out / 'REPORT.md'), **counts,
+                      'needs_decision': sum(bool(c.get('notes')) for c in plan['changes']),
+                      'rejected': len(rejected), 'added_rows': len(added), 'missing_rows': len(removed)}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

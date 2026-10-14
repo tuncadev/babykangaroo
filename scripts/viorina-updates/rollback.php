@@ -2,7 +2,7 @@
 /**
  * Restore the values recorded in an apply.php receipt.
  *
- * Usage: wp --path=wp --skip-themes eval-file scripts/viorina-updates/rollback.php <receipt.json>
+ * Usage: wp --skip-themes eval-file rollback.php <receipt.json>   (run by supplier.py on each environment)
  * Items edited after the apply are skipped so later manual changes are not lost.
  */
 $receiptPath = realpath($args[0] ?? '');
@@ -41,13 +41,5 @@ foreach ($receipt['applied'] as $entry) {
 
 $receipt['rolled_back_at'] = gmdate('c');
 file_put_contents($receiptPath, wp_json_encode($receipt, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-$statePath = dirname(dirname($receiptPath)) . '/state.json';
-if (is_readable($statePath)) {
-    $state = json_decode(file_get_contents($statePath), true);
-    if (($state['last_receipt'] ?? '') === $receiptPath) {
-        $state['baseline_workbook'] = $state['previous_baseline'] ?? null;
-        unset($state['last_receipt']);
-        file_put_contents($statePath, wp_json_encode(array_filter($state), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-    }
-}
+wp_cache_flush();
 WP_CLI::success("Restored $restored, skipped $skipped (changed after apply).");

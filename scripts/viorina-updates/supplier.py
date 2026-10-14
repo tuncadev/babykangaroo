@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""BabyKangaroo supplier updates - one consistent flow for every Viorina Deko change.
+
+  supplier.py mail [--days 14]                 collect new Viorina mail (IMAP, read-only) and plan its price lists
+  supplier.py catalog [--search TEXT]          production catalog with supplier keys (for mapping email text)
+  supplier.py plan --workbook X.xlsx | --changes changes.json [--source LABEL]
+  supplier.py apply PLAN.json --confirm ID [--use-suggested]   server first, then local
+  supplier.py rollback PLAN_DIR                restore both environments from the receipts
+  supplier.py new prepare SPEC.json            build a new-product bundle (WebP images) and print its code
+  supplier.py new create BUNDLE --confirm ID   create identical drafts locally and on the server
+  supplier.py new publish KEY... [--confirm ID]   publish priced drafts on both (prints the code first)
+
+Nothing is changed without the confirmation code from the plan or bundle the owner approved.
+Products are matched by supplier key on both environments, never by post ID.
+"""
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / 'scripts/viorina-import'))
+from environments import Local, Server  # noqa: E402
+from fetch import BASE, load_state, save_state  # noqa: E402
+from pricing import money  # noqa: E402
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def run_plan(*args):
+    result = subprocess.run([sys.executable, str(HERE / 'plan.py'), *map(str, args)], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(result.stderr.strip() or result.stdout.strip())
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+def cmd_mail(args):
+    from mail import collect
+    entries = collect(args.days)
+    if not entries:
+        print(json.dumps({'new_messages': 0}))
+        return
+    for entry in entries:
+        entry['plans'] = []
+        for workbook in entry['spreadsheets']:
+            try:
+                entry['plans'].append(run_plan('--workbook', workbook, '--source',
+                                               f"email {entry['date'][:10]} {entry['from']}: {entry['subject']}"))
+            except SystemExit as error:
+                entry['plans'].append({'workbook': workbook, 'error': str(error)})
+        # Without a spreadsheet the agent reads body.txt and writes changes.json (see the skill).
+        entry['needs_text_extraction'] = not entry['spreadsheets']
+    print(json.dumps({'new_messages': len(entries), 'messages': entries}, ensure_ascii=False, indent=1))
+
+
+def cmd_catalog(args):
+    terms = [t.lower() for t in (args.search or '').split()]
+    for item in sorted(Server('plans').export().values(), key=lambda i: (i['parent_name'], i['options'])):
+        line = f"{item['key']}\t{item['parent_name']}\t{item['options']}\t{item['regular_price']}\t{item['cost']}\t{item['stock_status']}\t{item['parent_status']}"
+        if all(t in line.lower() for t in terms):
+            print(line)
+
+
+def plan_code(plan):
+    sys.path.insert(0, str(HERE))
+    from plan import plan_id
+    return plan_id(plan)
+
+
+def cmd_apply(args):
+    path = args.plan.resolve()
+    plan = json.loads(path.read_text())
+    if args.confirm != plan['id'] or plan_code(plan) != plan['id']:
+        raise SystemExit('Confirmation code does not match this plan (or the plan file was edited). Re-plan and confirm again.')
+    folder = path.parent
+    if (folder / 'receipt-server.json').exists() or (folder / 'receipt-local.json').exists():
+        raise SystemExit('This plan already has receipts; it was applied. Create a fresh plan.')
+    extra = ['use-suggested'] if args.use_suggested else []
+    results = {}
+    server = Server(f"plan-{plan['id']}")
+    remote_plan = server.put(path, 'plan.json')
+    remote_receipt = f'{server.workdir}/receipt-server.json'
+    # Dry run on both environments first: any error or stale item stops before anything is written.
+    rehearsal = {'server': json.loads(server.wp_eval('apply.php', remote_plan, 'server', remote_receipt, *extra, 'dry-run').strip().splitlines()[-1]),
+                 'local': json.loads(Local().wp_eval('apply.php', path, 'local', folder / 'receipt-local.json', *extra, 'dry-run').strip().splitlines()[-1])}
+    if any(r['skipped'] for r in rehearsal.values()) and not args.allow_skips:
+        raise SystemExit('Dry run found items that changed or are missing since planning; nothing was written. '
+                         'Re-plan, or re-run with --allow-skips to apply the rest.\n' + json.dumps(rehearsal, ensure_ascii=False, indent=1))
+    # Production first: if the server step fails, local is left unchanged and nothing diverges further.
+    results['server'] = json.loads(server.wp_eval('apply.php', remote_plan, 'server', remote_receipt, *extra).strip().splitlines()[-1])
+    server.get(remote_receipt, folder / 'receipt-server.json')
+    results['local'] = json.loads(Local().wp_eval('apply.php', path, 'local', folder / 'receipt-local.json', *extra).strip().splitlines()[-1])
+    if plan.get('workbook'):
+        state = load_state()
+        state['previous_baseline'] = state.get('baseline_workbook', plan.get('baseline'))
+        state['baseline_workbook'] = plan['workbook']
+        save_state(state)
+    (folder / 'APPLIED.json').write_text(json.dumps({'plan': plan['id'], 'applied_at': now(), 'server_receipt': remote_receipt,
+                                                     'results': results, 'use_suggested': args.use_suggested}, indent=1))
+    print(json.dumps(results))
+
+
+def cmd_rollback(args):
+    folder = args.plan_dir.resolve()
+    applied = json.loads((folder / 'APPLIED.json').read_text())
+    server = Server(f"plan-{applied['plan']}")
+    print(server.wp_eval('rollback.php', applied['server_receipt']).strip())
+    print(Local().wp_eval('rollback.php', folder / 'receipt-local.json').strip())
+    plan = json.loads((folder / 'plan.json').read_text())
+    state = load_state()
+    if plan.get('workbook') and state.get('baseline_workbook') == plan['workbook']:
+        state['baseline_workbook'] = state.pop('previous_baseline', None)
+        save_state({k: v for k, v in state.items() if v})
+    (folder / 'APPLIED.json').rename(folder / f'ROLLED-BACK-{datetime.now():%Y%m%d%H%M%S}.json')
+
+
+REQUIRED = ('source_id', 'name', 'type', 'categories', 'attributes', 'variants')
+
+
+def cmd_new_prepare(args):
+    """Turn an agent-written spec into a bundle the CatalogImporter can run identically on both sides."""
+    from PIL import Image
+    spec = json.loads(args.spec.read_text())
+    bundle = args.spec.resolve().parent / 'bundle'
+    if bundle.exists():
+        shutil.rmtree(bundle)
+    (bundle / 'media').mkdir(parents=True)
+    images = {}
+    for name, image in spec.get('images', {}).items():
+        with Image.open(image['path']) as source:
+            source.thumbnail((1200, 1200))  # Same policy as the original import: WebP, 1200 px, q82.
+            target = bundle / 'media' / 'staging.webp'
+            source.convert('RGBA' if source.mode in ('RGBA', 'LA', 'P') else 'RGB').save(target, 'WEBP', quality=82)
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        target.rename(bundle / 'media' / f'{digest}.webp')
+        images[name] = {'file': f'{digest}.webp', 'sha256': digest, 'kind': 'image', 'source': image['path']}
+    products = []
+    for product in spec['products']:
+        missing = [k for k in REQUIRED if k not in product]
+        if missing:
+            raise SystemExit(f"{product.get('source_id', '?')}: missing {missing}")
+        sid = product['source_id']
+        product.setdefault('sku', f'VD-{sid}')
+        product.setdefault('description_html', '')
+        for key, default in (('source_dimensions_text', []), ('supplier_documents', []), ('packaging_evidence', []),
+                             ('warnings', []), ('price_evidence', {'workbook': '', 'sheet': '', 'rows': [], 'cells': []})):
+            product.setdefault(key, default)
+        for number, variant in enumerate(product['variants'], 1):
+            variant.setdefault('source_variant', str(number))
+            variant.setdefault('sku', f"VD-{sid}-{variant['source_variant']}")
+            for key, default in (('source_record', 0), ('supplier_sku', ''), ('description_html', ''), ('source_fields', {}), ('images', [])):
+                variant.setdefault(key, default)
+            unknown = [i for i in variant['images'] if i not in images]
+            if unknown:
+                raise SystemExit(f'{sid}/{variant["source_variant"]}: unknown images {unknown}')
+            pricing = variant.setdefault('pricing', {})
+            for field, ceiling in (('regular_price', True), ('cost', False)):
+                value = pricing.get(field)
+                pricing[field] = money(Decimal(str(value)), ceiling) if value not in (None, '') else None
+            pricing.setdefault('mode', 'supplier-update'), pricing.setdefault('evidence_cells', []), pricing.setdefault('review_notes', [])
+        products.append(product)
+    body = {'source': spec.get('source', ''), 'products': products, 'images': images}
+    body['id'] = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]
+    (bundle / 'spec.json').write_text(json.dumps(body, ensure_ascii=False, indent=1))
+    print(json.dumps({'bundle': str(bundle), 'code': body['id'], 'products': [p['name'] for p in products],
+                      'variations': sum(len(p['variants']) for p in products), 'images': len(images)}, ensure_ascii=False))
+
+
+def cmd_new_create(args):
+    bundle = args.bundle.resolve()
+    spec = json.loads((bundle / 'spec.json').read_text())
+    if args.confirm != spec['id']:
+        raise SystemExit('Confirmation code does not match this bundle.')
+    Local().wp_eval('products.php', 'create', bundle, bundle / 'receipt-local.json')
+    server = Server(f"new-{spec['id']}")
+    remote = server.put(bundle, 'bundle')
+    server.wp_eval('products.php', 'create', remote, f'{remote}/receipt-server.json')
+    server.get(f'{remote}/receipt-server.json', bundle / 'receipt-server.json')
+    print(json.dumps({'drafts': [f"product:{p['source_id']}" for p in spec['products']],
+                      'next': 'owner reviews the drafts, then: supplier.py new publish <keys>'}))
+
+
+def cmd_new_publish(args):
+    code = hashlib.sha256(json.dumps(sorted(args.keys)).encode()).hexdigest()[:8]
+    if args.confirm != code:
+        print(json.dumps({'publish': sorted(args.keys), 'code': code,
+                          'confirm_with': f'supplier.py new publish {" ".join(args.keys)} --confirm {code}'}, ensure_ascii=False))
+        return
+    folder = BASE / 'published' / f'{datetime.now():%Y%m%d-%H%M%S}-{code}'
+    folder.mkdir(parents=True)
+    (folder / 'keys.json').write_text(json.dumps(sorted(args.keys)))
+    server = Server(f'publish-{code}')
+    remote = server.put(folder / 'keys.json', 'keys.json')
+    results = {'server': server.wp_eval('products.php', 'publish', remote, f'{server.workdir}/receipt.json').strip(),
+               'local': Local().wp_eval('products.php', 'publish', folder / 'keys.json', folder / 'receipt-local.json').strip()}
+    print(json.dumps(results, ensure_ascii=False))
+
+
+def main():
+    if sys.argv[1:2] == ['plan']:  # Pass the rest through to plan.py unchanged.
+        print(json.dumps(run_plan(*sys.argv[2:]), ensure_ascii=False))
+        return
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('mail').add_argument('--days', type=int, default=14)
+    sub.add_parser('catalog').add_argument('--search')
+    sub.add_parser('plan', help='see plan.py --help')
+    apply = sub.add_parser('apply')
+    apply.add_argument('plan', type=Path)
+    apply.add_argument('--confirm', required=True)
+    apply.add_argument('--use-suggested', action='store_true')
+    apply.add_argument('--allow-skips', action='store_true', help='apply even if the dry run skipped some items')
+    sub.add_parser('rollback').add_argument('plan_dir', type=Path)
+    new = sub.add_parser('new').add_subparsers(dest='new_command', required=True)
+    new.add_parser('prepare').add_argument('spec', type=Path)
+    create = new.add_parser('create')
+    create.add_argument('bundle', type=Path)
+    create.add_argument('--confirm', required=True)
+    publish = new.add_parser('publish')
+    publish.add_argument('keys', nargs='+')
+    publish.add_argument('--confirm')
+    args = parser.parse_args()
+    handler = {'mail': cmd_mail, 'catalog': cmd_catalog, 'apply': cmd_apply, 'rollback': cmd_rollback}.get(args.command) or \
+        {'prepare': cmd_new_prepare, 'create': cmd_new_create, 'publish': cmd_new_publish}[args.new_command]
+    handler(args)
+
+
+if __name__ == '__main__':
+    main()

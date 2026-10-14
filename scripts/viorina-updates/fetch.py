@@ -20,6 +20,15 @@ PATTERNS = (r'docs\.google\.com/spreadsheets/d/([\w-]{20,})', r'drive\.google\.c
             r'drive\.google\.com/open\?id=([\w-]{20,})')
 
 
+def load_state():
+    return json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def save_state(state):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1))
+
+
 def file_id(url):
     for pattern in PATTERNS:
         match = re.search(pattern, url)
@@ -48,7 +57,7 @@ def main():
     parser.add_argument('--message-id', required=True, help='Gmail message ID, used to avoid processing twice')
     parser.add_argument('--effective', help='Price effective date from the email, YYYY-MM-DD')
     args = parser.parse_args()
-    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    state = load_state()
     if args.message_id in state.get('processed_messages', {}):
         print(json.dumps({'already_processed': state['processed_messages'][args.message_id]}))
         sys.exit(3)
@@ -67,7 +76,7 @@ def main():
     record = {'path': str(path), 'sha256': digest, 'bytes': len(body), 'source': source, 'link': args.url,
               'fetched_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
     state.setdefault('processed_messages', {})[args.message_id] = record
-    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1))
+    save_state(state)
     print(json.dumps(record, ensure_ascii=False))
 
 

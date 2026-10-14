@@ -1,7 +1,7 @@
 <?php
 /**
  * Read-only export of Viorina-sourced products and variations for plan.py.
- * Usage: wp --path=wp --skip-themes eval-file scripts/viorina-updates/export.php > state.json
+ * Usage: wp --skip-themes eval-file export.php   (run by supplier.py on local and server)
  */
 $items = [];
 $ids = get_posts(['post_type' => ['product', 'product_variation'], 'post_status' => 'any',
@@ -20,6 +20,7 @@ foreach ($ids as $id) {
         'parent_status' => get_post_status($parentId),
         'source_id' => get_post_meta($parentId, '_bk_viorina_source_id', true),
         'key' => get_post_meta($id, '_bk_viorina_key', true),
+        'parent_key' => get_post_meta($parentId, '_bk_viorina_key', true),
         'sku' => $product->get_sku(),
         'options' => $product->is_type('variation') ? wc_get_formatted_variation($product, true, false, false) : '',
         'regular_price' => $product->get_regular_price(),
