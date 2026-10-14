@@ -111,9 +111,8 @@ smoke_test_next() { # Start the new release on a private port and render real pa
 verify_wp() { # Syntax-check every PHP file and require the built asset manifest.
   local file
   [[ -f "$RELEASE_ROOT/themes/babykangaroo/dist/manifest.json" ]] || fail "theme build manifest missing"
-  while IFS= read -r -d '' file; do
-    "$PHP" -l "$file" >/dev/null || fail "PHP syntax error in ${file#"$RELEASE_ROOT/"}"
-  done < <(find "$RELEASE_ROOT" -name '*.php' -print0)
+  # No process substitution: the hosting shell has no /dev/fd.
+  find "$RELEASE_ROOT" -name '*.php' -print0 | xargs -0 -r -n 1 "$PHP" -l >/dev/null || fail "PHP syntax error in the release"
 }
 
 ensure_wp_links() { # Permanent links into bk-current, so one rename switches theme and mu-plugins together.
@@ -160,7 +159,7 @@ rollback() {
 }
 
 prune() {
-  local current previous name
+  local current previous name list
   local -A keep=()
   current="$(readlink "$(live_link)")"
   [[ "${current##*/}" == "$SHA" ]] || fail "$SHA is not the live release; refusing to prune"
@@ -169,6 +168,8 @@ prune() {
     previous="$(cat "$PREVIOUS_STATE")"
     [[ -n "$previous" ]] && keep["${previous##*/}"]=1
   fi
+  list="$(mktemp)"
+  find "$RELEASES_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -nr | cut -d ' ' -f 2- > "$list"
   # Keep one more recent release as a second rollback option.
   while IFS= read -r name; do
     [[ "$name" =~ ^[0-9a-f]{40}$ ]] || continue
@@ -177,7 +178,8 @@ prune() {
     rm -r -- "${RELEASES_ROOT:?}/$name"
     rm -f -- "$STATE_ROOT/$COMPONENT-$name.previous" "$STATE_ROOT/$COMPONENT-$name.smoke.log"
     rm -f -- "$INCOMING_ROOT/$COMPONENT-$name.tar.gz" "$INCOMING_ROOT/$COMPONENT-$name.tar.gz.sha256"
-  done < <(find "$RELEASES_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -nr | cut -d ' ' -f 2-)
+  done < "$list"
+  rm -f "$list"
 }
 
 case "$ACTION" in
