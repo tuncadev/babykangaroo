@@ -108,7 +108,9 @@ chmod 600 shared/next.env.production
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
-RewriteRule ^$ADMIN_SLUG/?\$ wp-admin/index.php [END,QSA]
+# Always with a trailing slash: admin menu links are relative and would otherwise resolve to the site root.
+RewriteRule ^$ADMIN_SLUG\$ /$ADMIN_SLUG/ [R=301,L]
+RewriteRule ^$ADMIN_SLUG/\$ wp-admin/index.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/login/?\$ wp-login.php [END,QSA]
 RewriteRule ^$ADMIN_SLUG/(.+)\$ wp-admin/\$1 [END,QSA]
 # Only the original request (REDIRECT_STATUS empty): WordPress's own rule rewrites /graphql to
