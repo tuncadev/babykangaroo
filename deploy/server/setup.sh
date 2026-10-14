@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Remote half of deploy/setup-server.sh. Reads DB host, name, user, password from stdin.
+# Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, then domain login and password, from stdin.
 set -euo pipefail
-read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD
+read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
@@ -55,13 +55,41 @@ if [[ ! -f shared/next.env.production ]]; then
   echo "shared/next.env.production created"
 fi
 
-# Apache front controller: pretty permalinks and /graphql need WordPress rewrites.
-if [[ ! -f "$WP/.htaccess" ]]; then
-  cat > "$WP/.htaccess" <<'HTACCESS'
+# Pre-launch password protection (owner request 2026-10-14). Checked by Apache before WordPress
+# and by the storefront launcher before Next.js. The storefront sends the same credentials to
+# WordPress server-to-server; no IP exceptions (the server IPs are shared with other customers).
+if [[ -n "$AUTH_USER" && -n "$AUTH_PASSWORD" ]]; then
+  umask 077
+  printf '%s:%s\n' "$AUTH_USER" "$(printf '%s' "$AUTH_PASSWORD" | openssl passwd -apr1 -stdin)" > shared/wp.htpasswd
+  printf '%s' "$AUTH_USER:$AUTH_PASSWORD" | sha256sum | cut -d ' ' -f 1 > shared/storefront-auth.sha256
+  grep -v '^WORDPRESS_BASIC_AUTH=' shared/next.env.production > shared/next.env.production.tmp || true
+  printf 'WORDPRESS_BASIC_AUTH=%s\n' "$AUTH_USER:$AUTH_PASSWORD" >> shared/next.env.production.tmp
+  mv -f shared/next.env.production.tmp shared/next.env.production
+  chmod 640 shared/wp.htpasswd  # Apache reads it via the account group, like tunca.site
+  umask 022
+  AUTH_BLOCK="AuthType Basic
+AuthName \"BabyKangaroo\"
+AuthUserFile \"$APP_ROOT/shared/wp.htpasswd\"
+Require valid-user"
+  echo "password protection: on"
+else
+  rm -f shared/wp.htpasswd shared/storefront-auth.sha256
+  grep -v '^WORDPRESS_BASIC_AUTH=' shared/next.env.production > shared/next.env.production.tmp || true
+  mv -f shared/next.env.production.tmp shared/next.env.production
+  AUTH_BLOCK=""
+  echo "password protection: off"
+fi
+chmod 600 shared/next.env.production
+
+# Managed Apache config (rewritten every run). Pretty permalinks and /graphql need the rewrite.
+# The Authorization header is deliberately not passed to PHP: WordPress would treat the site
+# password as an application-password login and reject REST requests.
+{
+  [[ -n "$AUTH_BLOCK" ]] && printf '%s\n' "$AUTH_BLOCK"
+  cat <<'HTACCESS'
 # BEGIN WordPress
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteBase /
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -73,8 +101,8 @@ RewriteRule . /index.php [L]
   Require all denied
 </Files>
 HTACCESS
-  echo ".htaccess created"
-fi
+} > "$WP/.htaccess.new"
+mv -f "$WP/.htaccess.new" "$WP/.htaccess"
 
 # Uploads are replaced rarely: 30 days in browsers, 1 more day stale while revalidating.
 if [[ ! -f "$WP/wp-content/uploads/.htaccess" ]]; then

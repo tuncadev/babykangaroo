@@ -6,8 +6,16 @@ export function wordpressRestUrl(path: string): URL {
   return url;
 }
 
+/** Server-to-server headers; adds HTTP Basic credentials when WordPress is password-protected. */
+export function wordpressHeaders(headers?: HeadersInit): Headers {
+  const result = new Headers(headers);
+  const credentials = process.env.WORDPRESS_BASIC_AUTH;
+  if (credentials) result.set('Authorization', `Basic ${Buffer.from(credentials).toString('base64')}`);
+  return result;
+}
+
 export async function wordpressFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(wordpressRestUrl(path), { ...init, next: { revalidate: 60, ...(init?.next ?? {}) } });
+  const response = await fetch(wordpressRestUrl(path), { ...init, headers: wordpressHeaders(init?.headers), next: { revalidate: 60, ...(init?.next ?? {}) } });
   if (!response.ok) throw new Error(`WordPress request failed: ${response.status}`);
   return response.json() as Promise<T>;
 }

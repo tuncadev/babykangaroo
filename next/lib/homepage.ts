@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import defaults from './homepage-defaults.json';
 import type { Copy, Product, Selections, Category } from './homepage-types';
 import { validPreview } from './preview';
+import { wordpressHeaders } from './wordpress';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
@@ -20,7 +21,7 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
   endpoint.searchParams.set('operation', createHash('sha256').update(body).digest('hex'));
   try {
     const response = await fetch(endpoint, {
-      method: 'POST', body, headers: { 'Content-Type': 'application/json', ...(preview ? { 'X-BabyKangaroo-Preview': token! } : {}) },
+      method: 'POST', body, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(preview ? { 'X-BabyKangaroo-Preview': token! } : {}) }),
       ...(preview ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
       signal: AbortSignal.timeout(15000),
     });

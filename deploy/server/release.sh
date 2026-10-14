@@ -57,20 +57,55 @@ unpack() {
 }
 
 install_launcher() { # Managed Node.js runs `npm start` in www/; the launcher follows www/current.
+  install -d -m 750 "$APP_ROOT/launcher-backups"
   if [[ ! -f "$WEB_ROOT/.babykangaroo-launcher" ]]; then
-    install -d -m 750 "$APP_ROOT/launcher-backups"
     for file in server.js package.json index.html; do
       [[ -f "$WEB_ROOT/$file" ]] && cp -p "$WEB_ROOT/$file" "$APP_ROOT/launcher-backups/$file.before-deploy"
     done
-    cat > "$WEB_ROOT/server.js" <<'JS'
+    touch "$WEB_ROOT/.babykangaroo-launcher"
+  fi
+  # Password gate: while shared/storefront-auth.sha256 exists, every request needs HTTP Basic
+  # credentials, checked here before Next.js handles it. Delete the file to open the site.
+  cat > "$WEB_ROOT/server.js.new" <<'JS'
+const crypto = require("node:crypto");
 const fs = require("node:fs");
+const http = require("node:http");
 const path = require("node:path");
 
 const releaseRoot = fs.realpathSync(path.join(__dirname, "current"));
+let expected = null;
+try {
+  expected = Buffer.from(fs.readFileSync(path.join(__dirname, "..", "shared", "storefront-auth.sha256"), "utf8").trim(), "hex");
+} catch {}
+
+if (expected && expected.length === 32) {
+  const createServer = http.createServer;
+  http.createServer = function gatedCreateServer(...args) {
+    const index = args.findIndex((arg) => typeof arg === "function");
+    if (index >= 0) {
+      const next = args[index];
+      args[index] = (request, response) => {
+        const header = request.headers.authorization || "";
+        const given = crypto.createHash("sha256")
+          .update(header.startsWith("Basic ") ? Buffer.from(header.slice(6), "base64").toString("utf8") : "")
+          .digest();
+        if (crypto.timingSafeEqual(given, expected)) return next(request, response);
+        response.writeHead(401, {
+          "WWW-Authenticate": 'Basic realm="BabyKangaroo", charset="UTF-8"',
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        response.end("Authentication required");
+      };
+    }
+    return createServer.apply(this, args);
+  };
+}
+
 process.chdir(releaseRoot);
 require(path.join(releaseRoot, "server.js"));
 JS
-    cat > "$WEB_ROOT/package.json" <<'JSON'
+  cat > "$WEB_ROOT/package.json.new" <<'JSON'
 {
   "name": "babykangaroo-production-launcher",
   "private": true,
@@ -79,8 +114,15 @@ JS
   }
 }
 JSON
-    touch "$WEB_ROOT/.babykangaroo-launcher"
-  fi
+  local file
+  for file in server.js package.json; do
+    if cmp -s "$WEB_ROOT/$file.new" "$WEB_ROOT/$file"; then
+      rm -f "$WEB_ROOT/$file.new"
+    else
+      mv -f "$WEB_ROOT/$file.new" "$WEB_ROOT/$file"
+      echo "launcher $file updated (takes effect after the Node.js restart)"
+    fi
+  done
 }
 
 smoke_test_next() { # Start the new release on a private port and render real pages before switching.
@@ -186,5 +228,6 @@ case "$ACTION" in
   activate) activate ;;
   rollback) rollback ;;
   prune) prune ;;
-  *) fail "usage: release.sh next|wp activate|rollback|prune <sha>" ;;
+  launcher) [[ "$COMPONENT" == next ]] || fail "launcher applies to next"; install_launcher ;;
+  *) fail "usage: release.sh next|wp activate|rollback|prune|launcher <sha>" ;;
 esac

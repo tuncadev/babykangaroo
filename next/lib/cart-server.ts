@@ -1,12 +1,12 @@
 import 'server-only';
-import { wordpressRestUrl } from './wordpress';
+import { wordpressHeaders, wordpressRestUrl } from './wordpress';
 import type { Cart } from './commerce-types';
 import { plain } from './commerce-types';
 export const CART_COOKIE = 'bk_cart_token';
 export class CartError extends Error { constructor(public status: number, message: string, public code = '') { super(message); } }
 export async function storeRequest(path: string, token?: string, method = 'GET', body?: unknown) {
   const url = wordpressRestUrl(`/wc/store/v1/cart${path}`);
-  const response = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...(token ? { 'Cart-Token': token } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
+  const response = await fetch(url, { method, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(token ? { 'Cart-Token': token } : {}) }), ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
   const data = await response.json();
   if (!response.ok) throw new CartError(response.status, plain(data.message ?? 'Не вдалося оновити кошик.'), data.code ?? '');
   return { data, token: response.headers.get('Cart-Token') || token };
