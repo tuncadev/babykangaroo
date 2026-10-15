@@ -65,7 +65,8 @@ install_launcher() { # Managed Node.js runs `npm start` in www/; the launcher fo
     done
     touch "$WEB_ROOT/.babykangaroo-launcher"
   fi
-  # Password gate: while shared/storefront-auth.sha256 exists, every request needs HTTP Basic
+  # Password gate: while shared/storefront-auth.sha256 exists, every request (except payment-provider
+  # callbacks, which WordPress verifies by signature) needs HTTP Basic
   # credentials, checked here before Next.js handles it. Delete the file to open the site.
   cat > "$WEB_ROOT/server.js.new" <<'JS'
 const crypto = require("node:crypto");
@@ -86,6 +87,8 @@ if (expected && expected.length === 32) {
     if (index >= 0) {
       const next = args[index];
       args[index] = (request, response) => {
+        // Payment providers cannot log in; their callbacks are signature-checked by WordPress.
+        if (request.method === "POST" && /^\/api\/payments\/[a-z]{2,20}\/callback(\?|$)/.test(request.url || "")) return next(request, response);
         const header = request.headers.authorization || "";
         const given = crypto.createHash("sha256")
           .update(header.startsWith("Basic ") ? Buffer.from(header.slice(6), "base64").toString("utf8") : "")
