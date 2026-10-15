@@ -15,6 +15,7 @@ export type OrderResult = {
 
 export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', cityRef: '', branch: '', branchRef: '', street: '', building: '', apartment: '', note: '' };
 const NP_REF = /^[a-f0-9-]{20,40}$/i;
+export const CYRILLIC_NAME = /^[\p{Script=Cyrillic}'’ʼ\s-]+$/u;
 const limits: Record<keyof CheckoutDetails, number> = { firstName: 60, lastName: 60, phone: 20, email: 120, delivery: 10, city: 80, cityRef: 40, branch: 200, branchRef: 40, street: 120, building: 20, apartment: 20, note: 1000 };
 
 /** Required fields for the chosen delivery method. */
@@ -28,6 +29,8 @@ export function invalidFields(details: CheckoutDetails): (keyof CheckoutDetails)
   (Object.keys(limits) as (keyof CheckoutDetails)[]).forEach((field) => { if (typeof details[field] !== 'string' || details[field].length > limits[field]) invalid.add(field); });
   if (details.phone && !/^\+?[\d\s()-]{10,20}$/.test(details.phone.trim())) invalid.add('phone');
   if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) invalid.add('email');
+  // Nova Poshta accepts recipient names in Cyrillic only (as on maruderm), whatever the customer's account says.
+  (['firstName', 'lastName'] as const).forEach((field) => { if (details[field].trim() && !CYRILLIC_NAME.test(details[field].trim())) invalid.add(field); });
   if (details.delivery !== 'branch' && details.delivery !== 'courier') invalid.add('delivery');
   // City and branch must be picked from the Nova Poshta lists, not just typed.
   if (!NP_REF.test(details.cityRef)) invalid.add('city');

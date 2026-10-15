@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/storefront/Icon';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
-import { emptyDetails, invalidFields, type CheckoutDetails } from '@/lib/checkout-types';
+import { CYRILLIC_NAME, emptyDetails, invalidFields, type CheckoutDetails } from '@/lib/checkout-types';
 import CheckoutSummary from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
 import NovaPoshtaField from './NovaPoshtaField';
@@ -15,7 +15,8 @@ async function lookup(path: string): Promise<NovaPoshtaPage> {
   return response.json();
 }
 type Field = keyof CheckoutDetails;
-const messages: Partial<Record<Field, string>> = { phone: 'Вкажіть номер у форматі +380…', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
+const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
+const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Вкажіть номер у форматі +380…', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
 export default function DeliveryForm() {
   const router = useRouter();
@@ -25,7 +26,11 @@ export default function DeliveryForm() {
   const [status, setStatus] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   useEffect(() => { const saved = loadDetails(); if (saved) setDetails(saved); }, []);
   const update = (patch: Partial<CheckoutDetails>, field: Field) => { setDetails((current) => ({ ...current, ...patch })); setErrors((current) => current.filter((item) => item !== field)); };
-  const set = (field: Field, value: string) => update({ [field]: value }, field);
+  const set = (field: Field, value: string) => {
+    update({ [field]: value }, field);
+    // Names: say at once that Latin letters will not be accepted.
+    if ((field === 'firstName' || field === 'lastName') && value.trim() && !CYRILLIC_NAME.test(value.trim())) setErrors((current) => [...current, field]);
+  };
   const searchCities = useCallback((query: string) => lookup(`/api/nova-poshta/cities?query=${encodeURIComponent(query)}`), []);
   const cityRef = details.cityRef;
   const searchBranches = useCallback((query: string, page: number) => lookup(`/api/nova-poshta/branches?city=${cityRef}&page=${page}&query=${encodeURIComponent(query)}`), [cityRef]);
@@ -34,7 +39,7 @@ export default function DeliveryForm() {
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>
       <span>{label}</span>
       <input name={name} value={details[name]} onChange={(event) => set(name, event.target.value)} aria-invalid={invalid} {...props} />
-      <small data-field-error>{invalid ? messages[name] ?? 'Заповніть це поле' : ''}</small>
+      <small data-field-error>{invalid ? (details[name].trim() && messages[name]) || 'Заповніть це поле' : ''}</small>
     </label>;
   };
   const submit = (event: FormEvent) => {
