@@ -34,12 +34,15 @@ final class MonobankProvider implements Provider
 
     public function fields(): array
     {
-        return ['token' => ['title' => 'X-Token', 'type' => 'password', 'default' => '', 'description' => 'Тестовий токен: https://api.monobank.ua/ (вхід через застосунок monobank). Робочий токен: web.monobank.ua.']];
+        return ['token' => ['title' => 'X-Token', 'type' => 'password', 'default' => '', 'description' => 'Порожнє поле: токен MONOBANK_API_TOKEN з wp/.env (константа BK_MONOBANK_TOKEN у wp-config). Тестовий токен: https://api.monobank.ua/, робочий: web.monobank.ua.']];
     }
 
     public function configure(array $settings): void
     {
         $this->token = trim((string) ($settings['token'] ?? ''));
+        if ($this->token === '' && defined('BK_MONOBANK_TOKEN')) {
+            $this->token = trim((string) BK_MONOBANK_TOKEN); // from wp/.env MONOBANK_API_TOKEN via deploy/setup-server.sh
+        }
     }
 
     public function ready(): bool
