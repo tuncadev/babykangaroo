@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { recordEvents } from '@/lib/tracking-server';
 import { CART_COOKIE, CartError, cartView, storeRequest } from '@/lib/cart-server';
+import { secureCookie } from '@/lib/secure-cookie';
 const headers = { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' };
 function reply(request: NextRequest, result: Awaited<ReturnType<typeof storeRequest>>) {
   const response = NextResponse.json(cartView(result.data), { headers });
-  if (result.token) response.cookies.set(CART_COOKIE, result.token, { httpOnly: true, secure: request.nextUrl.protocol === 'https:', sameSite: 'lax', path: '/', maxAge: 172800 });
+  if (result.token) response.cookies.set(CART_COOKIE, result.token, { httpOnly: true, secure: secureCookie(request), sameSite: 'lax', path: '/', maxAge: 172800 });
   return response;
 }
 function failure(error: unknown) {
