@@ -25,6 +25,8 @@ set +a
 : "${DOMAIN_LOGIN:=}" "${DOMAIN_PASSWORD:=}"
 # Private admin path (WP_ADMIN_SLUG); /wp-admin and /wp-login.php then redirect to the storefront.
 : "${WP_ADMIN_SLUG:?WP_ADMIN_SLUG is required}"
+# Outgoing mail through Gmail SMTP (mu-plugin babykangaroo-mail); an empty app password turns it off.
+: "${GMAIL_USER:=tunca.development@gmail.com}" "${GMAIL_APP_PASSWORD:=}"
 [[ "$WP_ADMIN_SLUG" =~ ^[a-z0-9-]{4,40}$ ]] || { echo "WP_ADMIN_SLUG must be 4-40 chars of a-z, 0-9, -" >&2; exit 1; }
 
 core_version="$(wp --path="$LOCAL_WP" core version)"
@@ -34,6 +36,6 @@ table_prefix="$(wp --path="$LOCAL_WP" config get table_prefix)"
 
 # Secrets travel on stdin only; the remote script reads them before anything else.
 scp -q "$ROOT/deploy/server/setup.sh" "$HOST:$APP_ROOT/setup.sh.tmp"
-printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" "$DOMAIN_LOGIN" "$DOMAIN_PASSWORD" "$WP_ADMIN_SLUG" |
+printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" "$DOMAIN_LOGIN" "$DOMAIN_PASSWORD" "$WP_ADMIN_SLUG" "$GMAIL_USER" "${GMAIL_APP_PASSWORD// /}" |
   ssh "$HOST" "$(printf '%q ' bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins")"  # ssh joins args; quote for the remote shell
 ssh "$HOST" rm -f "$APP_ROOT/setup.sh.tmp"
