@@ -34,7 +34,7 @@ sessions="$(wp --path="$LOCAL_WP" db prefix)woocommerce_sessions"
 # Local cart sessions stay local, but the (empty) table must exist on production for the cart to work.
 {
   wp --path="$LOCAL_WP" db export - --exclude_tables="$sessions"
-  wp --path="$LOCAL_WP" db export - --tables="$sessions" --no-data
+  wp --path="$LOCAL_WP" db export - --tables="$sessions" --no-data=1
 } | gzip -9 > "$dump"
 
 echo "Uploading…"
