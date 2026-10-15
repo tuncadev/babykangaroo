@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+namespace BabyKangaroo\Insights;
+
+defined('ABSPATH') || exit;
+
+/** Two aggregate tables: daily counters per product and per search query. No visitor data is stored. */
+final class Schema
+{
+    private const VERSION = '1';
+    private const OPTION = 'bk_insights_db_version';
+
+    public static function products(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'bk_product_stats';
+    }
+
+    public static function searches(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'bk_search_stats';
+    }
+
+    public static function install(): void
+    {
+        if (get_option(self::OPTION) === self::VERSION) {
+            return;
+        }
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $charset = $wpdb->get_charset_collate();
+        dbDelta('CREATE TABLE ' . self::products() . " (
+  day date NOT NULL,
+  product_id bigint(20) unsigned NOT NULL,
+  views int(10) unsigned NOT NULL DEFAULT 0,
+  direct int(10) unsigned NOT NULL DEFAULT 0,
+  search int(10) unsigned NOT NULL DEFAULT 0,
+  cart int(10) unsigned NOT NULL DEFAULT 0,
+  checkout int(10) unsigned NOT NULL DEFAULT 0,
+  paid int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (day,product_id),
+  KEY product_id (product_id)
+) $charset;");
+        dbDelta('CREATE TABLE ' . self::searches() . " (
+  day date NOT NULL,
+  query varchar(80) NOT NULL,
+  searches int(10) unsigned NOT NULL DEFAULT 0,
+  clicks int(10) unsigned NOT NULL DEFAULT 0,
+  results int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (day,query)
+) $charset;");
+        update_option(self::OPTION, self::VERSION, true);
+    }
+}

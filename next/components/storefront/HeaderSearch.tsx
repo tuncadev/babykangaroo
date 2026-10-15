@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { useRouter } from 'next/navigation';
 import { money } from '@/lib/homepage-types';
 import Icon from './Icon';
+import { markSearchPick, track } from '@/lib/tracking';
 
 type Suggestion = { id: number; name: string; url: string; image: string; imageAlt: string; price: number | null; variable: boolean; category: string };
 type Result = { query: string; products: Suggestion[]; total: number; error?: string };
@@ -56,11 +57,17 @@ export default function HeaderSearch({ placeholder }: { placeholder: string }) {
   const expanded = open && trimmed.length >= MIN_QUERY && (loading || result !== null);
 
   function go(url: string) { setOpen(false); router.push(url); }
+  function pick(product: Suggestion) {
+    markSearchPick(product.url);
+    if (result) track({ type: 'search_click', query: result.query, results: result.total });
+    go(product.url);
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (active >= 0 && products[active]) return go(products[active].url);
+    if (active >= 0 && products[active]) return pick(products[active]);
     if (!trimmed) return;
     setOpen(false);
+    track({ type: 'search', query: trimmed, results: result?.query === trimmed ? result.total : 0 });
     // A full load lets the catalog page read the new query even when it is already open.
     window.location.assign(catalogUrl(trimmed));
   }
@@ -81,7 +88,7 @@ export default function HeaderSearch({ placeholder }: { placeholder: string }) {
     {expanded && <div className="search-suggest">
       <ul id={listId} role="listbox" aria-label="Знайдені товари">
         {products.map((product, index) => <li key={product.id} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
-          <a href={product.url} tabIndex={-1} onMouseEnter={() => setActive(index)} onClick={(event) => { event.preventDefault(); go(product.url); }}>
+          <a href={product.url} tabIndex={-1} onMouseEnter={() => setActive(index)} onClick={(event) => { event.preventDefault(); pick(product); }}>
             {product.image ? <img src={product.image} alt="" width="48" height="48" loading="lazy" /> : <span className="search-suggest__placeholder" aria-hidden="true"><Icon name="search" /></span>}
             <span className="search-suggest__text"><b>{product.name}</b><small>{product.category}</small></span>
             <span className="search-suggest__price">{product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`}</span>

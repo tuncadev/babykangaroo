@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getStorefrontData } from '@/lib/storefront-data';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
 import ProductDetail from '@/components/product/ProductDetail';
+import ProductViewTracker from '@/components/product/ProductViewTracker';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -17,5 +18,5 @@ export default async function ProductPage({ params }: Props) {
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) notFound();
   const related = data.products.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);
-  return <StorefrontShell><ProductDetail product={product} related={related} /></StorefrontShell>;
+  return <StorefrontShell><ProductViewTracker product={product.id} /><ProductDetail product={product} related={related} /></StorefrontShell>;
 }

@@ -7,6 +7,7 @@ import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
 import CatalogFilters from './CatalogFilters';
 import { matchesQuery, searchTerms } from '@/lib/product-search';
+import { markSearchPick } from '@/lib/tracking';
 import { FILTER_KEYS, PRICE_BUCKETS, availableChoices, buildTaxonomy, countChoice, emptySelection, fromCategoryParam, labelFor, matches, traitsOf, type FilterKey, type Selection, type Taxonomy } from '@/lib/catalog-facets';
 
 const headings = ['Меблі з фільтрами під рукою', 'Оберіть кімнату мрії поглядом', 'Компактний перегляд без зайвого прокручування'];
@@ -88,7 +89,7 @@ export default function CatalogPage({ variant, products, categories, unavailable
     <section className="section catalog-hero container"><div className="catalog-hero-top"><span className="eyebrow">КАТАЛОГ МЕБЛІВ</span><nav className="catalog-variant-switch" aria-label="Варіанти каталогу">{[1, 2, 3].map((n) => <Link key={n} href={`/catalog-${n}`} aria-current={variant === n ? 'page' : undefined}>Варіант {n}</Link>)}</nav></div><h1>{headings[variant - 1]}<span className="red-dot">.</span></h1><p className="catalog-hero-subtitle">{subtitles[variant - 1]}</p></section>
     <div className={`section container ${variant === 1 ? 'catalog-layout' : ''}`}>
       {variant === 1 && <aside className="catalog-filters catalog-desktop-filters" aria-label="Фільтри товарів">{groups()}</aside>}
-      <div className="catalog-results">
+      <div className="catalog-results" onClickCapture={(event) => { const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/product/"]'); if (link && filters.q.trim()) markSearchPick(new URL(link.href).pathname); }}>
         {variant === 2 && <div className="category-grid category-grid--rail">{taxonomy.tree.map(({ parent: c }, i) => <button key={c.id} className={`category-card ${['lavender', 'sage', 'peach', 'sand'][i % 4]}`} aria-pressed={railKids(c.slug).every((slug) => filters.category.includes(slug))} onClick={() => patch({ category: railKids(c.slug).every((slug) => filters.category.includes(slug)) ? [] : railKids(c.slug) })}><div className="category-media">{c.image && <img src={c.image} alt="" width="480" height="340" loading="lazy" />}</div><div className="category-caption"><div><h3>{c.name}</h3><p>{c.description || `Товарів: ${c.count}`}</p></div><span className="circle-link"><Icon name="arrow-up-right" /></span></div></button>)}</div>}
         <div className={variant === 3 ? 'catalog-sticky-bar' : `catalog-toolbar ${variant === 2 ? 'catalog-toolbar--rail' : ''}`}>
           {variant === 1 && <button className="mobile-filter-button" onClick={() => dialog.current?.showModal()}><Icon name="sliders-horizontal" />Фільтри</button>}

@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { recordEvents } from '@/lib/tracking-server';
 import { CART_COOKIE, CartError, cartView, storeRequest } from '@/lib/cart-server';
 const headers = { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' };
 function reply(request: NextRequest, result: Awaited<ReturnType<typeof storeRequest>>) {
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
     if (!token) throw new CartError(502, 'Не вдалося відкрити кошик.');
     let result = await storeRequest(path, token, method, body);
     if (input.action === 'clear') result = await storeRequest('', result.token);
+    if (input.action === 'add') after(() => recordEvents(request, [{ type: 'cart', product: input.id }]));
     return reply(request, result);
   } catch (error) { return failure(error); }
 }
