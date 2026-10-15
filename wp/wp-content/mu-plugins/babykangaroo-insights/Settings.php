@@ -15,10 +15,11 @@ final class Settings
     {
         $saved = get_option(self::OPTION, []);
         $saved = is_array($saved) ? $saved : [];
+        $window = (int) ($saved['window_days'] ?? 30);
         return [
             'enabled' => (bool) ($saved['enabled'] ?? true),
             'excluded_ips' => array_values(array_filter((array) ($saved['excluded_ips'] ?? []), 'is_string')),
-            'window_days' => in_array((int) ($saved['window_days'] ?? 30), self::WINDOWS, true) ? (int) $saved['window_days'] : 30,
+            'window_days' => in_array($window, self::WINDOWS, true) ? $window : 30,
         ];
     }
 

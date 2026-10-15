@@ -95,7 +95,7 @@ final class AdminPage
     /** @param array<string, array{views: int, cart: int}> $series */
     private function renderChart(array $series): void
     {
-        $max = max(1, ...array_column($series, 'views'));
+        $max = max([1, ...array_column($series, 'views')]);
         $width = 100 / max(1, count($series));
         echo '<section class="bki-panel"><div class="bki-panel__head"><h2>Перегляди по днях</h2><span class="bki-legend"><i class="v"></i>перегляди <i class="c"></i>кошик</span></div><svg class="bki-chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Перегляди по днях">';
         $index = 0;
