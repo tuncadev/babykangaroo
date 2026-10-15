@@ -8,6 +8,7 @@ import { CYRILLIC_NAME, emptyDetails, invalidFields, type CheckoutDetails } from
 import CheckoutSummary from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
 import NovaPoshtaField from './NovaPoshtaField';
+import PhoneField from './PhoneField';
 import type { NovaPoshtaPage } from '@/lib/nova-poshta';
 async function lookup(path: string): Promise<NovaPoshtaPage> {
   const response = await fetch(path);
@@ -16,7 +17,7 @@ async function lookup(path: string): Promise<NovaPoshtaPage> {
 }
 type Field = keyof CheckoutDetails;
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
-const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Вкажіть номер у форматі +380…', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
+const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
 export default function DeliveryForm() {
   const router = useRouter();
@@ -70,7 +71,7 @@ export default function DeliveryForm() {
           <div className="checkout-fields">
             {field('firstName', 'Ім’я *', { autoComplete: 'given-name', placeholder: 'Олена', required: true })}
             {field('lastName', 'Прізвище *', { autoComplete: 'family-name', placeholder: 'Коваль', required: true })}
-            {field('phone', 'Телефон *', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+380 67 000 00 00', required: true })}
+            <PhoneField name="phone" label="Телефон *" value={details.phone} invalid={errors.includes('phone')} error={details.phone ? messages.phone! : 'Заповніть це поле'} onChange={(phone) => set('phone', phone)} />
             {field('email', 'Email *', { type: 'email', autoComplete: 'email', placeholder: 'name@email.com', required: true })}
           </div>
         </section>

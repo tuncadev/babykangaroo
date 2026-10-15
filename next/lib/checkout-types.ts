@@ -1,3 +1,4 @@
+import { validPhone } from './phone-countries';
 /** Checkout data shared by the checkout pages (browser) and /api/checkout (server). */
 export type CheckoutDetails = {
   firstName: string; lastName: string; phone: string; email: string;
@@ -30,7 +31,7 @@ export function requiredFields(details: CheckoutDetails): (keyof CheckoutDetails
 export function invalidFields(details: CheckoutDetails): (keyof CheckoutDetails)[] {
   const invalid = new Set(requiredFields(details).filter((field) => !details[field].trim()));
   (Object.keys(limits) as (keyof CheckoutDetails)[]).forEach((field) => { if (typeof details[field] !== 'string' || details[field].length > limits[field]) invalid.add(field); });
-  if (details.phone && !/^\+?[\d\s()-]{10,20}$/.test(details.phone.trim())) invalid.add('phone');
+  if (details.phone && !validPhone(details.phone)) invalid.add('phone');
   if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) invalid.add('email');
   // Nova Poshta accepts recipient names in Cyrillic only (as on maruderm), whatever the customer's account says.
   (['firstName', 'lastName'] as const).forEach((field) => { if (details[field].trim() && !CYRILLIC_NAME.test(details[field].trim())) invalid.add(field); });
