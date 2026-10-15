@@ -3,6 +3,7 @@ import { CART_COOKIE, CartError } from '@/lib/cart-server';
 import { ORDER_COOKIE, orderCookieOptions, paymentMethods, placeOrder } from '@/lib/checkout-server';
 import { invalidFields, readDetails } from '@/lib/checkout-types';
 import { sameOrigin } from '@/lib/same-origin';
+import { secureCookie } from '@/lib/secure-cookie';
 const headers = { 'Cache-Control': 'private, no-store' };
 /** Places the order from the cart and tells the page where to go: the payment page, or the order result. */
 export async function POST(request: NextRequest) {
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
     const online = method.kind === 'online';
     if (online && !/^https:\/\//.test(order.redirect)) throw new CartError(502, 'Платіжний сервіс не відповів. Спробуйте ще раз.');
     const response = NextResponse.json({ redirect: online ? order.redirect : '/checkout/result' }, { headers });
-    response.cookies.set(ORDER_COOKIE, `${order.order}.${order.key}`, orderCookieOptions(request.nextUrl.protocol === 'https:'));
+    response.cookies.set(ORDER_COOKIE, `${order.order}.${order.key}`, orderCookieOptions(secureCookie(request)));
     return response;
   } catch (error) {
     return NextResponse.json({ error: error instanceof CartError ? error.message : 'Не вдалося оформити замовлення. Спробуйте ще раз.' }, { status: error instanceof CartError ? error.status : 502, headers });
