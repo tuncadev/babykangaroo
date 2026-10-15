@@ -2,6 +2,7 @@ import 'server-only';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
 import type { Cart } from './commerce-types';
 import { plain } from './commerce-types';
+import { publicMedia } from './media';
 export const CART_COOKIE = 'bk_cart_token';
 export class CartError extends Error { constructor(public status: number, message: string, public code = '') { super(message); } }
 export async function storeRequest(path: string, token?: string, method = 'GET', body?: unknown) {
@@ -18,7 +19,7 @@ export function cartView(data: Record<string, any>): Cart {
   return {
     items: data.items.map((item: Record<string, any>) => ({
       key: item.key, id: item.id, name: plain(item.name), quantity: item.quantity,
-      image: item.images?.[0]?.thumbnail || item.images?.[0]?.src || '',
+      image: publicMedia(item.images?.[0]?.thumbnail || item.images?.[0]?.src || ''),
       variation: (item.variation ?? []).map((attribute: { attribute: string; value: string }) => ({ attribute: plain(attribute.attribute), value: plain(attribute.value) })),
       details: (item.item_data ?? []).map((detail: { key?: string; name?: string; value: string; display?: string }) => ({ key: plain(detail.key ?? detail.name ?? ''), value: plain(detail.display || detail.value || '') })),
       minimum: item.quantity_limits?.minimum ?? 1, maximum: item.quantity_limits?.maximum ?? 9999,
