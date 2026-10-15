@@ -37,6 +37,11 @@ final class OrderDelivery
         if (!$line instanceof \WC_Order_Item_Shipping || $line->get_method_id() !== self::METHOD) {
             return;
         }
+        foreach ([$order->get_billing_first_name(), $order->get_billing_last_name()] as $name) {
+            if (!preg_match("/^[\\p{Cyrillic}'’ʼ\\s-]+$/u", trim($name))) {
+                throw new RouteException('babykangaroo_cyrillic_name', 'Нова пошта приймає лише ім’я та прізвище кирилицею.', 400);
+            }
+        }
         $courier = ($data['bk_np_delivery'] ?? '') === 'courier';
         $city = $this->directory->city($data['bk_np_city'] ?? '');
         $branch = $city && !$courier ? $this->directory->branch($data['bk_np_branch'] ?? '', $city['ref']) : null;
