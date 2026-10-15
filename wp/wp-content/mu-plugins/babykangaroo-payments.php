@@ -15,12 +15,14 @@ add_action('plugins_loaded', static function (): void {
         return;
     }
     // Loaded here because ProviderGateway extends WC_Payment_Gateway.
-    foreach (['Provider', 'PaymentState', 'Charge', 'Money', 'StorefrontUrls', 'HutkoProvider', 'MonobankProvider', 'ProviderGateway', 'OrderPayments', 'RestController', 'CheckoutAddress'] as $class) {
+    foreach (['Provider', 'PaymentState', 'Charge', 'Money', 'StorefrontUrls', 'HutkoProvider', 'MonobankProvider', 'ProviderGateway', 'BankTransfer', 'OrderPayments', 'RestController', 'CheckoutAddress'] as $class) {
         require_once __DIR__ . "/babykangaroo-payments/$class.php";
     }
     $providers = [new \BabyKangaroo\Payments\HutkoProvider(), new \BabyKangaroo\Payments\MonobankProvider()];
     $gateways = array_map(static fn ($provider) => new \BabyKangaroo\Payments\ProviderGateway($provider), $providers);
     add_filter('woocommerce_payment_gateways', static fn (array $list): array => array_merge($list, $gateways));
-    (new \BabyKangaroo\Payments\RestController(new \BabyKangaroo\Payments\OrderPayments()))->register();
+    $bank = new \BabyKangaroo\Payments\BankTransfer();
+    $bank->register();
+    (new \BabyKangaroo\Payments\RestController(new \BabyKangaroo\Payments\OrderPayments($bank)))->register();
     (new \BabyKangaroo\Payments\CheckoutAddress())->register();
 }, 20);

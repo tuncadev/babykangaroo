@@ -1,4 +1,4 @@
-/* Checkout steps, forms and results: copied from html/src/assets/styles/components/checkout.css (cart and bank-transfer sections omitted). */
+/* Checkout steps, forms and results: copied from html/src/assets/styles/components/checkout.css (cart section omitted). */
 .checkout-hero .breadcrumbs {
   display: flex;
   gap: 8px;
@@ -619,6 +619,142 @@
   gap: 24px;
   margin-top: 26px;
   flex-wrap: wrap;
+}
+
+/* Bank transfer */
+.bank-transfer-hero {
+  padding-block: 44px 10px;
+  text-align: center;
+}
+.bank-transfer-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--cream);
+  margin: 0 auto 16px;
+}
+.bank-transfer-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.bank-transfer-hero .eyebrow {
+  text-align: center;
+}
+.bank-transfer-hero h1 {
+  font-size: 30px;
+  margin-top: 10px;
+}
+.bank-transfer-hero p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.checkout-layout--bank {
+  grid-template-columns: 1fr 320px;
+  padding-block: 20px 60px;
+}
+.bank-details-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+}
+.bank-details-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 20px;
+}
+.bank-details-card-head > span {
+  font-size: 9px;
+  color: var(--muted);
+}
+.bank-details {
+  display: flex;
+  flex-direction: column;
+}
+.bank-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.bank-details dt {
+  color: var(--muted);
+}
+.bank-details dd {
+  font-weight: 700;
+  text-align: right;
+}
+.bank-details-notice {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fdf3e5;
+  font-size: 11px;
+}
+.bank-details-notice svg {
+  width: 16px;
+  height: 16px;
+  color: #a9701a;
+  flex-shrink: 0;
+}
+.bank-order-card {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+}
+.bank-order-card .eyebrow {
+  color: var(--muted);
+}
+.bank-order-card > strong {
+  display: block;
+  font-size: 30px;
+  margin-top: 8px;
+}
+.bank-order-card dl {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.bank-order-card dl div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding-block: 6px;
+  color: var(--muted);
+}
+.bank-order-confirm {
+  width: 100%;
+  justify-content: center;
+  margin-top: 20px;
+  background: var(--coral);
+  color: var(--navy);
+}
+.bank-order-back {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+  color: var(--navy);
+  font-size: 11px;
+  text-decoration: underline;
+}
+.bank-order-card p {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 14px;
+  line-height: 1.7;
+  text-align: center;
 }
 
 @media (max-width: 1100px) {
