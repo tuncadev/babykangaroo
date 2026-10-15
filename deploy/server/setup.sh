@@ -2,7 +2,7 @@
 # Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, domain login, domain password, admin slug,
 # SMTP host:port, SMTP user and SMTP password from stdin.
 set -euo pipefail
-read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true
+read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true; read -r MONOBANK_TOKEN || true
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
@@ -49,6 +49,13 @@ chmod 600 "$WP/wp-config.php"
 # Private admin path (mu-plugin babykangaroo-backend-access); auth cookies must reach /<slug>/, not only /wp-admin.
 wp config set --path="$WP" BK_ADMIN_SLUG "$ADMIN_SLUG" --type=constant >/dev/null
 wp config set --path="$WP" ADMIN_COOKIE_PATH / --type=constant >/dev/null
+# monopay token (mu-plugin babykangaroo-payments); the WooCommerce gateway setting overrides it when filled.
+if [[ "$MONOBANK_TOKEN" =~ ^[A-Za-z0-9_-]{20,200}$ ]]; then
+  wp config set --path="$WP" BK_MONOBANK_TOKEN "$MONOBANK_TOKEN" --type=constant >/dev/null
+  echo "monopay: token set"
+else
+  wp config delete --path="$WP" BK_MONOBANK_TOKEN --type=constant >/dev/null 2>&1 || true
+fi
 # Outgoing mail (mu-plugin babykangaroo-mail): the shop mailbox's SMTP when configured, otherwise the host's sendmail.
 if [[ -n "$SMTP_PASSWORD" && -n "$SMTP_USER" && "$SMTP_SERVER" =~ ^[a-z0-9.-]+:[0-9]+$ ]]; then
   wp config set --path="$WP" BK_SMTP_HOST "${SMTP_SERVER%:*}" --type=constant >/dev/null

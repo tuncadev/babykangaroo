@@ -27,6 +27,8 @@ set +a
 : "${WP_ADMIN_SLUG:?WP_ADMIN_SLUG is required}"
 # Outgoing mail through the shop mailbox's SMTP (mu-plugin babykangaroo-mail); an empty password turns it off.
 : "${WP_SENDER_HOST:=}" "${WP_SENDER_EMAIL:=}" "${WP_SENDER_PASSWORD:=}"
+# monopay token (mu-plugin babykangaroo-payments); empty removes it from wp-config.
+: "${MONOBANK_API_TOKEN:=}"
 smtp_port=465  # implicit TLS; the host also offers 587 (STARTTLS)
 [[ ",${WP_SENDER_SMTP:-465}," == *,465,* ]] || smtp_port="$(printf '%s' "${WP_SENDER_SMTP}" | cut -d, -f1)"
 [[ "$WP_ADMIN_SLUG" =~ ^[a-z0-9-]{4,40}$ ]] || { echo "WP_ADMIN_SLUG must be 4-40 chars of a-z, 0-9, -" >&2; exit 1; }
@@ -38,6 +40,6 @@ table_prefix="$(wp --path="$LOCAL_WP" config get table_prefix)"
 
 # Secrets travel on stdin only; the remote script reads them before anything else.
 scp -q "$ROOT/deploy/server/setup.sh" "$HOST:$APP_ROOT/setup.sh.tmp"
-printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" "$DOMAIN_LOGIN" "$DOMAIN_PASSWORD" "$WP_ADMIN_SLUG" "$WP_SENDER_HOST:$smtp_port" "$WP_SENDER_EMAIL" "$WP_SENDER_PASSWORD" |
+printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" "$DOMAIN_LOGIN" "$DOMAIN_PASSWORD" "$WP_ADMIN_SLUG" "$WP_SENDER_HOST:$smtp_port" "$WP_SENDER_EMAIL" "$WP_SENDER_PASSWORD" "$MONOBANK_API_TOKEN" |
   ssh "$HOST" "$(printf '%q ' bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins")"  # ssh joins args; quote for the remote shell
 ssh "$HOST" rm -f "$APP_ROOT/setup.sh.tmp"

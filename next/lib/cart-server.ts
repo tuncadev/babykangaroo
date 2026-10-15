@@ -6,7 +6,11 @@ import { publicMedia } from './media';
 export const CART_COOKIE = 'bk_cart_token';
 export class CartError extends Error { constructor(public status: number, message: string, public code = '') { super(message); } }
 export async function storeRequest(path: string, token?: string, method = 'GET', body?: unknown) {
-  const url = wordpressRestUrl(`/wc/store/v1/cart${path}`);
+  return storeFetch(`/cart${path}`, token, method, body);
+}
+/** Any WooCommerce Store API route (`/cart…`, `/checkout`) with the visitor's Cart Token. */
+export async function storeFetch(route: string, token?: string, method = 'GET', body?: unknown) {
+  const url = wordpressRestUrl(`/wc/store/v1${route}`);
   const response = await fetch(url, { method, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(token ? { 'Cart-Token': token } : {}) }), ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
   const data = await response.json();
   if (!response.ok) throw new CartError(response.status, plain(data.message ?? 'Не вдалося оновити кошик.'), data.code ?? '');

@@ -1,0 +1,30 @@
+'use client';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { useCommerce } from '@/components/commerce/CommerceProvider';
+import { currency } from '@/lib/commerce-types';
+function count(quantity: number) {
+  const last = quantity % 10, lastTwo = quantity % 100;
+  return `${quantity} ${last === 1 && lastTwo !== 11 ? 'товар' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'товари' : 'товарів'}`;
+}
+/** Order aside of the delivery and payment steps, from the live WooCommerce cart. */
+export default function CheckoutSummary({ eyebrow, className = '', children }: { eyebrow: string; className?: string; children?: ReactNode }) {
+  const { cart } = useCommerce();
+  const money = (value: string) => cart ? currency(value, cart.currency, cart.minorUnit) : '—';
+  const shipping = cart?.shipping && Number(cart.shipping) > 0 ? money(cart.shipping) : 'Безкоштовно';
+  return <aside className={`checkout-summary ${className}`.trim()}>
+    <div className="checkout-summary-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{count(cart?.itemCount ?? 0)}</h2></div><Link href="/cart">Редагувати</Link></div>
+    <div className="checkout-summary-items">{cart?.items.map((item) => <article className="checkout-summary-item" key={item.key}>
+      {item.image ? <img src={item.image} alt={item.name} /> : <span />}
+      <div><span>{item.variation.map((value) => value.value).join(' · ')}</span><strong>{item.name}</strong><small>{item.quantity} × {money(item.unitPrice)}</small></div>
+      <strong>{money(item.lineTotal)}</strong>
+    </article>)}</div>
+    <dl className="checkout-summary-totals">
+      <div><dt>Меблі</dt><dd>{cart ? money(cart.subtotal) : '—'}</dd></div>
+      {cart && Number(cart.discount) > 0 && <div><dt>Знижка</dt><dd>−{money(cart.discount)}</dd></div>}
+      <div><dt>Доставка</dt><dd>{shipping}</dd></div>
+      <div><dt>До сплати</dt><dd>{cart ? money(cart.total) : '—'}</dd></div>
+    </dl>
+    {children}
+  </aside>;
+}
