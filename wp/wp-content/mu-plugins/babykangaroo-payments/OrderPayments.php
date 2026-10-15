@@ -7,6 +7,10 @@ defined('ABSPATH') || exit;
 /** Applies provider payment states to WooCommerce orders and describes orders to the storefront. */
 final class OrderPayments
 {
+    public function __construct(private readonly BankTransfer $bank)
+    {
+    }
+
     public function gateway(\WC_Order $order): ?ProviderGateway
     {
         $gateway = WC()->payment_gateways()->payment_gateways()[$order->get_payment_method()] ?? null;
@@ -59,10 +63,12 @@ final class OrderPayments
     public function view(\WC_Order $order): array
     {
         $gateway = $this->gateway($order);
+        $bank = $order->get_payment_method() === BankTransfer::GATEWAY;
         $outcome = match (true) {
-            $order->is_paid() && $gateway !== null => 'paid',
+            $order->is_paid() && ($gateway !== null || $bank) => 'paid',
             $order->has_status(['failed', 'cancelled']) => 'failed',
             $gateway !== null => 'pending',
+            $bank => 'bank', // waiting for the transfer: the storefront shows the bank details
             default => 'accepted', // cash on delivery, bank transfer and other offline methods
         };
         return [
@@ -75,6 +81,8 @@ final class OrderPayments
             'method' => $order->get_payment_method(),
             'methodTitle' => $order->get_payment_method_title(),
             'test' => $gateway?->testMode() ?? false,
+            'online' => $gateway !== null,
+            'bankAccounts' => $outcome === 'bank' ? $this->bank->accounts($order) : [],
         ];
     }
 }

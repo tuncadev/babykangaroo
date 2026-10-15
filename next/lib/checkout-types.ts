@@ -7,10 +7,13 @@ export type CheckoutDetails = {
   note: string;
 };
 export type PaymentMethod = { id: string; title: string; description: string; kind: 'online' | 'receipt' | 'bank' | 'other'; test: boolean };
-/** paid/pending/failed: online payments; accepted: offline methods (cash on delivery, bank transfer). */
+/** Bank details from WooCommerce → Settings → Payments → Direct bank transfer. */
+export type BankAccount = { recipient: string; iban: string; taxId: string; bank: string };
+/** paid/pending/failed: online payments (paid also for a confirmed transfer); bank: waiting for a bank transfer; accepted: other offline methods (cash on delivery). */
 export type OrderResult = {
-  id: number; number: string; outcome: 'paid' | 'pending' | 'failed' | 'accepted'; status: string;
-  total: number; currency: string; method: string; methodTitle: string; test: boolean; redirect: string | null;
+  id: number; number: string; outcome: 'paid' | 'pending' | 'failed' | 'accepted' | 'bank'; status: string;
+  total: number; currency: string; method: string; methodTitle: string; test: boolean; online: boolean;
+  bankAccounts: BankAccount[]; redirect: string | null;
 };
 
 export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', cityRef: '', branch: '', branchRef: '', street: '', building: '', apartment: '', note: '' };

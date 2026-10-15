@@ -55,7 +55,7 @@ export async function orderAction(cookie: string | undefined, action: 'view' | '
   return data as OrderResult;
 }
 
-/** Empties the cart once its order is paid or accepted, so the order is not placed twice. */
+/** Empties the cart once its order is paid, accepted or awaiting a bank transfer, so the order is not placed twice. */
 export async function clearCart(token: string | undefined) {
   if (!token) return;
   try { await storeRequest('/items', token, 'DELETE'); } catch { /* the cart may already be gone */ }
