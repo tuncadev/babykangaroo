@@ -22,7 +22,8 @@ function alternatives(word: string): Term {
   const result = new Set([folded]);
   // Tolerate a different ending ("elite" → "elit", "ліжка" → "ліжк").
   if (folded.length >= 5) result.add(folded.slice(0, -1));
-  for (const [key, values] of synonyms) if (folded.startsWith(key)) values.forEach((value) => result.add(value));
+  // A dictionary word applies when typed in full or partly, as suggestions update while typing ("крова" → "кровать").
+  for (const [key, values] of synonyms) if (folded.startsWith(key) || (folded.length >= 3 && key.startsWith(folded))) values.forEach((value) => result.add(value));
   if (/[а-яіїєґё]/.test(word)) {
     const latin = transliterate(word);
     result.add(latin);
