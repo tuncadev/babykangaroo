@@ -1,26 +1,27 @@
 <?php
 /**
  * Plugin Name: BabyKangaroo Mail
- * Description: Sends WordPress and WooCommerce email through Gmail SMTP (owner decision 2026-10-15).
+ * Description: Sends WordPress and WooCommerce email through the shop mailbox's SMTP (shop@babykangaroo.shop on adm.tools).
  *
- * Credentials are wp-config constants written by deploy/setup-server.sh from wp/.env (GMAIL_USER, GMAIL_APP_PASSWORD).
- * Inactive without them, so local development keeps PHP mail. Gmail only sends as the authenticated address,
- * so the sender is always BK_SMTP_USER with the shop name.
+ * Settings are wp-config constants written by deploy/setup-server.sh from wp/.env (WP_SENDER_HOST, WP_SENDER_SMTP,
+ * WP_SENDER_EMAIL, WP_SENDER_PASSWORD). Inactive without them, so local development keeps PHP mail.
+ * The sender is always the authenticated mailbox with the shop name.
  */
 if (!defined('ABSPATH')) {
     exit;
 }
-if (!defined('BK_SMTP_USER') || !defined('BK_SMTP_PASSWORD') || !is_email(BK_SMTP_USER) || BK_SMTP_PASSWORD === '') {
+if (!defined('BK_SMTP_HOST') || !defined('BK_SMTP_USER') || !defined('BK_SMTP_PASSWORD') || !is_email(BK_SMTP_USER) || BK_SMTP_PASSWORD === '') {
     return;
 }
 
 const BK_MAIL_FROM_NAME = 'BabyKangaroo';
 
 add_action('phpmailer_init', static function ($mailer): void {
+    $port = defined('BK_SMTP_PORT') ? (int) BK_SMTP_PORT : 465;
     $mailer->isSMTP();
-    $mailer->Host = 'smtp.gmail.com';
-    $mailer->Port = 587;
-    $mailer->SMTPSecure = 'tls';
+    $mailer->Host = BK_SMTP_HOST;
+    $mailer->Port = $port;
+    $mailer->SMTPSecure = $port === 465 ? 'ssl' : 'tls';
     $mailer->SMTPAuth = true;
     $mailer->Username = BK_SMTP_USER;
     $mailer->Password = BK_SMTP_PASSWORD;
