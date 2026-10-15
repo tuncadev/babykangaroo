@@ -1,0 +1,11 @@
+<% const step = account.orderStatuses[order.status].step; %>
+<ol class="hop-tracker <%= locals.dark ? 'hop-tracker--dark' : '' %>" aria-label="Статус замовлення <%= order.number %>">
+  <% account.orderSteps.forEach((item, index) => { const state = index < step ? 'is-done' : index === step ? 'is-current' : ''; %>
+    <li class="<%= state %>" <%- index === step ? 'aria-current="step"' : '' %>>
+      <% if (index > 0) { %><span class="hop-arc" aria-hidden="true"></span><% } %>
+      <span class="hop-stop"><i data-lucide="<%= index < step ? 'check' : item.icon %>"></i></span>
+      <strong><%= item.label %></strong>
+      <span class="sr-only"><%= index < step ? '— виконано' : index === step ? '— поточний етап' : '— очікується' %></span>
+    </li>
+  <% }) %>
+</ol>

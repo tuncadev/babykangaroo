@@ -1,0 +1,76 @@
+<% const { customer, orders, addresses, orderStatuses } = account;
+   const active = orders.find(order => ['pending', 'processing', 'shipped'].includes(order.status));
+   const inTransit = orders.filter(order => order.status === 'shipped').length;
+   const home = addresses.find(address => address.isDefault); %>
+<div class="account-overview">
+  <% if (active) { %>
+  <section class="account-pouch" aria-labelledby="pouch-title">
+    <div class="account-pouch-head">
+      <div>
+        <span class="eyebrow">АКТИВНЕ ЗАМОВЛЕННЯ · <%= active.number %></span>
+        <h2 id="pouch-title">Ваші меблі вже стрибають до вас<span class="red-dot">.</span></h2>
+        <p>Очікувана доставка <strong><%= active.delivery.eta %></strong> · <%= active.delivery.method %>, <%= active.delivery.city %></p>
+      </div>
+      <div class="account-pouch-thumbs" aria-hidden="true"><% active.items.slice(0, 3).forEach(item => { %><img src="<%= item.image %>" alt="" width="72" height="72" /><% }) %></div>
+    </div>
+    <%- include('tracker.ejs', { order: active, dark: true }) %>
+    <div class="account-pouch-foot">
+      <% if (active.delivery.ttn) { %><button class="order-ttn order-ttn--dark" type="button" data-copy="<%= active.delivery.ttn %>" aria-label="Скопіювати номер ТТН <%= active.delivery.ttn %>"><i data-lucide="truck"></i><span>ТТН <b><%= active.delivery.ttn %></b></span><i data-lucide="copy"></i></button><% } %>
+      <a class="button button-primary" href="/account-order.html?number=<%= active.number %>">Деталі замовлення <i data-lucide="arrow-right"></i></a>
+    </div>
+    <span class="account-pouch-mark" aria-hidden="true">Kangaroo</span>
+  </section>
+  <% } else { %>
+  <section class="account-pouch account-pouch--empty" aria-labelledby="pouch-title">
+    <span class="eyebrow">ЗАРАЗ ТУТ ТИХЕНЬКО</span>
+    <h2 id="pouch-title">Активних замовлень немає<span class="red-dot">.</span></h2>
+    <p>Коли ви оформите замовлення, тут з’явиться його шлях до вашої дитячої.</p>
+    <a class="button button-primary" href="/catalog-1.html">До каталогу <i data-lucide="arrow-right"></i></a>
+    <span class="account-pouch-mark" aria-hidden="true">Kangaroo</span>
+  </section>
+  <% } %>
+
+  <ul class="account-stats" aria-label="Коротко про кабінет">
+    <li><a href="/account-orders.html"><span class="account-stat-icon"><i data-lucide="package"></i></span><strong><%= orders.length %></strong><small>замовлень</small></a></li>
+    <li><a href="/account-orders.html"><span class="account-stat-icon account-stat-icon--navy"><i data-lucide="truck"></i></span><strong><%= inTransit %></strong><small>в дорозі</small></a></li>
+    <li><a href="/account-wishlist.html"><span class="account-stat-icon account-stat-icon--red"><i data-lucide="heart"></i></span><strong data-favorites-count>0</strong><small>в обраному</small></a></li>
+    <li><a href="/account-addresses.html"><span class="account-stat-icon account-stat-icon--cream"><i data-lucide="map-pin"></i></span><strong><%= addresses.length %></strong><small>адреси</small></a></li>
+  </ul>
+
+  <div class="account-overview-grid">
+    <section class="account-panel" aria-labelledby="recent-title">
+      <div class="account-panel-head"><div><span class="eyebrow">ІСТОРІЯ</span><h2 id="recent-title">Останні замовлення</h2></div><a class="text-link" href="/account-orders.html">Усі <i data-lucide="arrow-up-right"></i></a></div>
+      <ul class="account-recent">
+        <% orders.slice(0, 3).forEach(order => { %>
+          <li><a href="/account-order.html?number=<%= order.number %>">
+            <img src="<%= order.items[0].image %>" alt="" width="52" height="52" loading="lazy" />
+            <span><strong><%= order.number %></strong><small><%= order.date %></small></span>
+            <%- include('status.ejs', { order }) %>
+            <b><%= money(order.total) %></b>
+          </a></li>
+        <% }) %>
+      </ul>
+    </section>
+    <section class="account-panel account-panel--cream" aria-labelledby="details-title">
+      <div class="account-panel-head"><div><span class="eyebrow">ДЛЯ ШВИДКОГО ОФОРМЛЕННЯ</span><h2 id="details-title">Ваші дані</h2></div><a class="text-link" href="/account-profile.html">Змінити <i data-lucide="pencil"></i></a></div>
+      <dl class="account-details">
+        <div><dt><i data-lucide="user-round"></i> Отримувач</dt><dd><%= customer.firstName %> <%= customer.lastName %></dd></div>
+        <div><dt><i data-lucide="phone"></i> Телефон</dt><dd><%= customer.phone %></dd></div>
+        <div><dt><i data-lucide="mail"></i> Email</dt><dd><%= customer.email %></dd></div>
+        <% if (home) { %><div><dt><i data-lucide="map-pin"></i> Основна адреса</dt><dd><%= home.city %>, <%= home.line %></dd></div><% } %>
+      </dl>
+      <p class="account-details-note"><i data-lucide="sparkles"></i> Ці дані підставляються в оформлення замовлення автоматично.</p>
+    </section>
+  </div>
+
+  <section class="account-panel account-wish-strip" aria-labelledby="wish-title">
+    <div class="account-panel-head"><div><span class="eyebrow">ВИ ПРИДИВЛЯЛИСЯ</span><h2 id="wish-title">Обране чекає на вас</h2></div><a class="text-link" href="/account-wishlist.html">Усе обране <i data-lucide="arrow-up-right"></i></a></div>
+    <div class="product-grid account-product-grid" data-account-wishlist data-limit="4"></div>
+    <div class="account-empty account-empty--inline" data-account-wishlist-empty hidden>
+      <i data-lucide="heart"></i>
+      <div><h3>Тут житимуть улюбленці</h3><p>Натискайте сердечко біля меблів у каталозі — вони збережуться у вашому кабінеті.</p></div>
+      <a class="button button-dark" href="/catalog-1.html">До каталогу <i data-lucide="arrow-right"></i></a>
+    </div>
+  </section>
+  <p class="account-demo-note">Демонстраційний кабінет: дані клієнта й замовлення вигадані для дизайну.</p>
+</div>

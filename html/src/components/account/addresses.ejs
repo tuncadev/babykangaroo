@@ -1,0 +1,44 @@
+<% const { addresses } = account; %>
+<div class="account-addresses" data-address-book>
+  <div class="account-address-grid" data-address-list>
+    <% addresses.forEach(address => { %>
+      <article class="address-card <%= address.isDefault ? 'is-default' : '' %>" data-address-card data-address='<%= JSON.stringify(address) %>'>
+        <header>
+          <span class="address-icon <%= address.method === 'courier' ? 'address-icon--red' : '' %>"><i data-lucide="<%= address.method === 'courier' ? 'house' : 'store' %>"></i></span>
+          <div><h3 data-address-label><%= address.label %></h3><small><%= address.method === 'courier' ? 'Кур’єр Нової пошти' : 'Відділення Нової пошти' %></small></div>
+          <span class="address-default-badge"><i data-lucide="star"></i> Основна</span>
+        </header>
+        <dl>
+          <div><dt>Отримувач</dt><dd data-address-recipient><%= address.recipient %>, <%= address.phone %></dd></div>
+          <div><dt>Адреса</dt><dd data-address-line><%= address.city %>, <%= address.line %></dd></div>
+        </dl>
+        <footer>
+          <button type="button" class="order-action" data-address-edit><i data-lucide="pencil"></i> Змінити</button>
+          <button type="button" class="order-action" data-address-default>Зробити основною</button>
+          <button type="button" class="address-delete" data-address-delete aria-label="Видалити адресу <%= address.label %>"><i data-lucide="trash-2"></i></button>
+        </footer>
+      </article>
+    <% }) %>
+    <button class="address-add" type="button" data-address-add><span><i data-lucide="plus"></i></span><strong>Додати адресу</strong><small>Відділення, поштомат або кур’єр</small></button>
+  </div>
+  <p class="account-demo-note">Адреси демонстраційні; у магазині відділення підтягуватимуться з Nova Poshta API, як на оформленні.</p>
+
+  <dialog class="account-dialog" data-address-dialog aria-labelledby="address-dialog-title">
+    <form method="dialog" class="account-dialog-form" data-address-form novalidate>
+      <div class="account-dialog-head"><div><span class="eyebrow">АДРЕСА ДОСТАВКИ</span><h2 id="address-dialog-title" data-address-dialog-title>Нова адреса</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Закрити"><i data-lucide="x"></i></button></div>
+      <div class="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
+        <label class="delivery-method is-selected"><input type="radio" name="method" value="branch" checked /><span class="delivery-method-radio"></span><span class="delivery-method-icon"><i data-lucide="store"></i></span><span class="delivery-method-copy"><strong>Відділення або поштомат</strong><small>Нова пошта</small></span></label>
+        <label class="delivery-method"><input type="radio" name="method" value="courier" /><span class="delivery-method-radio"></span><span class="delivery-method-icon delivery-method-icon--red"><i data-lucide="truck"></i></span><span class="delivery-method-copy"><strong>Кур’єр за адресою</strong><small>Нова пошта</small></span></label>
+      </div>
+      <div class="checkout-fields">
+        <label class="checkout-field checkout-field--wide"><span>Назва адреси</span><input name="label" placeholder="Наприклад, Дім або Бабуся" /></label>
+        <label class="checkout-field"><span>Отримувач *</span><input name="recipient" autocomplete="name" placeholder="Олена Коваль" required /><small data-field-error></small></label>
+        <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" required /><small data-field-error></small></label>
+        <label class="checkout-field"><span>Місто *</span><input name="city" autocomplete="address-level2" placeholder="Київ" required /><small data-field-error></small></label>
+        <label class="checkout-field"><span data-address-line-label>Відділення або поштомат *</span><input name="line" placeholder="Відділення №52" required /><small data-field-error></small></label>
+        <label class="account-check checkout-field--wide"><input type="checkbox" name="isDefault" /><span></span>Зробити основною адресою</label>
+      </div>
+      <div class="account-dialog-actions"><button class="button button-outline" type="button" data-close-dialog>Скасувати</button><button class="button button-dark" type="submit">Зберегти адресу <i data-lucide="check"></i></button></div>
+    </form>
+  </dialog>
+</div>

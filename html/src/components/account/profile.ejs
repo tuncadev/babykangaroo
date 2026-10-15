@@ -1,0 +1,54 @@
+<% const { customer } = account; %>
+<div class="account-profile">
+  <form class="checkout-card account-form" data-account-form="profile" novalidate>
+    <div class="checkout-card-heading"><span>01</span><div><small>Особисті дані</small><h2>Як до вас звертатися?</h2></div></div>
+    <div class="checkout-fields">
+      <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" value="<%= customer.firstName %>" required /><small data-field-error></small></label>
+      <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" value="<%= customer.lastName %>" required /><small data-field-error></small></label>
+      <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" value="<%= customer.phone %>" required /><small data-field-error></small></label>
+      <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" value="<%= customer.email %>" required /><small data-field-error></small></label>
+    </div>
+    <p class="checkout-panel-hint"><i data-lucide="sparkles"></i> Ім’я отримувача на Новій пошті вказується кирилицею.</p>
+    <div class="account-form-actions"><button class="button button-dark" type="submit">Зберегти зміни <i data-lucide="check"></i></button></div>
+  </form>
+
+  <form class="checkout-card account-form" data-account-form="password" novalidate>
+    <div class="checkout-card-heading"><span>02</span><div><small>Безпека</small><h2>Змінити пароль</h2></div></div>
+    <div class="checkout-fields">
+      <label class="checkout-field checkout-field--wide"><span>Поточний пароль *</span><span class="password-field"><input name="current" type="password" autocomplete="current-password" required /><button type="button" data-password-toggle aria-label="Показати пароль"><i data-lucide="eye"></i></button></span><small data-field-error></small></label>
+      <label class="checkout-field"><span>Новий пароль *</span><span class="password-field"><input name="next" type="password" autocomplete="new-password" minlength="8" required data-password-meter /><button type="button" data-password-toggle aria-label="Показати пароль"><i data-lucide="eye"></i></button></span><small data-field-error></small></label>
+      <label class="checkout-field"><span>Повторіть пароль *</span><span class="password-field"><input name="repeat" type="password" autocomplete="new-password" required data-password-repeat /><button type="button" data-password-toggle aria-label="Показати пароль"><i data-lucide="eye"></i></button></span><small data-field-error></small></label>
+    </div>
+    <div class="password-meter" data-password-strength aria-live="polite"><span></span><span></span><span></span><small>Щонайменше 8 символів</small></div>
+    <div class="account-form-actions"><button class="button button-dark" type="submit">Оновити пароль <i data-lucide="key-round"></i></button></div>
+  </form>
+
+  <form class="checkout-card account-form" data-account-form="notifications">
+    <div class="checkout-card-heading"><span>03</span><div><small>Сповіщення</small><h2>Що вам надсилати?</h2></div></div>
+    <ul class="account-toggles">
+      <li><label><span class="account-toggle-copy"><i data-lucide="smartphone"></i><span><strong>SMS про статус замовлення</strong><small>Коли замовлення передано в доставку та прибуло</small></span></span><input type="checkbox" role="switch" name="orderSms" <%= customer.notifications.orderSms ? 'checked' : '' %> /><span class="account-switch" aria-hidden="true"></span></label></li>
+      <li><label><span class="account-toggle-copy"><i data-lucide="mail"></i><span><strong>Email про замовлення</strong><small>Підтвердження, оплата й номер ТТН</small></span></span><input type="checkbox" role="switch" name="orderEmail" <%= customer.notifications.orderEmail ? 'checked' : '' %> /><span class="account-switch" aria-hidden="true"></span></label></li>
+      <li><label><span class="account-toggle-copy"><i data-lucide="bell"></i><span><strong>Новинки та добірки</strong><small>Не частіше ніж раз на тиждень</small></span></span><input type="checkbox" role="switch" name="news" <%= customer.notifications.news ? 'checked' : '' %> /><span class="account-switch" aria-hidden="true"></span></label></li>
+    </ul>
+  </form>
+
+  <section class="checkout-card account-danger" aria-labelledby="danger-title">
+    <div class="checkout-card-heading"><span>04</span><div><small>Акаунт</small><h2 id="danger-title">Вихід і видалення</h2></div></div>
+    <div class="account-danger-row">
+      <p>Вийти з кабінету на всіх пристроях, де ви входили.</p>
+      <button class="button button-outline" type="button" data-account-logout>Вийти всюди <i data-lucide="log-out"></i></button>
+    </div>
+    <div class="account-danger-row">
+      <p>Видалити акаунт і збережені адреси. Історія замовлень зберігається, як вимагає облік продажів.</p>
+      <button class="button account-button-danger" type="button" data-account-delete>Видалити акаунт <i data-lucide="trash-2"></i></button>
+    </div>
+  </section>
+
+  <dialog class="account-dialog account-dialog--small" data-delete-dialog aria-labelledby="delete-title">
+    <div class="account-dialog-form">
+      <div class="account-dialog-head"><div><span class="eyebrow">НЕЗВОРОТНА ДІЯ</span><h2 id="delete-title">Видалити акаунт?</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Закрити"><i data-lucide="x"></i></button></div>
+      <p>Ми видалимо ваші дані для входу, адреси та обране. Цю дію не можна скасувати.</p>
+      <div class="account-dialog-actions"><button class="button button-outline" type="button" data-close-dialog>Залишитися</button><button class="button account-button-danger" type="button" data-delete-confirm>Так, видалити</button></div>
+    </div>
+  </dialog>
+</div>

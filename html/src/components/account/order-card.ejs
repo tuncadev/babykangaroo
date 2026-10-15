@@ -1,0 +1,28 @@
+<% const status = account.orderStatuses[order.status]; const pieces = order.items.reduce((sum, item) => sum + item.quantity, 0); %>
+<article class="order-card <%= order.status === 'cancelled' ? 'is-cancelled' : '' %>" data-order-card data-order-group="<%= ['completed', 'cancelled'].includes(order.status) ? order.status : 'active' %>">
+  <header class="order-card-head">
+    <div><h3><a href="/account-order.html?number=<%= order.number %>"><%= order.number %></a></h3><small>від <%= order.date %></small></div>
+    <%- include('status.ejs', { order, account }) %>
+  </header>
+  <div class="order-card-body">
+    <div class="order-thumbs" aria-hidden="true">
+      <% order.items.slice(0, 3).forEach(item => { %><img src="<%= item.image %>" alt="" width="64" height="64" loading="lazy" /><% }) %>
+    </div>
+    <div class="order-card-items">
+      <p><%= order.items.map(item => item.name).join(', ') %></p>
+      <small><%= pieces %> <%= pieces === 1 ? 'товар' : pieces < 5 ? 'товари' : 'товарів' %> · <%= order.delivery.method %>, <%= order.delivery.city %></small>
+    </div>
+    <div class="order-card-total"><small>Разом</small><strong><%= money(order.total) %></strong></div>
+  </div>
+  <footer class="order-card-actions">
+    <% if (order.status === 'shipped' && order.delivery.ttn) { %>
+      <button class="order-ttn" type="button" data-copy="<%= order.delivery.ttn %>" aria-label="Скопіювати номер ТТН <%= order.delivery.ttn %>"><i data-lucide="truck"></i><span>ТТН <b><%= order.delivery.ttn %></b></span><i data-lucide="copy"></i></button>
+    <% } else if (order.status === 'pending') { %>
+      <a class="order-ttn" href="/payment.html"><i data-lucide="credit-card"></i><span>Оплатити замовлення</span></a>
+    <% } else { %><span class="order-card-note"><%= order.status === 'cancelled' ? 'Замовлення скасовано' : order.delivery.eta %></span><% } %>
+    <div>
+      <% if (order.status !== 'pending') { %><button class="order-action" type="button" data-reorder="<%= order.items.map(item => item.productId).join(',') %>"><i data-lucide="rotate-ccw"></i> Повторити</button><% } %>
+      <a class="order-action order-action--dark" href="/account-order.html?number=<%= order.number %>">Деталі <i data-lucide="arrow-right"></i></a>
+    </div>
+  </footer>
+</article>

@@ -1,0 +1,60 @@
+<section class="container account-auth">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><span>Вхід</span></nav>
+  <div class="auth-layout">
+    <div class="auth-pouch">
+      <div class="auth-pouch-brand" aria-hidden="true">Baby<span>Kangaroo</span></div>
+      <span class="eyebrow">ОСОБИСТИЙ КАБІНЕТ</span>
+      <h1>Своя кишенька для всього, що ви любите<span class="red-dot">.</span></h1>
+      <ul class="auth-benefits">
+        <li><span><i data-lucide="truck"></i></span><div><strong>Шлях кожного замовлення</strong><small>Статус і номер ТТН в одному місці</small></div></li>
+        <li><span><i data-lucide="heart"></i></span><div><strong>Обране на всіх пристроях</strong><small>Зберігайте ідеї для дитячої й повертайтеся до них</small></div></li>
+        <li><span><i data-lucide="map-pin"></i></span><div><strong>Оформлення в кілька кліків</strong><small>Збережені дані й адреси Нової пошти</small></div></li>
+      </ul>
+      <div class="auth-hops" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="auth-card" data-auth>
+      <div class="auth-tabs" role="tablist" aria-label="Вхід або реєстрація">
+        <button type="button" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true" data-auth-tab="login">Вхід</button>
+        <button type="button" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="false" tabindex="-1" data-auth-tab="register">Реєстрація</button>
+      </div>
+
+      <form class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-auth-panel="login" novalidate>
+        <h2>З поверненням!</h2>
+        <p class="auth-lead">Увійдіть, щоб побачити замовлення та обране.</p>
+        <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
+        <label class="checkout-field"><span>Пароль *</span><span class="password-field"><input name="password" type="password" autocomplete="current-password" required /><button type="button" data-password-toggle aria-label="Показати пароль"><i data-lucide="eye"></i></button></span><small data-field-error></small></label>
+        <div class="auth-row"><label class="account-check"><input type="checkbox" name="remember" checked /><span></span>Запам’ятати мене</label><button class="auth-link" type="button" data-auth-show="reset">Забули пароль?</button></div>
+        <button class="button button-dark auth-submit" type="submit">Увійти <i data-lucide="arrow-right"></i></button>
+        <p class="auth-status" data-auth-status aria-live="polite"></p>
+      </form>
+
+      <form class="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-auth-panel="register" hidden novalidate>
+        <h2>Створімо кабінет</h2>
+        <p class="auth-lead">Хвилина — і всі замовлення будуть під рукою.</p>
+        <div class="checkout-fields">
+          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" placeholder="Олена" required /><small data-field-error></small></label>
+          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" placeholder="Коваль" required /><small data-field-error></small></label>
+          <label class="checkout-field checkout-field--wide"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
+          <label class="checkout-field checkout-field--wide"><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" /></label>
+          <label class="checkout-field checkout-field--wide"><span>Пароль *</span><span class="password-field"><input name="password" type="password" autocomplete="new-password" minlength="8" required data-password-meter /><button type="button" data-password-toggle aria-label="Показати пароль"><i data-lucide="eye"></i></button></span><small data-field-error></small></label>
+        </div>
+        <div class="password-meter" data-password-strength aria-live="polite"><span></span><span></span><span></span><small>Щонайменше 8 символів</small></div>
+        <label class="account-check auth-consent"><input type="checkbox" name="consent" required /><span></span>Погоджуюся з <a href="/public-offer.html">умовами</a> та <a href="/privacy-policy.html">політикою конфіденційності</a></label>
+        <button class="button button-dark auth-submit" type="submit">Створити кабінет <i data-lucide="arrow-right"></i></button>
+        <p class="auth-status" data-auth-status aria-live="polite"></p>
+      </form>
+
+      <form class="auth-panel" data-auth-panel="reset" hidden novalidate>
+        <button class="auth-link auth-back" type="button" data-auth-show="login"><i data-lucide="arrow-left"></i> До входу</button>
+        <h2>Відновлення пароля</h2>
+        <p class="auth-lead">Надішлемо посилання для нового пароля на вашу пошту.</p>
+        <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
+        <button class="button button-dark auth-submit" type="submit">Надіслати посилання <i data-lucide="mail"></i></button>
+        <p class="auth-status" data-auth-status aria-live="polite"></p>
+      </form>
+
+      <div class="auth-guest"><span>Не хочете реєструватися?</span><a href="/cart.html">Оформити як гість <i data-lucide="arrow-right"></i></a></div>
+    </div>
+  </div>
+</section>
