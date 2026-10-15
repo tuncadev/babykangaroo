@@ -60,6 +60,10 @@ final class RestController
             return true;
         }
         $product = (int) ($event['product'] ?? 0);
+        // The cart adds a variation; statistics are kept per parent product.
+        if ($product > 0 && get_post_type($product) === 'product_variation') {
+            $product = (int) wp_get_post_parent_id($product);
+        }
         if ($product < 1 || get_post_type($product) !== 'product') {
             return false;
         }
