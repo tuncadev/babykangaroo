@@ -1,5 +1,6 @@
 import CommerceProvider from '@/components/commerce/CommerceProvider';
 import ConsentProvider from '@/components/consent/ConsentProvider';
+import ImageGuard from '@/components/storefront/ImageGuard';
 import { cookies } from 'next/headers';
 import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
 import type { Metadata } from "next";
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="uk">
-      <body><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
+      <body><ImageGuard /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
     </html>
   );
 }

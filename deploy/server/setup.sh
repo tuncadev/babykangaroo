@@ -149,17 +149,30 @@ HTACCESS
 } > "$WP/.htaccess.new"
 mv -f "$WP/.htaccess.new" "$WP/.htaccess"
 
-# Uploads are replaced rarely: 30 days in browsers, 1 more day stale while revalidating.
-if [[ ! -f "$WP/wp-content/uploads/.htaccess" ]]; then
-  cat > "$WP/wp-content/uploads/.htaccess" <<'HTACCESS'
+# Managed uploads config (rewritten every run). Uploads are replaced rarely: 30 days in browsers,
+# 1 more day stale while revalidating. Hotlink protection: other sites may not embed our images;
+# requests without a Referer (direct opens, link-preview bots), the local admin (localhost) and image
+# search engines still pass.
+site_host="$(printf '%s' "${SITE_URL#*://}" | cut -d/ -f1 | sed 's/^www\.//; s/\./\\./g')"
+wp_host="$(printf '%s' "${WP_URL#*://}" | cut -d/ -f1 | sed 's/\./\\./g')"
+cat > "$WP/wp-content/uploads/.htaccess.new" <<HTACCESS
 <IfModule mod_headers.c>
-  <FilesMatch "\.(?i:jpe?g|png|gif|webp|avif|svg|ico|woff2?|pdf)$">
+  <FilesMatch "\.(?i:jpe?g|png|gif|webp|avif|svg|ico|woff2?|pdf)\$">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
   </FilesMatch>
 </IfModule>
-<FilesMatch "\.(?i:php|phtml|phar)$">
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_REFERER} !^\$
+RewriteCond %{HTTP_REFERER} !^https?://(www\.)?$site_host(/|:|\$) [NC]
+RewriteCond %{HTTP_REFERER} !^https?://$wp_host(/|:|\$) [NC]
+RewriteCond %{HTTP_REFERER} !^https?://(localhost|127\.0\.0\.1)(/|:|\$) [NC]
+RewriteCond %{HTTP_REFERER} !^https?://([^/]+\.)?(google|bing|yandex|duckduckgo)\.[a-z.]+(/|\$) [NC]
+RewriteRule \.(?i:jpe?g|png|gif|webp|avif)\$ - [F,L]
+</IfModule>
+<FilesMatch "\.(?i:php|phtml|phar)\$">
   Require all denied
 </FilesMatch>
 HTACCESS
-fi
+mv -f "$WP/wp-content/uploads/.htaccess.new" "$WP/wp-content/uploads/.htaccess"
 echo "setup complete: $APP_ROOT"
