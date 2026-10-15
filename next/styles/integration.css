@@ -53,3 +53,12 @@
 .search-suggest__status a { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-weight: 500; text-decoration: none; }
 .search-suggest__status svg { width: 14px; }
 @media (max-width: 600px) { .search-suggest li a { grid-template-columns: 40px 1fr; } .search-suggest img, .search-suggest__placeholder { width: 40px; height: 40px; } .search-suggest__price { grid-column: 2; font-size: 12px; } }
+/* Checkout: Nova Poshta city and branch lists */
+.np-field { position: relative; }
+.np-field__list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% - 18px); background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px #02233522; max-height: 300px; overflow: auto; }
+.np-field__list ul { list-style: none; margin: 0; padding: 6px; }
+.np-field__list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; cursor: pointer; }
+.np-field__list li:hover, .np-field__list li[aria-selected=true] { background: var(--ice); }
+.np-field__list li small { color: var(--muted); white-space: nowrap; font-size: 11px; min-height: 0; }
+.np-field__status { margin: 0; padding: 10px 14px; font-size: 12px; color: var(--muted); }
+.np-field__more { width: 100%; padding: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--navy); font-weight: 600; }

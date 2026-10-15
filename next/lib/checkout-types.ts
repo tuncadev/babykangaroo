@@ -2,7 +2,8 @@
 export type CheckoutDetails = {
   firstName: string; lastName: string; phone: string; email: string;
   delivery: 'branch' | 'courier';
-  city: string; branch: string; street: string; building: string; apartment: string;
+  /** City and branch names as shown; cityRef/branchRef are Nova Poshta directory refs chosen from the lists. */
+  city: string; cityRef: string; branch: string; branchRef: string; street: string; building: string; apartment: string;
   note: string;
 };
 export type PaymentMethod = { id: string; title: string; description: string; kind: 'online' | 'receipt' | 'bank' | 'other'; test: boolean };
@@ -12,8 +13,9 @@ export type OrderResult = {
   total: number; currency: string; method: string; methodTitle: string; test: boolean; redirect: string | null;
 };
 
-export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', branch: '', street: '', building: '', apartment: '', note: '' };
-const limits: Record<keyof CheckoutDetails, number> = { firstName: 60, lastName: 60, phone: 20, email: 120, delivery: 10, city: 80, branch: 160, street: 120, building: 20, apartment: 20, note: 1000 };
+export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', cityRef: '', branch: '', branchRef: '', street: '', building: '', apartment: '', note: '' };
+const NP_REF = /^[a-f0-9-]{20,40}$/i;
+const limits: Record<keyof CheckoutDetails, number> = { firstName: 60, lastName: 60, phone: 20, email: 120, delivery: 10, city: 80, cityRef: 40, branch: 200, branchRef: 40, street: 120, building: 20, apartment: 20, note: 1000 };
 
 /** Required fields for the chosen delivery method. */
 export function requiredFields(details: CheckoutDetails): (keyof CheckoutDetails)[] {
@@ -27,6 +29,9 @@ export function invalidFields(details: CheckoutDetails): (keyof CheckoutDetails)
   if (details.phone && !/^\+?[\d\s()-]{10,20}$/.test(details.phone.trim())) invalid.add('phone');
   if (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())) invalid.add('email');
   if (details.delivery !== 'branch' && details.delivery !== 'courier') invalid.add('delivery');
+  // City and branch must be picked from the Nova Poshta lists, not just typed.
+  if (!NP_REF.test(details.cityRef)) invalid.add('city');
+  if (details.delivery === 'branch' && !NP_REF.test(details.branchRef)) invalid.add('branch');
   return [...invalid];
 }
 
