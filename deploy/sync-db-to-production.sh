@@ -30,7 +30,12 @@ dump="$(mktemp -d)/bk-$stamp.sql.gz"
 trap 'rm -rf "$(dirname "$dump")"' EXIT
 
 echo "Exporting local database…"
-wp --path="$LOCAL_WP" db export - --exclude_tables="$(wp --path="$LOCAL_WP" db prefix)woocommerce_sessions" | gzip -9 > "$dump"
+sessions="$(wp --path="$LOCAL_WP" db prefix)woocommerce_sessions"
+# Local cart sessions stay local, but the (empty) table must exist on production for the cart to work.
+{
+  wp --path="$LOCAL_WP" db export - --exclude_tables="$sessions"
+  wp --path="$LOCAL_WP" db export - --tables="$sessions" --no-data
+} | gzip -9 > "$dump"
 
 echo "Uploading…"
 scp -q "$dump" "$HOST:$APP_ROOT/deploy-incoming/db-$stamp.sql.gz"
