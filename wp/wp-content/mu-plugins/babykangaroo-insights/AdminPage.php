@@ -4,21 +4,22 @@ namespace BabyKangaroo\Insights;
 
 defined('ABSPATH') || exit;
 
-/** «Аналітика» admin page: overview (KPIs, daily chart, popular products, searches) and settings. */
+/** «Product Analytics» admin page: live visitors, overview (KPIs, daily chart, popular products, searches) and settings. */
 final class AdminPage
 {
     private const SLUG = 'bk-insights';
     private const CAPABILITY = 'manage_woocommerce';
 
-    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats)
+    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live)
     {
     }
 
     public function register(): void
     {
-        add_action('admin_menu', fn () => add_menu_page('Аналітика', 'Аналітика', self::CAPABILITY, self::SLUG, [$this, 'render'], 'dashicons-chart-area', 56));
+        add_action('admin_menu', fn () => add_menu_page('Product Analytics', 'Product Analytics', self::CAPABILITY, self::SLUG, [$this, 'render'], 'dashicons-chart-area', 56));
         add_action('admin_post_bk_insights_save', [$this, 'save']);
         add_action('admin_post_bk_insights_purge', [$this, 'purge']);
+        add_action('wp_ajax_bk_insights_live', [$this, 'liveJson']);
     }
 
     public function save(): void
@@ -42,6 +43,15 @@ final class AdminPage
         $this->back('settings', ['purge' => 'done']);
     }
 
+    public function liveJson(): void
+    {
+        if (!current_user_can(self::CAPABILITY)) {
+            wp_send_json_error(null, 403);
+        }
+        check_ajax_referer('bk_insights_live');
+        wp_send_json_success($this->live->snapshot());
+    }
+
     public function render(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
@@ -52,7 +62,7 @@ final class AdminPage
         $url = admin_url('admin.php?page=' . self::SLUG);
         echo '<div class="wrap bk-insights">';
         $this->styles();
-        echo '<header class="bki-head"><div><h1>Аналітика</h1><p>Анонімна статистика вітрини: без cookies, ідентифікаторів відвідувачів і збережених IP-адрес.</p></div>';
+        echo '<header class="bki-head"><div><h1>Product Analytics</h1><p>Анонімна статистика вітрини: без cookies, ідентифікаторів відвідувачів і збережених IP-адрес.</p></div>';
         echo '<nav class="bki-tabs"><a href="' . esc_url($url) . '" class="' . ($tab === 'overview' ? 'is-active' : '') . '">Огляд</a>'
             . '<a href="' . esc_url($url . '&tab=settings') . '" class="' . ($tab === 'settings' ? 'is-active' : '') . '">Налаштування</a></nav></header>';
         $tab === 'settings' ? $this->renderSettings() : $this->renderOverview($days, $url);
@@ -65,6 +75,7 @@ final class AdminPage
         if (!$settings['enabled']) {
             echo '<div class="bki-note bki-note--warn">Збір статистики вимкнено в налаштуваннях.</div>';
         }
+        $this->renderLive();
         echo '<div class="bki-period">';
         foreach (Settings::WINDOWS as $window) {
             echo '<a class="' . ($window === $days ? 'is-active' : '') . '" href="' . esc_url($url . '&days=' . $window) . '">' . esc_html($window . ' днів') . '</a>';
@@ -90,6 +101,30 @@ final class AdminPage
         $this->renderProducts('З пошуку', 'Відкрито з підказок або результатів пошуку.', $this->stats->top($days, 'search', 5), 'search');
         $this->renderProducts('У кошик', 'Найчастіше додають у кошик.', $this->stats->top($days, 'cart', 5), 'cart');
         echo '</section>';
+    }
+
+    private function renderLive(): void
+    {
+        $live = $this->live->snapshot();
+        echo '<section class="bki-panel bki-live" data-bk-live data-url="' . esc_url(admin_url('admin-ajax.php')) . '" data-nonce="' . esc_attr(wp_create_nonce('bk_insights_live')) . '">'
+            . '<div class="bki-live__count"><span class="bki-live__dot" aria-hidden="true"></span><b data-bk-live-total>' . esc_html((string) $live['total']) . '</b><small>зараз на сайті</small></div>'
+            . '<ul class="bki-live__pages" data-bk-live-pages>' . $this->livePages($live['pages']) . '</ul>'
+            . '<small class="bki-live__note">Відкриті вкладки за останні ' . LiveVisitors::ACTIVE_SECONDS . ' секунд, оновлюється кожні 15 секунд. Боти та виключені IP не рахуються.</small></section>';
+        echo "<script>(function(){var box=document.querySelector('[data-bk-live]');if(!box)return;function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}"
+            . "function load(){if(document.hidden)return;fetch(box.dataset.url+'?action=bk_insights_live&_ajax_nonce='+box.dataset.nonce,{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r.success)return;"
+            . "box.querySelector('[data-bk-live-total]').textContent=r.data.total;box.querySelector('[data-bk-live-pages]').innerHTML=r.data.pages.length?r.data.pages.map(function(p){var name=esc(p.label);return '<li>'+(p.url?'<a href=\"'+esc(p.url)+'\" target=\"_blank\" rel=\"noopener\">'+name+'</a>':name)+'<b>'+p.count+'</b></li>';}).join(''):'<li class=\"is-empty\">Зараз нікого немає</li>';}).catch(function(){});}"
+            . "setInterval(load,15000);document.addEventListener('visibilitychange',load);})();</script>";
+    }
+
+    /** @param list<array{path: string, label: string, url: string, count: int}> $pages */
+    private function livePages(array $pages): string
+    {
+        if (!$pages) {
+            return '<li class="is-empty">Зараз нікого немає</li>';
+        }
+        return implode('', array_map(static fn (array $page): string => '<li>'
+            . ($page['url'] ? '<a href="' . esc_url($page['url']) . '" target="_blank" rel="noopener">' . esc_html($page['label']) . '</a>' : esc_html($page['label']))
+            . '<b>' . (int) $page['count'] . '</b></li>', $pages));
     }
 
     /** @param array<string, array{views: int, cart: int}> $series */
@@ -250,6 +285,13 @@ final class AdminPage
 .bki-myip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bki-badge{background:var(--bki-ice);color:var(--bki-navy);border-radius:999px;padding:2px 10px;font-size:12px}
 .bki-danger{border-color:#fecaca}.bki-danger h2{color:var(--bki-red)}.bki-button-danger{color:#fff!important;background:var(--bki-red)!important;border-color:var(--bki-red)!important}
 .bki-note{border-radius:12px;padding:12px 16px;margin-bottom:16px;background:var(--bki-ice);color:var(--bki-navy)}.bki-note--warn{background:#fef3c7;color:#78350f}.bki-note--ok{background:#dcfce7;color:#14532d}
+.bki-live{display:grid;grid-template-columns:auto 1fr;gap:12px 28px;align-items:center}.bki-live__count{display:flex;align-items:center;gap:10px}
+.bki-live__count b{font-size:40px;line-height:1;color:var(--bki-navy)}.bki-live__count small{color:var(--bki-muted);max-width:70px}
+.bki-live__dot{width:12px;height:12px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 #16a34a80;animation:bki-pulse 2s infinite}
+@keyframes bki-pulse{70%{box-shadow:0 0 0 10px #16a34a00}100%{box-shadow:0 0 0 0 #16a34a00}}@media(prefers-reduced-motion:reduce){.bki-live__dot{animation:none}}
+.bki-live__pages{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}.bki-live__pages li{display:flex;align-items:center;gap:8px;background:#f8fafc;border-radius:999px;padding:6px 8px 6px 14px}
+.bki-live__pages a{color:var(--bki-navy);text-decoration:none;font-weight:500}.bki-live__pages li b{background:var(--bki-navy);color:#fff;border-radius:999px;min-width:22px;text-align:center;padding:1px 6px;font-size:12px}
+.bki-live__pages li.is-empty{color:var(--bki-muted);padding-right:14px}.bki-live__note{grid-column:1/-1;color:var(--bki-muted)}
 @media(max-width:1100px){.bki-grid,.bki-grid--three{grid-template-columns:1fr}}
 </style>';
     }

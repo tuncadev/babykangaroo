@@ -4,10 +4,10 @@ namespace BabyKangaroo\Insights;
 
 defined('ABSPATH') || exit;
 
-/** Two aggregate tables: daily counters per product and per search query. No visitor data is stored. */
+/** Daily counters per product and per search query, plus open tabs for «live». No visitor data is stored. */
 final class Schema
 {
-    private const VERSION = '1';
+    private const VERSION = '2';
     private const OPTION = 'bk_insights_db_version';
 
     public static function products(): string
@@ -20,6 +20,12 @@ final class Schema
     {
         global $wpdb;
         return $wpdb->prefix . 'bk_search_stats';
+    }
+
+    public static function live(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'bk_live_visitors';
     }
 
     public static function install(): void
@@ -49,6 +55,14 @@ final class Schema
   clicks int(10) unsigned NOT NULL DEFAULT 0,
   results int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (day,query)
+) $charset;");
+        // One row per open browser tab (random tab ID, no visitor data), removed after a few minutes.
+        dbDelta('CREATE TABLE ' . self::live() . " (
+  tab char(24) NOT NULL,
+  path varchar(200) NOT NULL DEFAULT '',
+  seen datetime NOT NULL,
+  PRIMARY KEY  (tab),
+  KEY seen (seen)
 ) $charset;");
         update_option(self::OPTION, self::VERSION, true);
     }

@@ -37,3 +37,12 @@ export function trackProductView(product: number) {
   try { external = !document.referrer || new URL(document.referrer).host !== location.host; } catch {}
   track({ type: 'view', product, source: fromSearch ? 'search' : landingPage() && external ? 'direct' : 'internal' });
 }
+
+/** Random ID for this tab only (sessionStorage, not a cookie): lets «live» count open tabs without identifying anyone. */
+export function liveTab() {
+  const existing = session((storage) => storage.getItem('bk-live-tab'));
+  if (existing) return existing;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => (byte % 36).toString(36)).join('');
+  session((storage) => storage.setItem('bk-live-tab', id));
+  return id;
+}

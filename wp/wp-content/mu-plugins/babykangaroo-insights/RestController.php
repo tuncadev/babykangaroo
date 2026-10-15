@@ -15,7 +15,7 @@ final class RestController
     private const SECRET_OPTION = 'babykangaroo_preview_secret';
     private const MAX_EVENTS = 10;
 
-    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats)
+    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live)
     {
     }
 
@@ -52,6 +52,9 @@ final class RestController
     private function record(array $event): bool
     {
         $type = (string) ($event['type'] ?? '');
+        if ($type === 'live') {
+            return $this->live->touch((string) ($event['tab'] ?? ''), (string) ($event['path'] ?? ''));
+        }
         if ($type === 'search' || $type === 'search_click') {
             $this->stats->search((string) ($event['query'] ?? ''), (int) ($event['results'] ?? 0), $type === 'search_click');
             return true;
