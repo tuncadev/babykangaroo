@@ -19,14 +19,19 @@ export async function paymentMethods(): Promise<PaymentMethod[]> {
 export async function placeOrder(token: string, details: CheckoutDetails, paymentMethod: string) {
   const address = {
     first_name: details.firstName.trim(), last_name: details.lastName.trim(), company: '',
-    address_1: details.delivery === 'courier' ? `${details.street.trim()}, ${details.building.trim()}` : `Нова пошта: ${details.branch.trim()}`,
+    address_1: details.delivery === 'courier' ? `${details.street.trim()}, ${details.building.trim()}` : details.branch.trim(),
     address_2: details.delivery === 'courier' && details.apartment.trim() ? `кв. ${details.apartment.trim()}` : '',
     city: details.city.trim(), state: '', postcode: '', country: 'UA', phone: details.phone.trim(),
   };
   const note = [`Доставка: ${deliveryLabel(details)}`, details.note.trim()].filter(Boolean).join('\n');
   const { data } = await storeFetch('/checkout', token, 'POST', {
     billing_address: { ...address, email: details.email.trim() }, shipping_address: address,
-    customer_note: note, payment_method: paymentMethod, payment_data: [],
+    customer_note: note, payment_method: paymentMethod,
+    // Checked against the Nova Poshta directory by the babykangaroo-nova-poshta mu-plugin.
+    payment_data: [
+      { key: 'bk_np_delivery', value: details.delivery }, { key: 'bk_np_city', value: details.cityRef },
+      { key: 'bk_np_branch', value: details.delivery === 'branch' ? details.branchRef : '' },
+    ],
   });
   const result = data.payment_result ?? {};
   if (result.payment_status !== 'success' && result.payment_status !== 'pending') {

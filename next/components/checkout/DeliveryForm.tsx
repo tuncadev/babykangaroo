@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/storefront/Icon';
@@ -7,8 +7,15 @@ import { useCommerce } from '@/components/commerce/CommerceProvider';
 import { emptyDetails, invalidFields, type CheckoutDetails } from '@/lib/checkout-types';
 import CheckoutSummary from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
+import NovaPoshtaField from './NovaPoshtaField';
+import type { NovaPoshtaPage } from '@/lib/nova-poshta';
+async function lookup(path: string): Promise<NovaPoshtaPage> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error('lookup failed');
+  return response.json();
+}
 type Field = keyof CheckoutDetails;
-const messages: Partial<Record<Field, string>> = { phone: 'Вкажіть номер у форматі +380…', email: 'Перевірте адресу email' };
+const messages: Partial<Record<Field, string>> = { phone: 'Вкажіть номер у форматі +380…', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
 export default function DeliveryForm() {
   const router = useRouter();
@@ -17,7 +24,11 @@ export default function DeliveryForm() {
   const [errors, setErrors] = useState<Field[]>([]);
   const [status, setStatus] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   useEffect(() => { const saved = loadDetails(); if (saved) setDetails(saved); }, []);
-  const set = (field: Field, value: string) => { setDetails((current) => ({ ...current, [field]: value })); setErrors((current) => current.filter((item) => item !== field)); };
+  const update = (patch: Partial<CheckoutDetails>, field: Field) => { setDetails((current) => ({ ...current, ...patch })); setErrors((current) => current.filter((item) => item !== field)); };
+  const set = (field: Field, value: string) => update({ [field]: value }, field);
+  const searchCities = useCallback((query: string) => lookup(`/api/nova-poshta/cities?query=${encodeURIComponent(query)}`), []);
+  const cityRef = details.cityRef;
+  const searchBranches = useCallback((query: string, page: number) => lookup(`/api/nova-poshta/branches?city=${cityRef}&page=${page}&query=${encodeURIComponent(query)}`), [cityRef]);
   const field = (name: Field, label: string, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>
@@ -66,14 +77,20 @@ export default function DeliveryForm() {
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
-              {field('city', 'Місто *', { autoComplete: 'address-level2', placeholder: 'Київ', required: true }, true)}
+              <NovaPoshtaField name="city" label="Місто *" placeholder="Почніть вводити назву, наприклад Київ" minChars={2} value={details.city} selected={!!details.cityRef}
+                invalid={errors.includes('city')} error={messages.city!} search={searchCities}
+                onType={(text) => update({ city: text, cityRef: '', branch: '', branchRef: '' }, 'city')}
+                onSelect={(entry) => update({ city: entry.name, cityRef: entry.ref, branch: '', branchRef: '' }, 'city')} />
               {courier ? <>
                 {field('street', 'Вулиця *', { autoComplete: 'address-line1', placeholder: 'Назва вулиці', required: true }, true)}
                 {field('building', 'Будинок *', { placeholder: '12А', required: true })}
                 {field('apartment', 'Квартира', { placeholder: '24' })}
-              </> : field('branch', 'Відділення або поштомат *', { placeholder: 'Наприклад, відділення №12 або поштомат №5757', required: true }, true)}
+              </> : <NovaPoshtaField name="branch" label="Відділення або поштомат *" placeholder={details.cityRef ? 'Номер або адреса відділення' : 'Спочатку оберіть місто'} minChars={0}
+                disabled={!details.cityRef} value={details.branch} selected={!!details.branchRef} invalid={errors.includes('branch')} error={messages.branch!} search={searchBranches}
+                onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}
+                onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
-            {!courier && <p className="checkout-panel-hint"><Icon name="map-pin" /> Вкажіть номер або адресу відділення чи поштомату Нової пошти.</p>}
+            {!courier && <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">

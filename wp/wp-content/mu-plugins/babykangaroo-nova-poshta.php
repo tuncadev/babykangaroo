@@ -1,0 +1,23 @@
+<?php
+/**
+ * Plugin Name: BabyKangaroo Nova Poshta
+ * Description: Nova Poshta city, branch and parcel-locker search for the headless storefront, and the chosen branch on Store API orders.
+ *
+ * Same setup as maruderm: the "WC Ukr Shipping" plugin (kirillbdev) keeps the Nova Poshta directory in its own
+ * tables and provides the nova_poshta_shipping method; this plugin only exposes that directory to the storefront
+ * and stores the customer's choice on the order in WC Ukr Shipping's own meta (wcus_*), so its order tools work.
+ */
+if (!defined('ABSPATH')) {
+    exit;
+}
+add_action('plugins_loaded', static function (): void {
+    if (!class_exists('WooCommerce') || !class_exists(\kirillbdev\WCUkrShipping\DB\Repositories\CityRepository::class)) {
+        return;
+    }
+    require_once __DIR__ . '/babykangaroo-nova-poshta/Directory.php';
+    require_once __DIR__ . '/babykangaroo-nova-poshta/OrderDelivery.php';
+    require_once __DIR__ . '/babykangaroo-nova-poshta/RestController.php';
+    $directory = new \BabyKangaroo\NovaPoshta\Directory();
+    (new \BabyKangaroo\NovaPoshta\OrderDelivery($directory))->register();
+    (new \BabyKangaroo\NovaPoshta\RestController($directory))->register();
+}, 20);
