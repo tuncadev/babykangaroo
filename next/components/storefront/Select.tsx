@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Icon from './Icon';
-export type SelectOption = { value: string; label: string; disabled?: boolean };
+/** prefix: shown before the label (e.g. a flag); short: what the closed select shows instead of the label. */
+export type SelectOption = { value: string; label: string; disabled?: boolean; prefix?: ReactNode; short?: string; hint?: string };
 type Props = { label: string; value: string; options: SelectOption[]; onChange: (value: string) => void; disabled?: boolean; className?: string };
 
 export default function Select({ label, value, options, onChange, disabled = false, className = '' }: Props) {
@@ -74,10 +75,10 @@ export default function Select({ label, value, options, onChange, disabled = fal
   }
   return <div ref={root} className={`bk-select ${className}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     <button ref={trigger} type="button" role="combobox" className="bk-select__trigger" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined} disabled={disabled || !options.length} onKeyDown={keyDown} onClick={() => open ? setOpen(false) : show()}>
-      <span>{selected?.label || 'Оберіть варіант'}</span><Icon name="chevron-down" />
+      {selected?.prefix}<span>{selected?.short ?? selected?.label ?? 'Оберіть варіант'}</span><Icon name="chevron-down" />
     </button>
     {open && <ul ref={list} id={`${id}-options`} role="listbox" aria-label={label} className={`bk-select__options ${placement.above ? 'bk-select__options--above' : ''}`} style={{ maxHeight: placement.height }} onMouseDown={(event) => event.preventDefault()}>
-      {options.map((option, index) => <li key={option.value} id={`${id}-${index}`} role="option" aria-selected={option.value === value} aria-disabled={option.disabled || undefined} className={`bk-select__option ${active === index ? 'is-active' : ''}`} onPointerMove={() => { if (!option.disabled) setActive(index); }} onClick={() => choose(index)}><span>{option.label}</span>{option.value === value && <span className="bk-select__check" aria-hidden="true">✓</span>}</li>)}
+      {options.map((option, index) => <li key={option.value} id={`${id}-${index}`} role="option" aria-selected={option.value === value} aria-disabled={option.disabled || undefined} className={`bk-select__option ${active === index ? 'is-active' : ''}`} onPointerMove={() => { if (!option.disabled) setActive(index); }} onClick={() => choose(index)}>{option.prefix}<span className="bk-select__label">{option.label}</span>{option.hint && <span className="bk-select__hint">{option.hint}</span>}{option.value === value && <span className="bk-select__check" aria-hidden="true">✓</span>}</li>)}
     </ul>}
   </div>;
 }

@@ -823,3 +823,48 @@
     gap: 18px;
   }
 }
+
+/* Phone with country code (not in html/: Ukraine +380 by default) */
+.phone-field {
+  display: flex;
+  gap: 8px;
+}
+.phone-field input {
+  flex: 1;
+  min-width: 0;
+}
+.phone-field__country {
+  flex: 0 0 116px;
+  min-width: 0;
+}
+.phone-field__country .bk-select__trigger {
+  min-height: 0;
+  height: 100%;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.phone-field__country .bk-select__trigger > span:not(.phone-field__flag) {
+  flex: 1;
+}
+.phone-field__country .bk-select__options {
+  right: auto;
+  width: min(280px, 80vw);
+}
+.phone-field__flag {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #0223351a;
+}
+.phone-field__flag svg {
+  width: 100%;
+  height: 100%;
+}
+.checkout-field.has-error .phone-field .bk-select__trigger {
+  border-color: var(--red);
+}
