@@ -19,9 +19,12 @@ $bkPrivateUrl = static function ($url) {
     if (!is_string($url) || $url === '') {
         return $url;
     }
-    $url = str_replace(['/wp-login.php', '/wp-admin/'], ['/' . BK_ADMIN_SLUG . '/login', '/' . BK_ADMIN_SLUG . '/'], $url);
+    // WordPress resolves relative redirects ("wp-login.php?checkemail=confirm") against the current
+    // directory, which under the private path is /<slug>/; drop that prefix so the slug is not doubled.
+    $slug = preg_quote(BK_ADMIN_SLUG, '#');
+    $url = preg_replace(["#(?:/$slug)?/wp-login\.php#", "#(?:/$slug)?/wp-admin/#"], ['/' . BK_ADMIN_SLUG . '/login', '/' . BK_ADMIN_SLUG . '/'], $url);
     // Bare /wp-admin (no trailing slash), e.g. in redirect_to parameters.
-    return preg_replace('#/wp-admin(?=$|[?\#])#', '/' . BK_ADMIN_SLUG . '/', $url);
+    return preg_replace("#(?:/$slug)?/wp-admin(?=\$|[?\#])#", '/' . BK_ADMIN_SLUG . '/', $url);
 };
 foreach (['site_url', 'network_site_url', 'admin_url', 'network_admin_url', 'login_url', 'logout_url',
           'lostpassword_url', 'register_url', 'wp_redirect'] as $bkFilter) {
