@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent, type FormEvent } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import type { Product, Category } from '@/lib/homepage-types';
 import { money } from '@/lib/homepage-types';
 import Icon from './Icon';
@@ -42,8 +42,6 @@ export default function Storefront({ products, categories, children }: { product
     const url = new URL(location.href);
     for (const [key, value] of Object.entries({ category: category === 'all' ? '' : category, q: query, sort: sort === 'featured' ? '' : sort })) value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
     history.replaceState(null, '', url);
-    const input = root.current?.querySelector<HTMLInputElement>('input[name="search"]');
-    if (input) input.value = query;
   }, [ready, category, query, sort]);
   useEffect(() => { if (product) { setImageIndex(0); setVariantImage(''); dialog.current?.showModal(); } else dialog.current?.close(); }, [product]);
   useEffect(() => { if (panel) favoriteDialog.current?.showModal(); else favoriteDialog.current?.close(); }, [panel]);
@@ -61,17 +59,9 @@ export default function Storefront({ products, categories, children }: { product
     if (target.closest('[data-panel="favorites"]')) setPanel(true);
 
   }
-  function submit(event: FormEvent<HTMLDivElement>) {
-    if (!(event.target instanceof HTMLFormElement) || !event.target.hasAttribute('data-search-form')) return;
-    event.preventDefault();
-    const search = String(new FormData(event.target).get('search') || '').trim();
-    if (!root.current?.querySelector('#collection')) { window.location.assign('/catalog-1?q=' + encodeURIComponent(search)); return; }
-    filter('all', search);
-    root.current?.querySelector('#collection')?.scrollIntoView();
-  }
   const gallery = product?.gallery.length ? product.gallery : product?.image ? [product.image] : [];
   return <Context.Provider value={{ products, categories, category, query, sort, favorites, filter, setSort, toggleFavorite, open: setProduct }}>
-    <div ref={root} onClick={click} onSubmit={submit}>{children}</div>
+    <div ref={root} onClick={click}>{children}</div>
     <dialog ref={dialog} className="quickview-dialog" aria-labelledby="product-dialog-title" onClose={() => setProduct(null)} onClick={(event) => { if (event.target === event.currentTarget) setProduct(null); }}>
       <button className="dialog-close" onClick={() => setProduct(null)} aria-label="Закрити"><Icon name="x" /></button>
       {product && <div className="quickview-body"><div className="quickview-gallery">

@@ -6,6 +6,7 @@ import ProductCard from '@/components/storefront/ProductCard';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
 import CatalogFilters from './CatalogFilters';
+import { matchesQuery, searchTerms } from '@/lib/product-search';
 import { FILTER_KEYS, PRICE_BUCKETS, availableChoices, buildTaxonomy, countChoice, emptySelection, fromCategoryParam, labelFor, matches, traitsOf, type FilterKey, type Selection, type Taxonomy } from '@/lib/catalog-facets';
 
 const headings = ['Меблі з фільтрами під рукою', 'Оберіть кімнату мрії поглядом', 'Компактний перегляд без зайвого прокручування'];
@@ -68,8 +69,8 @@ export default function CatalogPage({ variant, products, categories, unavailable
   const clearGroup = (key: FilterKey) => patch({ [key]: [] });
   const clearAll = () => setFilters(emptyState());
 
-  const query = filters.q.trim().toLocaleLowerCase('uk');
-  const text = (item: { product: Product }) => `${item.product.name} ${item.product.categoryLabel}`.toLocaleLowerCase('uk').includes(query);
+  const terms = searchTerms(filters.q);
+  const text = (item: { product: Product }) => matchesQuery(item.product, terms);
   const matching = indexed.filter((item) => text(item) && matches(item, filters, taxonomy)).map((item) => item.product);
   if (filters.sort === 'name') matching.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   else if (filters.sort === 'price-asc' || filters.sort === 'price-desc') matching.sort((a, b) => a.price === null ? 1 : b.price === null ? -1 : filters.sort === 'price-asc' ? a.price - b.price : b.price - a.price);
