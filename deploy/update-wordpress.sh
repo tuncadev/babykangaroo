@@ -43,7 +43,8 @@ install_on_production() {
   core="$(core_arg <<<"$manifest")"; plugins="$(plugins_arg <<<"$manifest")"
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   scp -q deploy/server/wordpress-versions.sh "$HOST:$APP_ROOT/deploy-state/wordpress-versions.sh"
-  ssh "$HOST" bash -s -- "$APP_ROOT" "$stamp" "$core" "$plugins" <<'REMOTE'
+  # ssh joins its arguments into one command line: quote them, or the space-separated plugin list splits.
+  ssh "$HOST" "$(printf '%q ' bash -s -- "$APP_ROOT" "$stamp" "$core" "$plugins")" <<'REMOTE'
 set -euo pipefail
 APP_ROOT="$1"; STAMP="$2"; CORE="$3"; PLUGINS="$4"
 cd "$APP_ROOT"
@@ -55,6 +56,8 @@ echo "backup: backups/db/before-update-$STAMP.sql.gz"
 . deploy-state/wordpress-versions.sh
 install_wordpress_versions "$APP_ROOT/wp" "$CORE" "$PLUGINS"
 REMOTE
+  # Read back: production must now run exactly the manifest's versions.
+  [[ "$(production_versions)" == "$manifest" ]] || { echo "Production does not match the manifest after the update; see deploy/update-wordpress.sh status." >&2; exit 1; }
   set -a; . wp/.env; set +a
   BASIC_AUTH="${DOMAIN_LOGIN:+$DOMAIN_LOGIN:$DOMAIN_PASSWORD}" deploy/healthcheck.sh "$SITE_URL" / /catalog /cart /account/login ||
     { echo "Health check failed. Roll back with: deploy/update-wordpress.sh rollback <previous git ref>; database backup: before-update-$stamp.sql.gz" >&2; exit 1; }
