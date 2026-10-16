@@ -144,7 +144,7 @@ smoke_test_next() { # Start the new release on a private port and render real pa
     kill -0 "$pid" 2>/dev/null || fail "new release exited during startup (see next-$SHA.smoke.log)"
     sleep 1
   done
-  for path in / /catalog-1 /cart; do
+  for path in / /catalog /cart; do
     status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path")"
     [[ "$status" == 200 ]] || fail "smoke test $path returned $status"
     if grep -q -i -E 'Application error: a server-side exception|Internal Server Error' "$body"; then
