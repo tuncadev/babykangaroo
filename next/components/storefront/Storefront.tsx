@@ -21,7 +21,7 @@ export default function Storefront({ products, categories, children }: { product
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
-  const { favorites, toggleFavorite, wishlistError, favoritesReady } = useCommerce();
+  const { favorites, toggleFavorite, wishlistError, favoritesReady, signedIn } = useCommerce();
   const [variantImage, setVariantImage] = useState('');
   const [product, setProduct] = useState<Product | null>(null);
   const [panel, setPanel] = useState(false);
@@ -78,7 +78,7 @@ export default function Storefront({ products, categories, children }: { product
       {!favoritesReady && <p role="status">Завантажуємо обране…</p>}
       {!products.some((item) => favorites.includes(item.id)) && <p className="panel-empty">Зберігайте меблі, які вам сподобалися.</p>}
       {products.filter((item) => favorites.includes(item.id)).map((item) => <div className="favorite-row" key={item.id}><button onClick={() => { setPanel(false); setProduct(item); }}><img src={item.image} alt="" width="80" height="80" /><span>{item.name}</span></button><button onClick={() => toggleFavorite(item.id)} aria-label={`Прибрати ${item.name} з обраного`}><Icon name="x" /></button></div>)}
-      <Link href="/wishlist" className="button button-dark" onClick={() => setPanel(false)}>Усе обране <Icon name="arrow-right" /></Link>
+      <Link href={signedIn ? '/account/wishlist' : '/wishlist'} className="button button-dark" onClick={() => setPanel(false)}>Усе обране <Icon name="arrow-right" /></Link>
     </dialog>
   </Context.Provider>;
 }
