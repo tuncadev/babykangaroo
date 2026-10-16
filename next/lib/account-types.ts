@@ -12,12 +12,14 @@ export function memberSince(registered: string) {
 export const initials = (customer: Pick<Customer, 'firstName' | 'lastName' | 'email'>) =>
   ((customer.firstName[0] ?? '') + (customer.lastName[0] ?? '')).toUpperCase() || customer.email[0]?.toUpperCase() || '';
 
-export type AccountOrderItem = { name: string; quantity: number; option: string; image: string; total: number };
+export type AccountOrderItem = { name: string; quantity: number; option: string; image: string; slug: string; price: number; total: number };
 export type AccountOrder = {
   id: number; number: string; date: string; status: string; total: number; items: AccountOrderItem[];
-  delivery: { method: 'branch' | 'courier' | ''; title: string; city: string; line: string; ttn: string };
-  payment: string; paid: boolean;
+  delivery: { method: 'branch' | 'courier' | ''; title: string; city: string; line: string; ttn: string; eta: string };
+  payment: string; paid: boolean; payable: boolean;
 };
+/** The detail page adds the totals. */
+export type AccountOrderDetail = AccountOrder & { subtotal: number; shipping: number; discount: number; note: string };
 export type OrderSummary = { orders: AccountOrder[]; total: number; inTransit: number };
 
 /** WooCommerce statuses as the shopper sees them; step is the position in the four-hop tracker (-1: none). */
@@ -40,6 +42,12 @@ export const ORDER_STEPS = [
   { label: 'В дорозі', icon: 'truck' },
   { label: 'Отримано', icon: 'house' },
 ];
+
+/** "16 жовтня" for an expected delivery date (YYYY-MM-DD or ISO). */
+export function shortDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
 
 /** "12 жовтня 2026" */
 export function orderDate(iso: string) {

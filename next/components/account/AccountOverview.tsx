@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import { money } from '@/lib/homepage-types';
-import { ACTIVE_STATUSES, orderDate, plural, type Customer, type OrderSummary } from '@/lib/account-types';
+import { ACTIVE_STATUSES, orderDate, plural, shortDate, type Customer, type OrderSummary } from '@/lib/account-types';
 import AccountWishlist, { FavoriteTotal } from './AccountWishlist';
+import { CopyTtn } from './OrderActions';
+import { orderHref } from './OrderCard';
 import OrderStatus from './OrderStatus';
 import OrderTracker from './OrderTracker';
-
-const orderHref = (number: string) => `/account/orders/${encodeURIComponent(number)}`;
 
 /** html/src/components/account/overview.ejs with the customer's real orders. Saved addresses arrive in step 5. */
 export default function AccountOverview({ customer, summary, addresses = 0 }: { customer: Customer; summary: OrderSummary; addresses?: number }) {
@@ -18,12 +18,14 @@ export default function AccountOverview({ customer, summary, addresses = 0 }: { 
         <div>
           <span className="eyebrow">АКТИВНЕ ЗАМОВЛЕННЯ · {active.number}</span>
           <h2 id="pouch-title">Ваші меблі вже стрибають до вас<span className="red-dot">.</span></h2>
-          {active.delivery.title && <p>Доставка: <strong>{active.delivery.title}</strong>{active.delivery.city && ` · ${active.delivery.city}`}{active.delivery.line && `, ${active.delivery.line}`}</p>}
+          {active.delivery.eta ? <p>Очікувана доставка <strong>{shortDate(active.delivery.eta)}</strong>{active.delivery.title && ` · ${active.delivery.title}`}{active.delivery.city && `, ${active.delivery.city}`}</p>
+            : active.delivery.title && <p>Доставка: <strong>{active.delivery.title}</strong>{active.delivery.city && ` · ${active.delivery.city}`}{active.delivery.line && `, ${active.delivery.line}`}</p>}
         </div>
         {thumbs.length > 0 && <div className="account-pouch-thumbs" aria-hidden="true">{thumbs.map((item, index) => <img key={index} src={item.image} alt="" width="72" height="72" />)}</div>}
       </div>
       <OrderTracker number={active.number} status={active.status} />
       <div className="account-pouch-foot">
+        {active.delivery.ttn && <CopyTtn ttn={active.delivery.ttn} />}
         <Link className="button button-primary" href={orderHref(active.number)}>Деталі замовлення <Icon name="arrow-right" /></Link>
       </div>
       <span className="account-pouch-mark" aria-hidden="true">Kangaroo</span>
