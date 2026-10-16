@@ -1,0 +1,68 @@
+import 'server-only';
+import { createHmac } from 'node:crypto';
+import { cache } from 'react';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { wordpressHeaders, wordpressRestUrl } from './wordpress';
+import type { Customer } from './account-types';
+
+/**
+ * Customer accounts live in WordPress (mu-plugin babykangaroo-accounts). The browser only holds the session
+ * "<user id>.<token>" in this HttpOnly cookie; every account request goes server-to-server, signed with the
+ * shared preview secret, so the endpoints cannot be called from outside.
+ */
+export const ACCOUNT_COOKIE = 'bk_session';
+
+/** expires = 0 keeps the cookie for the browser session only ("Запам’ятати мене" unticked). */
+export const accountCookieOptions = (secure: boolean, expires: number) => ({
+  httpOnly: true, secure, sameSite: 'lax' as const, path: '/',
+  ...(expires > 0 ? { expires: new Date(expires * 1000) } : {}),
+});
+
+export class AccountError extends Error { constructor(public status: number, message: string, public code = '') { super(message); } }
+
+export type SignedIn = { session: string; expires: number; customer: Customer };
+
+export async function accountRequest<T>(route: string, payload: Record<string, unknown>): Promise<T> {
+  const secret = process.env.BABYKANGAROO_PREVIEW_SECRET;
+  if (!secret) throw new AccountError(503, 'Кабінет тимчасово недоступний.');
+  const body = JSON.stringify(payload);
+  const time = String(Math.floor(Date.now() / 1000));
+  let response: Response;
+  try {
+    response = await fetch(wordpressRestUrl(`/babykangaroo/v1/account/${route}`), {
+      method: 'POST', body, cache: 'no-store', signal: AbortSignal.timeout(15000),
+      headers: wordpressHeaders({
+        'Content-Type': 'application/json', 'X-BabyKangaroo-Time': time,
+        'X-BabyKangaroo-Signature': createHmac('sha256', secret).update(`${time}.${body}`).digest('hex'),
+      }),
+    });
+  } catch {
+    throw new AccountError(503, 'Кабінет тимчасово недоступний. Спробуйте трохи згодом.');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new AccountError(response.status, typeof data.message === 'string' ? data.message : 'Не вдалося виконати запит. Спробуйте ще раз.', data.code ?? '');
+  return data as T;
+}
+
+/** The signed-in customer for this request, or null when signed out or the session has expired. */
+export const currentCustomer = cache(async (): Promise<Customer | null> => {
+  const session = (await cookies()).get(ACCOUNT_COOKIE)?.value;
+  if (!session) return null;
+  try {
+    return (await accountRequest<{ customer: Customer }>('me', { session })).customer;
+  } catch (error) {
+    if (error instanceof AccountError && error.status === 401) return null;
+    throw error;
+  }
+});
+
+/** Account pages: the signed-in customer, or a redirect to sign-in that brings the shopper back afterwards. */
+export async function requireCustomer(path: string): Promise<Customer> {
+  const customer = await currentCustomer();
+  if (!customer) redirect(`/account/login?next=${encodeURIComponent(path)}`);
+  return customer;
+}
+
+/** Where to go after signing in: only account pages, never another site. */
+export const safeNext = (value: unknown) => (typeof value === 'string' && /^\/account(\/[\w\-/]*)?$/.test(value) ? value : '/account');
