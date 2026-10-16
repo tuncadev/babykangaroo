@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type R
 import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import PasswordInput from './PasswordInput';
+import PhoneField from '@/components/checkout/PhoneField';
+import { validPhone } from '@/lib/phone-countries';
 import { passwordLabels, passwordScore, postAccount, validateForm, type FieldErrors } from './account-forms';
 
 type View = 'login' | 'register' | 'forgot' | 'reset';
@@ -25,6 +27,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
   const [status, setStatus] = useState<Status>({ text: '' });
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const card = useRef<HTMLDivElement>(null);
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -50,10 +53,12 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
     if (busy) return;
     const form = event.currentTarget;
     const found = validateForm(form);
+    if (action === 'register' && phone && !validPhone(phone)) found.phone = 'Перевірте номер телефону: код країни та всі цифри';
     setErrors(found);
     if (Object.keys(found).length) return;
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const body: Record<string, unknown> = { ...data, remember: data.remember === 'on', consent: data.consent === 'on' };
+    // The phone field shows national digits; the full number with its country code comes from state.
+    const body: Record<string, unknown> = { ...data, phone, remember: data.remember === 'on', consent: data.consent === 'on' };
     if (action === 'reset' && reset) Object.assign(body, { login: reset.login, key: reset.key });
     setBusy(true);
     setStatus({ text: '' });
@@ -109,7 +114,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
             <Field label="Ім’я *" name="firstName" errors={errors}><input name="firstName" autoComplete="given-name" placeholder="Олена" required maxLength={80} aria-invalid={!!errors.firstName} /></Field>
             <Field label="Прізвище *" name="lastName" errors={errors}><input name="lastName" autoComplete="family-name" placeholder="Коваль" required maxLength={80} aria-invalid={!!errors.lastName} /></Field>
             <Field label="Email *" name="email" errors={errors} wide><input name="email" type="email" autoComplete="email" placeholder="name@email.com" required aria-invalid={!!errors.email} /></Field>
-            <label className="checkout-field checkout-field--wide"><span>Телефон</span><input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="+380 67 000 00 00" maxLength={30} /></label>
+            <PhoneField name="phone" label="Телефон" value={phone} required={false} wide invalid={!!errors.phone} error={errors.phone ?? ''} onChange={(value) => { setPhone(value); if (errors.phone) setErrors(({ phone: _removed, ...rest }) => rest); }} />
             <Field label="Пароль *" name="password" errors={errors} wide><PasswordInput name="password" autoComplete="new-password" minLength={8} required meter value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={!!errors.password} /></Field>
           </div>
           <PasswordMeter value={password} />
