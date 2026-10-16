@@ -1,0 +1,11 @@
+<section class="container account-hero">
+  <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span>/</span><% if (locals.parent) { %><a href="<%= parent.href %>"><%= parent.label %></a><span>/</span><% } %><span><%= breadcrumb %></span></nav>
+  <div class="account-hero-content">
+    <div>
+      <span class="eyebrow"><%= eyebrow %></span>
+      <h1><%- title %></h1>
+      <% if (locals.lead) { %><p class="account-hero-lead"><%= lead %></p><% } %>
+    </div>
+    <% if (locals.aside) { %><div class="account-hero-aside"><%- aside %></div><% } %>
+  </div>
+</section>

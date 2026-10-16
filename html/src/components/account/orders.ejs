@@ -1,0 +1,22 @@
+<% const { orders } = account;
+   const groups = [
+     { id: 'all', label: 'Усі', count: orders.length },
+     { id: 'active', label: 'Активні', count: orders.filter(o => !['completed', 'cancelled'].includes(o.status)).length },
+     { id: 'completed', label: 'Отримані', count: orders.filter(o => o.status === 'completed').length },
+     { id: 'cancelled', label: 'Скасовані', count: orders.filter(o => o.status === 'cancelled').length },
+   ]; %>
+<div class="account-orders" data-account-orders>
+  <div class="account-chips" role="group" aria-label="Фільтр замовлень">
+    <% groups.forEach((group, index) => { %><button type="button" class="<%= index === 0 ? 'is-active' : '' %>" aria-pressed="<%= index === 0 %>" data-order-filter="<%= group.id %>"><%= group.label %> <b><%= group.count %></b></button><% }) %>
+  </div>
+  <div class="account-order-list">
+    <% orders.forEach(order => { %><%- include('order-card.ejs', { order }) %><% }) %>
+  </div>
+  <div class="account-empty" data-orders-empty hidden>
+    <i data-lucide="package"></i>
+    <h3>Тут поки порожньо</h3>
+    <p>У цій добірці немає замовлень. Перегляньте всі або загляньте в каталог.</p>
+    <button class="button button-outline" type="button" data-order-filter="all">Показати всі</button>
+  </div>
+  <p class="account-demo-note">Номери замовлень і ТТН — демонстраційні.</p>
+</div>

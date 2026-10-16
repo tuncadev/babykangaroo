@@ -1,0 +1,50 @@
+<% const { orderStatuses } = account; const status = orderStatuses[order.status];
+   const subtotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0); %>
+<div class="account-order-detail">
+  <section class="account-panel account-track-panel" aria-labelledby="track-title">
+    <div class="account-panel-head">
+      <div><span class="eyebrow">ДЕ ЗАРАЗ ЗАМОВЛЕННЯ</span><h2 id="track-title"><%= order.status === 'shipped' ? 'Їде до вас · ' + order.delivery.eta : status.label %></h2></div>
+      <% if (order.delivery.ttn) { %><button class="order-ttn" type="button" data-copy="<%= order.delivery.ttn %>" aria-label="Скопіювати номер ТТН <%= order.delivery.ttn %>"><i data-lucide="truck"></i><span>ТТН <b><%= order.delivery.ttn %></b></span><i data-lucide="copy"></i></button><% } %>
+    </div>
+    <%- include('tracker.ejs', { order }) %>
+  </section>
+
+  <div class="account-detail-grid">
+    <section class="account-panel" aria-labelledby="items-title">
+      <div class="account-panel-head"><div><span class="eyebrow">У ЗАМОВЛЕННІ</span><h2 id="items-title"><%= order.items.length %> <%= order.items.length === 1 ? 'позиція' : 'позиції' %></h2></div></div>
+      <ul class="account-items">
+        <% order.items.forEach(item => { %>
+          <li>
+            <a class="account-item-image" href="/product.html?id=<%= item.productId %>"><img src="<%= item.image %>" alt="<%= item.name %>" width="96" height="96" loading="lazy" /></a>
+            <div><h3><a href="/product.html?id=<%= item.productId %>"><%= item.name %></a></h3><small><%= item.option %></small><small><%= item.quantity %> × <%= money(item.price) %></small></div>
+            <strong><%= money(item.price * item.quantity) %></strong>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="account-detail-actions">
+        <button class="button button-dark" type="button" data-reorder="<%= order.items.map(item => item.productId).join(',') %>">Повторити замовлення <i data-lucide="rotate-ccw"></i></button>
+        <a class="button button-outline" href="/contacts.html">Питання щодо замовлення <i data-lucide="message-circle"></i></a>
+      </div>
+    </section>
+    <aside class="account-detail-aside">
+      <section class="account-panel account-panel--cream">
+        <h2 class="account-mini-title"><i data-lucide="map-pin"></i> Доставка</h2>
+        <p><strong><%= order.delivery.method %></strong></p>
+        <p><%= order.delivery.city %>, <%= order.delivery.line %></p>
+      </section>
+      <section class="account-panel account-panel--cream">
+        <h2 class="account-mini-title"><i data-lucide="credit-card"></i> Оплата</h2>
+        <p><strong><%= order.payment.method %></strong></p>
+        <p class="account-paid <%= order.payment.status === 'Оплачено' ? 'is-paid' : '' %>"><i data-lucide="<%= order.payment.status === 'Оплачено' ? 'circle-check' : 'clock' %>"></i> <%= order.payment.status %></p>
+      </section>
+      <section class="account-panel account-panel--cream">
+        <dl class="checkout-summary-totals account-totals">
+          <div><dt>Меблі</dt><dd><%= money(subtotal) %></dd></div>
+          <div><dt>Доставка</dt><dd><%= order.shipping ? money(order.shipping) : 'Безкоштовно' %></dd></div>
+          <div><dt>Разом</dt><dd><%= money(order.total) %></dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+  <p class="account-demo-note">Демонстраційне замовлення для дизайну.</p>
+</div>

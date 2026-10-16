@@ -11,6 +11,7 @@ import {
 } from "./src/assets/data/catalog.js";
 
 import { heroSlides } from "./src/assets/data/hero.js";
+import { account } from "./src/assets/data/account.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -84,7 +85,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account },
             { filename: `${root}/index.html` },
           );
         },
@@ -123,6 +124,13 @@ export default defineConfig({
         thankYou: `${root}/thank-you.html`,
         ctaTemplates: `${root}/cta-templates.html`,
         notFound: `${root}/404.html`,
+        accountLogin: `${root}/account-login.html`,
+        account: `${root}/account.html`,
+        accountOrders: `${root}/account-orders.html`,
+        accountOrder: `${root}/account-order.html`,
+        accountWishlist: `${root}/account-wishlist.html`,
+        accountAddresses: `${root}/account-addresses.html`,
+        accountProfile: `${root}/account-profile.html`,
       },
     },
   },

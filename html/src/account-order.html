@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#022335" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Деталі замовлення BabyKangaroo." />
+    <title>Замовлення BK-10482 — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/account-pages.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main" class="account-page" data-account-page="orders">
+      <%- include('components/account/hero.ejs', { breadcrumb: account.orders[0].number, parent: { href: '/account-orders.html', label: 'Замовлення' }, eyebrow: 'ЗАМОВЛЕННЯ ВІД ' + account.orders[0].date.toUpperCase(), title: account.orders[0].number, aside: include('components/account/status.ejs', { order: account.orders[0] }) }) %>
+      <section class="container account-layout">
+        <%- include('components/account/nav.ejs', { current: 'orders' }) %>
+        <div class="account-main">
+          <%- include('components/account/order-detail.ejs', { order: account.orders[0] }) %>
+        </div>
+      </section>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>
