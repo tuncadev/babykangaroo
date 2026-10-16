@@ -34,7 +34,7 @@ export default function AccountOverview({ customer, summary, addresses }: { cust
       <span className="eyebrow">ЗАРАЗ ТУТ ТИХЕНЬКО</span>
       <h2 id="pouch-title">Активних замовлень немає<span className="red-dot">.</span></h2>
       <p>Коли ви оформите замовлення, тут з’явиться його шлях до вашої дитячої.</p>
-      <Link className="button button-primary" href="/catalog-1">До каталогу <Icon name="arrow-right" /></Link>
+      <Link className="button button-primary" href="/catalog">До каталогу <Icon name="arrow-right" /></Link>
       <span className="account-pouch-mark" aria-hidden="true">Kangaroo</span>
     </section>}
 

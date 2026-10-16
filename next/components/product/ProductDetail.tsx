@@ -12,7 +12,7 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const [image, setImage] = useState(product.image);
   const gallery = [...new Set([product.image, ...product.gallery].filter(Boolean))];
   return <main id="main">
-    <nav className="breadcrumbs container" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><Link href="/catalog-1">Каталог</Link><span>/</span><span>{product.name}</span></nav>
+    <nav className="breadcrumbs container" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><Link href="/catalog">Каталог</Link><span>/</span><span>{product.name}</span></nav>
     <section className="product-detail container">
       <div className="product-detail__media"><div className="product-detail__image-wrap"><span className="product-detail__badge">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span>{image && <img src={image} alt={product.imageAlt} width="700" height="700" />}<button className="product-detail__favorite" onClick={() => toggleFavorite(product.id)} aria-label="Зберегти в обране" aria-pressed={favorites.includes(product.id)}><Icon name="heart" /></button></div>
         {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} onClick={() => setImage(src)} aria-label={`Фото ${i + 1}`} aria-pressed={image === src}><img src={src} alt="" width="64" height="64" /></button>)}</div>}
@@ -28,6 +28,6 @@ export default function ProductDetail({ product, related }: { product: Product; 
       </div>
       {product.descriptionHtml && <div className="product-prose" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />}
     </section>}
-    {related.length > 0 && <section className="section container product-related"><div className="section-heading"><div><span className="eyebrow">ЩЕ ДЛЯ ДИТЯЧОЇ</span><h2>Можливо, вам сподобається<span className="red-dot">.</span></h2></div><Link className="text-link" href="/catalog-1">До каталогу <Icon name="arrow-up-right" /></Link></div><div className="product-grid product-grid--related">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>}
+    {related.length > 0 && <section className="section container product-related"><div className="section-heading"><div><span className="eyebrow">ЩЕ ДЛЯ ДИТЯЧОЇ</span><h2>Можливо, вам сподобається<span className="red-dot">.</span></h2></div><Link className="text-link" href="/catalog">До каталогу <Icon name="arrow-up-right" /></Link></div><div className="product-grid product-grid--related">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>}
   </main>;
 }

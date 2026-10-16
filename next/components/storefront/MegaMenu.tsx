@@ -114,7 +114,7 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
             </div>}
           </div>;
         })}
-        <a className="bk-menu__accent" href="/catalog-1" data-category-link="all" onClick={closeAll}>Усі меблі <Icon name="arrow-up-right" /></a>
+        <a className="bk-menu__accent" href="/catalog" data-category-link="all" onClick={closeAll}>Усі меблі <Icon name="arrow-up-right" /></a>
       </div>
     </nav>
     {mobileOpen && <button className="bk-menu__overlay" tabIndex={-1} aria-label="Закрити меню" onClick={closeAll} />}

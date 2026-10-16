@@ -17,7 +17,7 @@ export default function OrdersList({ orders }: { orders: AccountOrder[] }) {
     <Icon name="package" />
     <h3>Замовлень поки немає</h3>
     <p>Тут з’являться замовлення, які ви оформите, увійшовши до кабінету.</p>
-    <Link className="button button-dark" href="/catalog-1">До каталогу <Icon name="arrow-right" /></Link>
+    <Link className="button button-dark" href="/catalog">До каталогу <Icon name="arrow-right" /></Link>
   </div>;
   return <div className="account-orders">
     <div className="account-chips" role="group" aria-label="Фільтр замовлень">

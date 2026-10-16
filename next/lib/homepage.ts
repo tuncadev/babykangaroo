@@ -8,7 +8,7 @@ import { publicMedia } from './media';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
-    copy selections categories { id parent name slug url description image count } products {
+    copy selections categories { id parent name slug url description image count homeCard homeStarred homeHidden } products {
       id name slug image imageAlt gallery price variable draft category categoryIds categorySlugs categoryLabel description excerpt descriptionHtml
       attributes { name values }
     }
@@ -39,7 +39,7 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
 }
 
 function categoryTree(rows: Omit<Category, 'children'>[]): Category[] {
-  const nodes = new Map(rows.map((row) => [row.id, { ...row, url: `/catalog-1?category=${encodeURIComponent(row.slug)}`, children: [] as Category[] }]));
+  const nodes = new Map(rows.map((row) => [row.id, { ...row, url: `/catalog/${encodeURIComponent(row.slug)}`, children: [] as Category[] }]));
   const roots: Category[] = [];
   for (const node of nodes.values()) {
     const parent = nodes.get(node.parent);

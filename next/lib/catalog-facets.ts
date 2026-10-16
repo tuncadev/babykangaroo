@@ -74,9 +74,8 @@ export function traitsOf(product: Product): Traits {
 }
 
 /* ---------- taxonomy: type (heading) > sub-type (selectable); collections are a separate facet ---------- */
-const COLLECTION_ALIASES: Record<string, string> = {
-  'room-beds': 'BED-ROOM', 'children-beds-bed-room': 'BED-ROOM', 'writing-desks-bed-room': 'BED-ROOM',
-};
+/** Categories that belong to the BED-ROOM collection, by name, so the facet does not depend on slugs. */
+const collectionAlias = (category: Category) => (/bed-room/i.test(category.name) || category.name === 'Ліжка-кімнати' ? 'BED-ROOM' : undefined);
 const collectionId = (label: string) => label.toLowerCase().replace(/[^a-zа-яіїє0-9]+/gi, '-');
 
 export type TreeGroup = { parent: Category; children: Category[] };
@@ -87,8 +86,9 @@ export function buildTaxonomy(categories: Category[]): Taxonomy {
   const byLabel = new Map<string, Set<string>>();
   const add = (label: string, slug: string) => { if (!byLabel.has(label)) byLabel.set(label, new Set()); byLabel.get(label)!.add(slug); };
   for (const { children } of tree) for (const child of children) {
-    if (COLLECTION_ALIASES[child.slug]) add(COLLECTION_ALIASES[child.slug], child.slug);
-    for (const leaf of child.children) add(COLLECTION_ALIASES[leaf.slug] ?? leaf.name, leaf.slug);
+    const alias = collectionAlias(child);
+    if (alias) add(alias, child.slug);
+    for (const leaf of child.children) add(collectionAlias(leaf) ?? leaf.name, leaf.slug);
   }
   const collections = [...byLabel].map(([label, slugs]) => ({ id: collectionId(label), label, slugs: [...slugs] })).sort((a, b) => a.label.localeCompare(b.label, 'uk'));
   const collectionBySlug = new Map<string, string>();

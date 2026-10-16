@@ -21,12 +21,14 @@ final class Navigation
             if (empty($counts[$term->term_id])) { continue; }
             $thumbnail = (int)get_term_meta($term->term_id, 'thumbnail_id', true);
             $image = $thumbnail ? wp_get_attachment_image_url($thumbnail, 'large') : false;
+            $home = CategoryOptions::of($term->term_id);
             $result[] = [
                 'id'=>$term->term_id, 'parent'=>$term->parent, 'name'=>$term->name, 'slug'=>$term->slug,
-                // The homepage currently hosts catalog browsing; no nonexistent product-category routes.
-                'url'=>'/?category=' . rawurlencode($term->slug) . '#collection',
+                // Category pages live on the storefront at /catalog/<slug> (the storefront builds the same URL).
+                'url'=>'/catalog/' . rawurlencode($term->slug),
                 'description'=>wp_strip_all_tags($term->description),
                 'image'=>$image ?: ($images[$term->term_id] ?? ''), 'count'=>$counts[$term->term_id],
+                'homeCard'=>$home['card'], 'homeStarred'=>$home['starred'], 'homeHidden'=>$home['hidden'],
             ];
         }
         return $result;

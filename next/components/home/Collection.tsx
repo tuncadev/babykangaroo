@@ -4,15 +4,17 @@ import type { Copy, Category } from '@/lib/homepage-types';
 import { useStorefront } from '@/components/storefront/Storefront';
 import Select from '@/components/storefront/Select';
 import ProductCard from '@/components/storefront/ProductCard';
-export default function Collection({ c, selected, unavailable }: { c: Copy; selected: number[]; unavailable: boolean }) {
-  const { products, categories, category, query, sort, filter, setSort } = useStorefront();
+/** «selected» orders and limits the default grid; «tabs» are the category filters (the homepage leaves out hidden categories). */
+export default function Collection({ c, selected, unavailable, tabs }: { c: Copy; selected: number[]; unavailable: boolean; tabs?: Category[] }) {
+  const { products, categories: all, category, query, sort, filter, setSort } = useStorefront();
+  const categories = tabs ?? all;
   const [expanded, setExpanded] = useState(false);
   const parent = category === 'all' ? undefined : categories.find((item) => item.slug === category || findCategory(item.children, category));
   const isActive = (item: Category) => item.slug === category || !!findCategory(item.children, category);
   const matches = products.filter((item) => (category === 'all' || item.categorySlugs.includes(category)) && `${item.name} ${item.categoryLabel}`.toLocaleLowerCase('uk').includes(query.toLocaleLowerCase('uk').trim()) && (category !== 'all' || query || !selected.length || selected.includes(item.id)));
   if (sort !== 'featured') matches.sort((a, b) => a.price === null ? 1 : b.price === null ? -1 : sort === 'price-asc' ? a.price - b.price : b.price - a.price);
   else if (selected.length) matches.sort((a,b) => selected.indexOf(a.id) - selected.indexOf(b.id));
-  const visible = expanded || category !== 'all' || query ? matches : matches.slice(0, 12);
+  const visible = expanded || category !== 'all' || query ? matches : matches.slice(0, 15); // three full rows of five
   return <section className="section collection-section" id="collection" aria-labelledby="collection-title"><div className="container">
     <div className="section-heading"><div><span className="eyebrow">{c['collection.eyebrow']}</span><h2 id="collection-title">{c['collection.heading']}<span className="red-dot">.</span></h2></div><span className="collection-count" role="status">У добірці: {matches.length}</span></div>
     <div className="collection-toolbar"><div className="collection-category-rows">

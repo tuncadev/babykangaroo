@@ -13,6 +13,7 @@ final class Module implements ModuleInterface
         add_action('admin_enqueue_scripts', [$this, 'assets']);
         add_action('admin_post_babykangaroo_preview', [new Preview(), 'open']);
         add_action('graphql_register_types', [$this, 'graphql']);
+        (new CategoryOptions())->register();
     }
 
     public function menu(): void
@@ -50,6 +51,7 @@ final class Module implements ModuleInterface
             'id'=>['type'=>'Int'], 'parent'=>['type'=>'Int'], 'name'=>['type'=>'String'],
             'slug'=>['type'=>'String'], 'url'=>['type'=>'String'], 'description'=>['type'=>'String'],
             'image'=>['type'=>'String'], 'count'=>['type'=>'Int'],
+            'homeCard'=>['type'=>'Int'], 'homeStarred'=>['type'=>'Boolean'], 'homeHidden'=>['type'=>'Boolean'],
         ]]);
         register_graphql_object_type('BabyKangarooProductAttribute', ['fields' => [
             'name' => ['type' => 'String'], 'values' => ['type' => ['list_of' => 'String']],

@@ -81,3 +81,12 @@
   .consent-banner { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
+/* Homepage product grid: 5 smaller cards per row (owner request 2026-10-16); catalogue pages keep their own grids. */
+.collection-section .product-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1100px) { .collection-section .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .collection-section .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 13px; } }
+/* Catalogue grid: 5 smaller cards per row beside the filters (owner request 2026-10-16). */
+.catalog-results .product-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1280px) { .catalog-results .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .catalog-results .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .catalog-results .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 13px; } }
