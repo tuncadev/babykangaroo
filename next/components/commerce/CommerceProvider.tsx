@@ -27,6 +27,8 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
   const favoriteRef = useRef<number[]>([]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const channel = useRef<BroadcastChannel | null>(null);
+  // Signed-in shoppers keep favourites in their account (WordPress), so they follow them to every device.
+  const account = useRef(false);
   const request = useCallback((action?: CartAction): Promise<boolean> => {
     setPending((value) => value + 1);
     const next = queue.current.catch(() => undefined).then(async () => {
@@ -65,8 +67,33 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
     window.addEventListener('storage', storage);
     return () => window.removeEventListener('storage', storage);
   }, [functional]);
+  // On sign-in the browser's list merges into the account's; from then on every change is saved there.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch('/api/account/wishlist', { cache: 'no-store' });
+        const data = await response.json();
+        if (cancelled || !response.ok || !data.signedIn) return;
+        const merged = await fetch('/api/account/wishlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: favoriteRef.current, merge: true }) }).then((reply) => reply.ok ? reply.json() : null);
+        if (cancelled) return;
+        account.current = true;
+        const ids = savedIds(JSON.stringify(merged?.ids ?? data.ids));
+        favoriteRef.current = ids; setFavorites(ids); setWishlistError('');
+        try { if (functional) localStorage.setItem('bk-wishlist', JSON.stringify(ids)); } catch { /* the account copy is enough */ }
+      } catch { /* signed-out behaviour stays */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
   function saveFavorites(ids: number[]) {
     favoriteRef.current = ids; setFavorites(ids);
+    if (account.current) {
+      void fetch('/api/account/wishlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) })
+        .then((reply) => setWishlistError(reply.ok ? '' : 'Не вдалося зберегти обране в кабінеті. Спробуйте ще раз.'))
+        .catch(() => setWishlistError('Не вдалося зберегти обране в кабінеті. Спробуйте ще раз.'));
+      try { if (functional) localStorage.setItem('bk-wishlist', JSON.stringify(ids)); } catch { /* the account copy is enough */ }
+      return;
+    }
     if (!functional) { setWishlistError('Обране збережено лише до закриття цієї сторінки. Щоб зберігати його між візитами, увімкніть функціональні cookie в «Налаштуваннях cookie» внизу сторінки.'); return; }
     try { localStorage.setItem('bk-wishlist', JSON.stringify(ids)); setWishlistError(''); } catch { setWishlistError('Обране збережено лише до закриття цієї сторінки.'); }
   }

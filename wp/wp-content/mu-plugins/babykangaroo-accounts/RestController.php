@@ -18,6 +18,9 @@ defined('ABSPATH') || exit;
  *   account/orders/detail    {session, number}                         → {order} with totals
  *   account/orders/pay       {session, number}                         → {reference: "<id>.<key>"} for the payment flow
  *   account/orders/reorder   {session, number}                         → {lines} to add to the cart again
+ *   account/wishlist         {session}                                 → {ids}
+ *   account/wishlist/save    {session, ids, merge}                     → {ids}; merge adds the browser's list on sign-in
+ *   account/wishlist/cart    {session}                                 → {lines} for «Усе до кошика»
  * The visitor IP is used only for rate limits and never stored.
  */
 final class RestController
@@ -32,6 +35,7 @@ final class RestController
         private readonly Customers $customers,
         private readonly PasswordReset $reset,
         private readonly Orders $orders,
+        private readonly Wishlist $wishlist,
     ) {
     }
 
@@ -43,6 +47,7 @@ final class RestController
                 'password/forgot' => 'forgot', 'password/check' => 'checkReset', 'password/reset' => 'completeReset',
                 'orders' => 'orders', 'orders/claim' => 'claimOrder', 'orders/detail' => 'orderDetail',
                 'orders/pay' => 'payOrder', 'orders/reorder' => 'reorder',
+                'wishlist' => 'wishlist', 'wishlist/save' => 'saveWishlist', 'wishlist/cart' => 'wishlistCart',
             ];
             foreach ($routes as $route => $method) {
                 register_rest_route(self::NAMESPACE, '/account/' . $route, [
@@ -196,6 +201,33 @@ final class RestController
     {
         $order = $this->ownOrder($request);
         return $order instanceof \WC_Order ? $this->respond(['lines' => $this->orders->reorderLines($order)]) : $order;
+    }
+
+    public function wishlist(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        return $user instanceof \WP_User ? $this->respond(['ids' => $this->wishlist->ids($user)]) : $user;
+    }
+
+    public function saveWishlist(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        $ids = $request->get_param('ids');
+        return $this->respond(['ids' => $this->wishlist->save($user, is_array($ids) ? array_slice($ids, 0, 500) : [], (bool) $request->get_param('merge'))]);
+    }
+
+    public function wishlistCart(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        return $user instanceof \WP_User ? $this->respond(['lines' => $this->wishlist->cartLines($user)]) : $user;
+    }
+
+    private function customer(\WP_REST_Request $request): \WP_User|\WP_Error
+    {
+        return $this->sessions->user($this->text($request, 'session')) ?? $this->error('signed_out', 'Увійдіть до кабінету.', 401);
     }
 
     /** The signed-in customer's order named by «number», or the error to return. */
