@@ -21,6 +21,10 @@ defined('ABSPATH') || exit;
  *   account/wishlist         {session}                                 → {ids}
  *   account/wishlist/save    {session, ids, merge}                     → {ids}; merge adds the browser's list on sign-in
  *   account/wishlist/cart    {session}                                 → {lines} for «Усе до кошика»
+ *   account/addresses        {session}                                 → {addresses} (default first)
+ *   account/addresses/save   {session, address}                        → {addresses}; without id it adds one
+ *   account/addresses/delete {session, id}                             → {addresses}
+ *   account/addresses/default {session, id}                            → {addresses}
  * The visitor IP is used only for rate limits and never stored.
  */
 final class RestController
@@ -36,6 +40,7 @@ final class RestController
         private readonly PasswordReset $reset,
         private readonly Orders $orders,
         private readonly Wishlist $wishlist,
+        private readonly Addresses $addresses,
     ) {
     }
 
@@ -48,6 +53,7 @@ final class RestController
                 'orders' => 'orders', 'orders/claim' => 'claimOrder', 'orders/detail' => 'orderDetail',
                 'orders/pay' => 'payOrder', 'orders/reorder' => 'reorder',
                 'wishlist' => 'wishlist', 'wishlist/save' => 'saveWishlist', 'wishlist/cart' => 'wishlistCart',
+                'addresses' => 'addresses', 'addresses/save' => 'saveAddress', 'addresses/delete' => 'deleteAddress', 'addresses/default' => 'defaultAddress',
             ];
             foreach ($routes as $route => $method) {
                 register_rest_route(self::NAMESPACE, '/account/' . $route, [
@@ -223,6 +229,37 @@ final class RestController
     {
         $user = $this->customer($request);
         return $user instanceof \WP_User ? $this->respond(['lines' => $this->wishlist->cartLines($user)]) : $user;
+    }
+
+    public function addresses(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        return $user instanceof \WP_User ? $this->respond(['addresses' => $this->addresses->all($user)]) : $user;
+    }
+
+    public function saveAddress(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        $address = $request->get_param('address');
+        return $user instanceof \WP_User ? $this->addressResult($this->addresses->save($user, is_array($address) ? $address : [])) : $user;
+    }
+
+    public function deleteAddress(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        return $user instanceof \WP_User ? $this->addressResult($this->addresses->delete($user, $this->text($request, 'id'))) : $user;
+    }
+
+    public function defaultAddress(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        return $user instanceof \WP_User ? $this->addressResult($this->addresses->makeDefault($user, $this->text($request, 'id'))) : $user;
+    }
+
+    /** @param list<array<string, mixed>>|\WP_Error $result */
+    private function addressResult(array|\WP_Error $result): \WP_REST_Response|\WP_Error
+    {
+        return is_wp_error($result) ? $result : $this->respond(['addresses' => $result]);
     }
 
     private function customer(\WP_REST_Request $request): \WP_User|\WP_Error

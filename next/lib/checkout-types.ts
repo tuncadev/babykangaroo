@@ -18,7 +18,7 @@ export type OrderResult = {
 };
 
 export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', cityRef: '', branch: '', branchRef: '', street: '', building: '', apartment: '', note: '' };
-const NP_REF = /^[a-f0-9-]{20,40}$/i;
+export const NP_REF = /^[a-f0-9-]{20,40}$/i;
 export const CYRILLIC_NAME = /^[\p{Script=Cyrillic}'’ʼ\s-]+$/u;
 const limits: Record<keyof CheckoutDetails, number> = { firstName: 60, lastName: 60, phone: 20, email: 120, delivery: 10, city: 80, cityRef: 40, branch: 200, branchRef: 40, street: 120, building: 20, apartment: 20, note: 1000 };
 

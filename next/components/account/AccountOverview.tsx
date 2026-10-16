@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import { money } from '@/lib/homepage-types';
-import { ACTIVE_STATUSES, orderDate, plural, shortDate, type Customer, type OrderSummary } from '@/lib/account-types';
+import { ACTIVE_STATUSES, addressLine, orderDate, plural, shortDate, type AccountAddress, type Customer, type OrderSummary } from '@/lib/account-types';
 import AccountWishlist, { FavoriteTotal } from './AccountWishlist';
 import { CopyTtn } from './OrderActions';
 import { orderHref } from './OrderCard';
 import OrderStatus from './OrderStatus';
 import OrderTracker from './OrderTracker';
 
-/** html/src/components/account/overview.ejs with the customer's real orders. Saved addresses arrive in step 5. */
-export default function AccountOverview({ customer, summary, addresses = 0 }: { customer: Customer; summary: OrderSummary; addresses?: number }) {
+/** html/src/components/account/overview.ejs with the customer's real orders and saved addresses. */
+export default function AccountOverview({ customer, summary, addresses }: { customer: Customer; summary: OrderSummary; addresses: AccountAddress[] }) {
+  const home = addresses.find((address) => address.isDefault);
   const active = summary.orders.find((order) => ACTIVE_STATUSES.includes(order.status));
   const thumbs = active?.items.filter((item) => item.image).slice(0, 3) ?? [];
   return <div className="account-overview">
@@ -41,7 +42,7 @@ export default function AccountOverview({ customer, summary, addresses = 0 }: { 
       <li><Link href="/account/orders"><span className="account-stat-icon"><Icon name="package" /></span><strong>{summary.total}</strong><small>{plural(summary.total, ['замовлення', 'замовлення', 'замовлень'])}</small></Link></li>
       <li><Link href="/account/orders"><span className="account-stat-icon account-stat-icon--navy"><Icon name="truck" /></span><strong>{summary.inTransit}</strong><small>в дорозі</small></Link></li>
       <li><Link href="/account/wishlist"><span className="account-stat-icon account-stat-icon--red"><Icon name="heart" /></span><strong><FavoriteTotal /></strong><small>в обраному</small></Link></li>
-      <li><Link href="/account/addresses"><span className="account-stat-icon account-stat-icon--cream"><Icon name="map-pin" /></span><strong>{addresses}</strong><small>{plural(addresses, ['адреса', 'адреси', 'адрес'])}</small></Link></li>
+      <li><Link href="/account/addresses"><span className="account-stat-icon account-stat-icon--cream"><Icon name="map-pin" /></span><strong>{addresses.length}</strong><small>{plural(addresses.length, ['адреса', 'адреси', 'адрес'])}</small></Link></li>
     </ul>
 
     <div className="account-overview-grid">
@@ -62,6 +63,7 @@ export default function AccountOverview({ customer, summary, addresses = 0 }: { 
           <div><dt><Icon name="user-round" /> Отримувач</dt><dd>{customer.firstName} {customer.lastName}</dd></div>
           <div><dt><Icon name="phone" /> Телефон</dt><dd>{customer.phone || 'Не вказано'}</dd></div>
           <div><dt><Icon name="mail" /> Email</dt><dd>{customer.email}</dd></div>
+          {home && <div><dt><Icon name="map-pin" /> Основна адреса</dt><dd>{home.city}, {addressLine(home)}</dd></div>}
         </dl>
         <p className="account-details-note"><Icon name="sparkles" /> Ці дані підставлятимуться в оформлення замовлення автоматично.</p>
       </section>

@@ -9,12 +9,7 @@ import CheckoutSummary from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
 import NovaPoshtaField from './NovaPoshtaField';
 import PhoneField from './PhoneField';
-import type { NovaPoshtaPage } from '@/lib/nova-poshta';
-async function lookup(path: string): Promise<NovaPoshtaPage> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error('lookup failed');
-  return response.json();
-}
+import { searchBranches as branchLookup, searchCities } from '@/lib/nova-poshta';
 type Field = keyof CheckoutDetails;
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
 const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
@@ -32,9 +27,8 @@ export default function DeliveryForm() {
     // Names: say at once that Latin letters will not be accepted.
     if ((field === 'firstName' || field === 'lastName') && value.trim() && !CYRILLIC_NAME.test(value.trim())) setErrors((current) => [...current, field]);
   };
-  const searchCities = useCallback((query: string) => lookup(`/api/nova-poshta/cities?query=${encodeURIComponent(query)}`), []);
   const cityRef = details.cityRef;
-  const searchBranches = useCallback((query: string, page: number) => lookup(`/api/nova-poshta/branches?city=${cityRef}&page=${page}&query=${encodeURIComponent(query)}`), [cityRef]);
+  const searchBranches = useCallback((query: string, page: number) => branchLookup(cityRef, query, page), [cityRef]);
   const field = (name: Field, label: string, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>

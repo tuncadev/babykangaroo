@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: BabyKangaroo Accounts
- * Description: Customer sign-in, registration, password reset, order history and favourites for the headless storefront (signed storefront-only REST endpoints with WordPress session tokens).
+ * Description: Customer sign-in, registration, password reset, order history, favourites and saved addresses for the headless storefront (signed storefront-only REST endpoints with WordPress session tokens).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -10,7 +10,7 @@ add_action('plugins_loaded', static function (): void {
     if (!class_exists('WooCommerce')) {
         return;
     }
-    foreach (['RequestSignature', 'RateLimiter', 'Sessions', 'Customers', 'Orders', 'Wishlist', 'PasswordReset', 'RestController'] as $class) {
+    foreach (['RequestSignature', 'RateLimiter', 'Sessions', 'Customers', 'Orders', 'Wishlist', 'Addresses', 'PasswordReset', 'RestController'] as $class) {
         require_once __DIR__ . "/babykangaroo-accounts/{$class}.php";
     }
     $sessions = new \BabyKangaroo\Accounts\Sessions();
@@ -23,5 +23,6 @@ add_action('plugins_loaded', static function (): void {
         new \BabyKangaroo\Accounts\PasswordReset($sessions),
         new \BabyKangaroo\Accounts\Orders(),
         new \BabyKangaroo\Accounts\Wishlist(),
+        new \BabyKangaroo\Accounts\Addresses(),
     ))->register();
 }, 20);
