@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { recordEvents } from '@/lib/tracking-server';
+import { validSource } from '@/lib/traffic-sources';
 import { CART_COOKIE, CartError, cartView, storeRequest } from '@/lib/cart-server';
 import { secureCookie } from '@/lib/secure-cookie';
 const headers = { 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' };
@@ -29,12 +30,14 @@ export async function POST(request: NextRequest) {
     if (!input || typeof input !== 'object') throw new CartError(400, 'Некоректний запит.');
     const quantityValid = Number.isSafeInteger(input.quantity) && input.quantity > 0 && input.quantity <= 9999;
     let path: string, body: unknown, method = 'POST';
+    // Where this shopper's visit came from (classified by /api/visit); WooCommerce keeps it on the cart for the order.
+    const source = input.action === 'add' ? validSource(input.source) : null;
     switch (input.action) {
       case 'add':
         if (!Number.isSafeInteger(input.id) || input.id < 1 || !quantityValid || !Array.isArray(input.variation) || input.variation.length > 30 || input.variation.some((v: any) => typeof v?.attribute !== 'string' || typeof v?.value !== 'string' || v.attribute.length > 200 || v.value.length > 500)) throw new CartError(400, 'Оберіть товар, параметри та кількість.');
         if (input.addons !== undefined && (!Array.isArray(input.addons) || input.addons.length > 20 || input.addons.some((a: any) => typeof a !== 'string' || !/^[a-z0-9%_-]{1,200}$/i.test(a)))) throw new CartError(400, 'Некоректні додаткові опції.');
         // Only add-on IDs are sent; WooCommerce prices them from the product's own data.
-        path = '/add-item'; body = { id: input.id, quantity: input.quantity, variation: input.variation.map((v: any) => ({ attribute: v.attribute, value: v.value })), ...(input.addons?.length ? { bk_addons: input.addons } : {}) }; break;
+        path = '/add-item'; body = { id: input.id, quantity: input.quantity, variation: input.variation.map((v: any) => ({ attribute: v.attribute, value: v.value })), ...(input.addons?.length ? { bk_addons: input.addons } : {}), ...(source ? { bk_source: source } : {}) }; break;
       case 'update': case 'remove':
         if (typeof input.key !== 'string' || !/^[a-f0-9]{32}$/.test(input.key) || (input.action === 'update' && !quantityValid)) throw new CartError(400, 'Некоректний рядок кошика.');
         path = input.action === 'update' ? '/update-item' : '/remove-item'; body = { key: input.key, ...(input.action === 'update' ? { quantity: input.quantity } : {}) }; break;
@@ -46,7 +49,7 @@ export async function POST(request: NextRequest) {
     if (!token) throw new CartError(502, 'Не вдалося відкрити кошик.');
     let result = await storeRequest(path, token, method, body);
     if (input.action === 'clear') result = await storeRequest('', result.token);
-    if (input.action === 'add') after(() => recordEvents(request, [{ type: 'cart', product: input.id }]));
+    if (input.action === 'add') after(() => recordEvents(request, [{ type: 'cart', product: input.id, ...(source ?? {}) }]));
     return reply(request, result);
   } catch (error) { return failure(error); }
 }

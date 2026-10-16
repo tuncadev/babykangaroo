@@ -4,10 +4,10 @@ namespace BabyKangaroo\Insights;
 
 defined('ABSPATH') || exit;
 
-/** Daily counters per product and per search query, plus open tabs for «live». No visitor data is stored. */
+/** Daily counters per product, search query, traffic source, bot and probe, plus open tabs for «live». No visitor data is stored. */
 final class Schema
 {
-    private const VERSION = '3';
+    private const VERSION = '4';
     private const OPTION = 'bk_insights_db_version';
 
     public static function products(): string
@@ -28,10 +28,16 @@ final class Schema
         return $wpdb->prefix . 'bk_live_visitors';
     }
 
-    public static function bots(): string
+    public static function traffic(): string
     {
         global $wpdb;
-        return $wpdb->prefix . 'bk_bot_stats';
+        return $wpdb->prefix . 'bk_traffic';
+    }
+
+    public static function probes(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'bk_traffic_probes';
     }
 
     public static function install(): void
@@ -70,16 +76,35 @@ final class Schema
   PRIMARY KEY  (tab),
   KEY seen (seen)
 ) $charset;");
-        // Daily visits of known crawlers and AI agents per page (bot name from its user agent; nothing about people).
-        dbDelta('CREATE TABLE ' . self::bots() . " (
+        // Daily traffic counters (no visitor data): kind human|bot; for humans the source group/source/campaign of the
+        // visit, its landing page and device class; for bots the bot name, its group and verification status.
+        dbDelta('CREATE TABLE ' . self::traffic() . " (
   day date NOT NULL,
-  bot varchar(40) NOT NULL,
-  bot_group varchar(20) NOT NULL DEFAULT '',
-  path varchar(191) NOT NULL,
+  kind varchar(8) NOT NULL,
+  grp varchar(20) NOT NULL DEFAULT '',
+  source varchar(40) NOT NULL,
+  status varchar(10) NOT NULL DEFAULT '',
+  campaign varchar(60) NOT NULL DEFAULT '',
+  path varchar(191) NOT NULL DEFAULT '/',
+  device varchar(8) NOT NULL DEFAULT '',
   hits int(10) unsigned NOT NULL DEFAULT 0,
-  PRIMARY KEY  (day,bot,path),
-  KEY bot (bot)
+  carts int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (day,kind,source,status,campaign,path,device),
+  KEY kind_day (kind,day),
+  KEY grp (grp)
 ) $charset;");
+        // Requests hunting for secrets (.env, wp-config, .git…), answered 404 by the storefront; counts only.
+        dbDelta('CREATE TABLE ' . self::probes() . " (
+  day date NOT NULL,
+  pattern varchar(20) NOT NULL,
+  path varchar(191) NOT NULL,
+  claimed varchar(40) NOT NULL DEFAULT '',
+  hits int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (day,pattern,path,claimed),
+  KEY day (day)
+) $charset;");
+        // The user-agent-only bot table of 2026-10-16 is replaced by verified bot rows in bk_traffic.
+        $wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'bk_bot_stats');
         update_option(self::OPTION, self::VERSION, true);
     }
 }

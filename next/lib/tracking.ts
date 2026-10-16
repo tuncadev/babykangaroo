@@ -38,6 +38,29 @@ export function trackProductView(product: number) {
   track({ type: 'view', product, source: fromSearch ? 'search' : landingPage() && external ? 'direct' : 'internal' });
 }
 
+const SOURCE = 'bk-source';
+
+/**
+ * Once per tab: report where the visitor came from (referrer, UTM tags) and keep the server's answer in this tab, so
+ * an add-to-cart can carry it to the order. Nothing about the person is sent or stored.
+ */
+export function trackVisit() {
+  if (session((storage) => storage.getItem(SOURCE))) return;
+  session((storage) => storage.setItem(SOURCE, '{}'));
+  void fetch('/api/visit', { method: 'POST', body: JSON.stringify({ referrer: document.referrer, url: location.href }), headers: { 'Content-Type': 'application/json' }, keepalive: true })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((source) => { if (source?.group) session((storage) => storage.setItem(SOURCE, JSON.stringify(source))); })
+    .catch(() => {});
+}
+
+/** The source of this tab's visit, sent along with an add-to-cart (null when unknown or internal). */
+export function visitSource(): Record<string, string> | null {
+  try {
+    const value = JSON.parse(session((storage) => storage.getItem(SOURCE)) || 'null');
+    return value?.group ? value : null;
+  } catch { return null; }
+}
+
 /** Random ID for this tab only (sessionStorage, not a cookie): lets «live» count open tabs without identifying anyone. */
 export function liveTab() {
   const existing = session((storage) => storage.getItem('bk-live-tab'));

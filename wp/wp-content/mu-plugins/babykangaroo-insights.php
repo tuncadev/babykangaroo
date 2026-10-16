@@ -1,30 +1,40 @@
 <?php
 /**
  * Plugin Name: BabyKangaroo Insights
- * Description: Anonymous product popularity (views, direct visits, search, cart, checkout, paid), search statistics, live visitors and crawler/AI-bot visits; analytics and settings page with excluded IPs.
+ * Description: Product Analytics without visitor data: traffic sources (search, social, AI assistants, campaigns) with orders by source, verified search-engine and AI-bot visits, blocked secret probes, product popularity, on-site search and live visitors. Separate screens with date-range filters and CSV export.
  */
 if (!defined('ABSPATH')) {
     exit;
 }
-require_once __DIR__ . '/babykangaroo-insights/Schema.php';
-require_once __DIR__ . '/babykangaroo-insights/Settings.php';
-require_once __DIR__ . '/babykangaroo-insights/StatsRepository.php';
-require_once __DIR__ . '/babykangaroo-insights/LiveVisitors.php';
-require_once __DIR__ . '/babykangaroo-insights/BotStats.php';
-require_once __DIR__ . '/babykangaroo-insights/RestController.php';
-require_once __DIR__ . '/babykangaroo-insights/OrderTracking.php';
-require_once __DIR__ . '/babykangaroo-insights/AdminPage.php';
+foreach (['Schema', 'Settings', 'Sources', 'Filters', 'StatsRepository', 'TrafficRepository', 'ProbeRepository', 'LiveVisitors', 'OrderAttribution', 'RestController', 'OrderTracking'] as $class) {
+    require_once __DIR__ . "/babykangaroo-insights/$class.php";
+}
 add_action('plugins_loaded', static function (): void {
     \BabyKangaroo\Insights\Schema::install();
     $settings = new \BabyKangaroo\Insights\Settings();
     $stats = new \BabyKangaroo\Insights\StatsRepository();
     $live = new \BabyKangaroo\Insights\LiveVisitors();
-    $bots = new \BabyKangaroo\Insights\BotStats();
-    (new \BabyKangaroo\Insights\RestController($settings, $stats, $live, $bots))->register();
+    $traffic = new \BabyKangaroo\Insights\TrafficRepository();
+    $probes = new \BabyKangaroo\Insights\ProbeRepository();
+    $orders = new \BabyKangaroo\Insights\OrderAttribution();
+    (new \BabyKangaroo\Insights\RestController($settings, $stats, $live, $traffic, $probes))->register();
     if (class_exists('WooCommerce')) {
         (new \BabyKangaroo\Insights\OrderTracking($settings, $stats))->register();
+        $orders->register();
+    }
+    // Daily clean-up of traffic older than the retention settings.
+    add_action('bk_insights_prune', static function () use ($settings, $traffic, $probes): void {
+        $keep = $settings->get();
+        $traffic->prune($keep['traffic_months']);
+        $probes->prune($keep['probe_days']);
+    });
+    if (!wp_next_scheduled('bk_insights_prune')) {
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'bk_insights_prune');
     }
     if (is_admin()) {
-        (new \BabyKangaroo\Insights\AdminPage($settings, $stats, $live, $bots))->register();
+        foreach (['Page', 'Ui', 'Services', 'DashboardPage', 'SourcesPage', 'AiPage', 'PagesPage', 'OrdersPage', 'ProductsPage', 'SecurityPage', 'LinksPage', 'SettingsPage', 'Menu'] as $class) {
+            require_once __DIR__ . "/babykangaroo-insights/Admin/$class.php";
+        }
+        (new \BabyKangaroo\Insights\Admin\Menu(new \BabyKangaroo\Insights\Admin\Services($settings, $stats, $live, $traffic, $probes, $orders)))->register();
     }
 });

@@ -8,15 +8,17 @@ defined('ABSPATH') || exit;
  * POST babykangaroo/v1/track: events from the storefront server, signed with the shared preview secret
  *   (HMAC-SHA256 of the raw body in X-BabyKangaroo-Signature). The visitor IP travels in the body only to
  *   apply the excluded-IP list; it is never stored.
- * POST babykangaroo/v1/bots: crawler and AI-agent visits recognised by the storefront proxy, signed the same way.
+ * POST babykangaroo/v1/traffic: per-minute batches of verified/claimed/spoofed bot requests and blocked probes from
+ *   the storefront proxy, signed the same way. Human visits and their sources arrive as /track events.
  * GET babykangaroo/v1/popular: public popularity lists (product IDs and counters) for the storefront.
  */
 final class RestController
 {
     private const SECRET_OPTION = 'babykangaroo_preview_secret';
     private const MAX_EVENTS = 10;
+    private const MAX_BATCH = 400;
 
-    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live, private readonly BotStats $bots)
+    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live, private readonly TrafficRepository $traffic, private readonly ProbeRepository $probes)
     {
     }
 
@@ -24,7 +26,7 @@ final class RestController
     {
         add_action('rest_api_init', function (): void {
             register_rest_route('babykangaroo/v1', '/track', ['methods' => 'POST', 'callback' => [$this, 'track'], 'permission_callback' => [$this, 'signed']]);
-            register_rest_route('babykangaroo/v1', '/bots', ['methods' => 'POST', 'callback' => [$this, 'bots'], 'permission_callback' => [$this, 'signed']]);
+            register_rest_route('babykangaroo/v1', '/traffic', ['methods' => 'POST', 'callback' => [$this, 'trafficBatch'], 'permission_callback' => [$this, 'signed']]);
             register_rest_route('babykangaroo/v1', '/popular', ['methods' => 'GET', 'callback' => [$this, 'popular'], 'permission_callback' => '__return_true']);
         });
     }
@@ -50,13 +52,18 @@ final class RestController
         return new \WP_REST_Response(['recorded' => $recorded]);
     }
 
-    public function bots(\WP_REST_Request $request): \WP_REST_Response
+    public function trafficBatch(\WP_REST_Request $request): \WP_REST_Response
     {
         $input = json_decode($request->get_body(), true);
         if (!is_array($input) || !$this->settings->get()['enabled']) {
             return new \WP_REST_Response(['recorded' => 0]);
         }
-        return new \WP_REST_Response(['recorded' => $this->bots->record((array) ($input['visits'] ?? []))]);
+        $recorded = 0;
+        foreach (array_slice((array) ($input['rows'] ?? []), 0, self::MAX_BATCH) as $row) {
+            if (!is_array($row)) { continue; }
+            $recorded += match ($row['kind'] ?? '') { 'bot' => $this->traffic->bot($row), 'probe' => $this->probes->record($row), default => false } ? 1 : 0;
+        }
+        return new \WP_REST_Response(['recorded' => $recorded]);
     }
 
     /** @param array<string, mixed> $event */
@@ -65,6 +72,9 @@ final class RestController
         $type = (string) ($event['type'] ?? '');
         if ($type === 'live') {
             return $this->live->touch((string) ($event['tab'] ?? ''), (string) ($event['path'] ?? ''));
+        }
+        if ($type === 'visit') {
+            return $this->traffic->human($event, 1, 0);
         }
         if ($type === 'search' || $type === 'search_click') {
             $this->stats->search((string) ($event['query'] ?? ''), (int) ($event['results'] ?? 0), $type === 'search_click');
@@ -85,6 +95,8 @@ final class RestController
         }
         if ($type === 'cart') {
             $this->stats->add($product, ['cart' => 1]);
+            // The visit's source, when the storefront knows it, also counts the add-to-cart for that source.
+            if (isset($event['group'])) { $this->traffic->human($event, 0, 1); }
             return true;
         }
         return false;
