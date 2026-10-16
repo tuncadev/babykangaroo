@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
-import type { AccountOrderDetail, Customer, OrderSummary } from './account-types';
+import type { AccountAddress, AccountOrderDetail, Customer, OrderSummary } from './account-types';
 import { publicMedia } from './media';
 
 /**
@@ -93,4 +93,11 @@ export async function customerOrder(number: string): Promise<AccountOrderDetail 
     if (error instanceof AccountError && (error.status === 404 || error.status === 401)) return null;
     throw error;
   }
+}
+
+/** The customer's saved addresses, default first. */
+export async function customerAddresses(): Promise<AccountAddress[]> {
+  const session = (await cookies()).get(ACCOUNT_COOKIE)?.value;
+  if (!session) return [];
+  return (await accountRequest<{ addresses: AccountAddress[] }>('addresses', { session })).addresses;
 }

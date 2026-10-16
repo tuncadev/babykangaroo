@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Icon from '@/components/storefront/Icon';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 
-function useToast() {
+/** A short message in the shared .toast style, hidden after a few seconds. */
+export function useToast() {
   const [message, setMessage] = useState('');
   useEffect(() => {
     if (!message) return;
