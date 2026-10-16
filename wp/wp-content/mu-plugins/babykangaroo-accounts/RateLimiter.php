@@ -4,12 +4,12 @@ namespace BabyKangaroo\Accounts;
 
 defined('ABSPATH') || exit;
 
-/** Counts attempts per action and key (email or visitor IP) in transients; nothing is kept after the window. */
+/** Counts attempts per action and key (email, username or visitor IP) in transients; nothing is kept after the window. */
 final class RateLimiter
 {
     /** @var array<string, array{0: int, 1: int}> action => [attempts, window in seconds] */
     private const LIMITS = [
-        'login_email' => [5, 900],
+        'login_account' => [5, 900],
         'login_ip' => [20, 900],
         'register_ip' => [5, 3600],
         'reset_email' => [3, 3600],

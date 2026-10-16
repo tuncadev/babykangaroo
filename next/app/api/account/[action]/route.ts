@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
     const ip = clientIp(request);
     switch (action) {
       case 'login':
-        return signedIn(request, await accountRequest<SignedIn>('login', { email: text(input.email), password: password(input.password), remember: input.remember === true, ip }));
+        return signedIn(request, await accountRequest<SignedIn>('login', { login: text(input.login), password: password(input.password), remember: input.remember === true, ip }));
       case 'register':
         if (input.consent !== true) throw new AccountError(400, 'Підтвердьте згоду з умовами та політикою конфіденційності.');
         return signedIn(request, await accountRequest<SignedIn>('register', {

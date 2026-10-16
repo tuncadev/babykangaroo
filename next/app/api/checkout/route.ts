@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { CART_COOKIE, CartError } from '@/lib/cart-server';
 import { ORDER_COOKIE, orderCookieOptions, paymentMethods, placeOrder } from '@/lib/checkout-server';
 import { invalidFields, readDetails } from '@/lib/checkout-types';
+import { ACCOUNT_COOKIE, claimOrder } from '@/lib/account-server';
 import { sameOrigin } from '@/lib/same-origin';
 import { secureCookie } from '@/lib/secure-cookie';
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
     const token = request.cookies.get(CART_COOKIE)?.value;
     if (!token) throw new CartError(409, 'Кошик порожній або застарів. Оновіть сторінку кошика.');
     const order = await placeOrder(token, details, method.id);
+    // Signed-in shoppers find the order in their account.
+    await claimOrder(request.cookies.get(ACCOUNT_COOKIE)?.value, order.order, order.key);
     const online = method.kind === 'online';
     if (online && !/^https:\/\//.test(order.redirect)) throw new CartError(502, 'Платіжний сервіс не відповів. Спробуйте ще раз.');
     const response = NextResponse.json({ redirect: online ? order.redirect : '/checkout/result' }, { headers });

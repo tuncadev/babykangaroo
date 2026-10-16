@@ -4,7 +4,8 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
-import type { Customer } from './account-types';
+import type { Customer, OrderSummary } from './account-types';
+import { publicMedia } from './media';
 
 /**
  * Customer accounts live in WordPress (mu-plugin babykangaroo-accounts). The browser only holds the session
@@ -66,3 +67,17 @@ export async function requireCustomer(path: string): Promise<Customer> {
 
 /** Where to go after signing in: only account pages, never another site. */
 export const safeNext = (value: unknown) => (typeof value === 'string' && /^\/account(\/[\w\-/]*)?$/.test(value) ? value : '/account');
+
+/** The signed-in customer's latest orders, their total count and how many are on the way. */
+export async function customerOrders(limit = 10): Promise<OrderSummary> {
+  const session = (await cookies()).get(ACCOUNT_COOKIE)?.value;
+  if (!session) return { orders: [], total: 0, inTransit: 0 };
+  const data = await accountRequest<OrderSummary>('orders', { session, limit });
+  return { ...data, orders: data.orders.map((order) => ({ ...order, items: order.items.map((item) => ({ ...item, image: publicMedia(item.image) })) })) };
+}
+
+/** Attaches an order just placed in this browser to the signed-in customer; best effort, never blocks checkout. */
+export async function claimOrder(session: string | undefined, order: number, key: string) {
+  if (!session) return;
+  await accountRequest('orders/claim', { session, order, key }).catch(() => undefined);
+}
