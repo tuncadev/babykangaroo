@@ -78,6 +78,8 @@ install_wordpress_versions "$WP" "$CORE" "$PLUGINS"
 # deploy/update-wordpress.sh after a local test.
 wp config set --path="$WP" AUTOMATIC_UPDATER_DISABLED true --type=constant --raw >/dev/null
 wp config set --path="$WP" WP_AUTO_UPDATE_CORE false --type=constant --raw >/dev/null
+# Redis Object Cache 3 stops the site when Redis is unreachable unless this is set (2.x fell back by default).
+wp config set --path="$WP" WP_REDIS_GRACEFUL true --type=constant --raw >/dev/null
 
 # Storefront runtime settings; the preview secret is generated here and never leaves the server.
 if [[ ! -f shared/next.env.production ]]; then
