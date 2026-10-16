@@ -8,6 +8,7 @@ defined('ABSPATH') || exit;
  * POST babykangaroo/v1/track: events from the storefront server, signed with the shared preview secret
  *   (HMAC-SHA256 of the raw body in X-BabyKangaroo-Signature). The visitor IP travels in the body only to
  *   apply the excluded-IP list; it is never stored.
+ * POST babykangaroo/v1/bots: crawler and AI-agent visits recognised by the storefront proxy, signed the same way.
  * GET babykangaroo/v1/popular: public popularity lists (product IDs and counters) for the storefront.
  */
 final class RestController
@@ -15,7 +16,7 @@ final class RestController
     private const SECRET_OPTION = 'babykangaroo_preview_secret';
     private const MAX_EVENTS = 10;
 
-    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live)
+    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live, private readonly BotStats $bots)
     {
     }
 
@@ -23,6 +24,7 @@ final class RestController
     {
         add_action('rest_api_init', function (): void {
             register_rest_route('babykangaroo/v1', '/track', ['methods' => 'POST', 'callback' => [$this, 'track'], 'permission_callback' => [$this, 'signed']]);
+            register_rest_route('babykangaroo/v1', '/bots', ['methods' => 'POST', 'callback' => [$this, 'bots'], 'permission_callback' => [$this, 'signed']]);
             register_rest_route('babykangaroo/v1', '/popular', ['methods' => 'GET', 'callback' => [$this, 'popular'], 'permission_callback' => '__return_true']);
         });
     }
@@ -46,6 +48,15 @@ final class RestController
             $recorded += is_array($event) && $this->record($event) ? 1 : 0;
         }
         return new \WP_REST_Response(['recorded' => $recorded]);
+    }
+
+    public function bots(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $input = json_decode($request->get_body(), true);
+        if (!is_array($input) || !$this->settings->get()['enabled']) {
+            return new \WP_REST_Response(['recorded' => 0]);
+        }
+        return new \WP_REST_Response(['recorded' => $this->bots->record((array) ($input['visits'] ?? []))]);
     }
 
     /** @param array<string, mixed> $event */

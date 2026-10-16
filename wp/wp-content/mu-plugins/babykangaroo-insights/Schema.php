@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 /** Daily counters per product and per search query, plus open tabs for «live». No visitor data is stored. */
 final class Schema
 {
-    private const VERSION = '2';
+    private const VERSION = '3';
     private const OPTION = 'bk_insights_db_version';
 
     public static function products(): string
@@ -26,6 +26,12 @@ final class Schema
     {
         global $wpdb;
         return $wpdb->prefix . 'bk_live_visitors';
+    }
+
+    public static function bots(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'bk_bot_stats';
     }
 
     public static function install(): void
@@ -63,6 +69,16 @@ final class Schema
   seen datetime NOT NULL,
   PRIMARY KEY  (tab),
   KEY seen (seen)
+) $charset;");
+        // Daily visits of known crawlers and AI agents per page (bot name from its user agent; nothing about people).
+        dbDelta('CREATE TABLE ' . self::bots() . " (
+  day date NOT NULL,
+  bot varchar(40) NOT NULL,
+  bot_group varchar(20) NOT NULL DEFAULT '',
+  path varchar(191) NOT NULL,
+  hits int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (day,bot,path),
+  KEY bot (bot)
 ) $charset;");
         update_option(self::OPTION, self::VERSION, true);
     }

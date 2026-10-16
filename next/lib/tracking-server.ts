@@ -12,7 +12,7 @@ export type TrackEvent =
   | { type: 'search' | 'search_click'; query: string; results: number }
   | { type: 'live'; tab: string; path: string };
 
-// Bots, crawlers, link previews, AI agents and scripts are not counted (their own tracking is a later phase).
+// Bots, crawlers, link previews, AI agents and scripts are not counted here; known bots are counted separately by proxy.ts.
 const BOTS = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|headless|lighthouse|pagespeed|gptbot|chatgpt|oai-searchbot|claude|anthropic|perplexity|bytespider|ccbot|google-extended|amazonbot|applebot|petalbot|yandex|ahrefs|semrush|mj12|dotbot|python|curl|wget|httpclient|go-http|node-fetch|axios|scrapy|playwright|puppeteer|selenium/i;
 
 export function countable(request: NextRequest) {
