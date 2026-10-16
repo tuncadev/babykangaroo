@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { getHomepage } from '@/lib/homepage';
 import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
-import type { Product } from '@/lib/homepage-types';
+import { homepageCatalog, type Product } from '@/lib/homepage-types';
 import Storefront from '@/components/storefront/Storefront';
 import Header from '@/components/home/Header';
 import Footer from '@/components/home/Footer';
@@ -35,13 +35,14 @@ export default async function Home() {
   const token = (await cookies()).get(PREVIEW_COOKIE)?.value;
   const preview = validPreview(token);
   const { copy: c, products, categories, selections, unavailable } = await getHomepage(preview ? token : undefined);
+  const home = homepageCatalog(products, categories, selections.collection ?? []);
   return <Storefront products={products} categories={categories}>
     {preview && <aside className="preview-banner"><span>Попередній перегляд · містить неопубліковані товари</span><form action="/api/preview/exit" method="post"><button type="submit">Вийти з перегляду</button></form></aside>}
     <a className="skip-link" href="#main">Перейти до вмісту</a><Header c={c} categories={categories} />
     <main id="main">
       <HeroSlider labels={['panorama','scrapbook','collage','night','spotlight'].map((id) => c[`slide.${id}`])} slides={[<Panorama key="panorama" c={c} />, <Scrapbook key="scrapbook" c={c} />, <Collage key="collage" c={c} />, <Night key="night" c={c} />, <Spotlight key="spotlight" c={c} />]} />
-      <ValuesStrip c={c} /><Categories c={c} categories={categories} /><Collection c={c} selected={selections.collection ?? []} unavailable={unavailable} />
-      <Fan c={c} products={choose(products, selections.fan, 4)} /><Story c={c} /><Editorial c={c} products={choose(products, selections.editorial, 2)} /><Manufacturer c={c} /><ClosingNote c={c} />
+      <ValuesStrip c={c} /><Categories c={c} categories={home.cards} /><Collection c={c} selected={home.grid} unavailable={unavailable} tabs={home.tabs} />
+      <Fan c={c} products={choose(home.products, selections.fan, 4)} /><Story c={c} /><Editorial c={c} products={choose(home.products, selections.editorial, 2)} /><Manufacturer c={c} /><ClosingNote c={c} />
     </main><Footer c={c} categories={categories} /><MobileBottomNav />
   </Storefront>;
 }

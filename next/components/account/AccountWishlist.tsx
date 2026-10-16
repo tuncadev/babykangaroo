@@ -22,6 +22,6 @@ export default function AccountWishlist({ limit }: { limit?: number }) {
   return <div className={`account-empty${inline ? ' account-empty--inline' : ''}`}>
     <Icon name="heart" />
     {inline ? <div>{text}</div> : text}
-    <Link className="button button-dark" href="/catalog-1">До каталогу <Icon name="arrow-right" /></Link>
+    <Link className="button button-dark" href="/catalog">До каталогу <Icon name="arrow-right" /></Link>
   </div>;
 }

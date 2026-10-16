@@ -10,7 +10,7 @@ type Result = { query: string; products: Suggestion[]; total: number; error?: st
 
 const MIN_QUERY = 2;
 const DELAY = 200;
-const catalogUrl = (query: string) => '/catalog-1?q=' + encodeURIComponent(query);
+const catalogUrl = (query: string) => '/catalog?q=' + encodeURIComponent(query);
 
 // Header search: suggests up to 5 products as the visitor types; Enter opens the full catalog results.
 export default function HeaderSearch({ placeholder }: { placeholder: string }) {

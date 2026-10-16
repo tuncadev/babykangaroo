@@ -3,7 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   redirects: async () => [
     { source: '/index.html', destination: '/', permanent: true },
-    ...['product', 'catalog-1', 'catalog-2', 'catalog-3', 'about', 'contacts', 'faq', 'delivery-and-returns', 'payment-info', 'public-offer', 'payment-delivery', 'returns-exchanges', 'warranty', 'privacy-policy', 'cookies-policy', 'seller-contacts', 'product-section-templates-responsive', 'cta-templates', '404'].map((page) => ({ source: `/${page}.html`, destination: `/${page}`, permanent: true })),
+    // The three catalogue design variants became one /catalog (owner choice 2026-10-16); query filters carry over.
+    { source: '/catalog-:variant(1|2|3){.html}?', destination: '/catalog', permanent: true },
+    ...['product', 'about', 'contacts', 'faq', 'delivery-and-returns', 'payment-info', 'public-offer', 'payment-delivery', 'returns-exchanges', 'warranty', 'privacy-policy', 'cookies-policy', 'seller-contacts', 'product-section-templates-responsive', 'cta-templates', '404'].map((page) => ({ source: `/${page}.html`, destination: `/${page}`, permanent: true })),
   ],
   // Local HTTPS proxy (config/nginx/kangaroo.local.conf) in front of `next dev`.
   allowedDevOrigins: ["kangaroo.local"],
