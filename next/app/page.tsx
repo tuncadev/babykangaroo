@@ -6,6 +6,7 @@ import type { Product } from '@/lib/homepage-types';
 import Storefront from '@/components/storefront/Storefront';
 import Header from '@/components/home/Header';
 import Footer from '@/components/home/Footer';
+import MobileBottomNav from '@/components/storefront/MobileBottomNav';
 import HeroSlider from '@/components/home/HeroSlider';
 import Panorama from '@/components/home/Panorama';
 import Scrapbook from '@/components/home/Scrapbook';
@@ -41,6 +42,6 @@ export default async function Home() {
       <HeroSlider labels={['panorama','scrapbook','collage','night','spotlight'].map((id) => c[`slide.${id}`])} slides={[<Panorama key="panorama" c={c} />, <Scrapbook key="scrapbook" c={c} />, <Collage key="collage" c={c} />, <Night key="night" c={c} />, <Spotlight key="spotlight" c={c} />]} />
       <ValuesStrip c={c} /><Categories c={c} categories={categories} /><Collection c={c} selected={selections.collection ?? []} unavailable={unavailable} />
       <Fan c={c} products={choose(products, selections.fan, 4)} /><Story c={c} /><Editorial c={c} products={choose(products, selections.editorial, 2)} /><Manufacturer c={c} /><ClosingNote c={c} />
-    </main><Footer c={c} categories={categories} />
+    </main><Footer c={c} categories={categories} /><MobileBottomNav />
   </Storefront>;
 }

@@ -1,6 +1,6 @@
 /* Maruderm's full-width image-led menu, adapted to BabyKangaroo's palette. */
 .bk-menu { position: relative; z-index: 30; font-family: var(--font); color: var(--navy); }
-.bk-menu__nav { position: relative; color: var(--navy); box-shadow: 0 10px 30px #0223350d; background: #fffefb; border-top: 4px solid transparent; border-image: linear-gradient(90deg,#d6c9e5 0 17%,#dae7d4 17% 34%,#efd0c2 34% 51%,#ecdfb6 51% 68%,#cce8f8 68% 84%,#efd9d8 84%) 1; border-bottom: 1px solid var(--line); }
+.bk-menu__nav { position: relative; color: var(--navy); box-shadow: 0 10px 30px #0223350d; background: #fffefb; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .bk-menu__inner { display: flex; justify-content: flex-start; align-items: center; gap: 6px; min-height: 60px; }
 .bk-menu__item { position: static; }
 .bk-menu__trigger { display: flex; align-items: center; height: 42px; padding-left: 16px; border-radius: 999px; transition: background .2s, color .2s; }

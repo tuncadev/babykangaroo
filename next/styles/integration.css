@@ -66,3 +66,18 @@
 .auth-status.is-error { color: var(--red); }
 /* Account orders: «Оплатити» is a form POST; the form must not break the action row layout. */
 .order-pay-form { display: contents; }
+/* Mobile bottom navigation (MobileBottomNav, after maruderm; owner request 2026-10-16). */
+.mobile-bottom-nav { display: none; }
+@media (max-width: 767px) {
+  body { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 9999; display: block; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); border-top: 1px solid var(--line); }
+  .mobile-bottom-nav__list { display: flex; justify-content: space-between; align-items: flex-end; min-height: 64px; padding: 8px 15px 7px; }
+  .mobile-bottom-nav a, .mobile-bottom-nav button { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 0; border: 0; background: transparent; color: var(--navy); font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer; }
+  .mobile-bottom-nav a.is-active, .mobile-bottom-nav button.is-active { color: #e0503f; }
+  .mobile-bottom-nav svg { width: 24px; height: 24px; margin-bottom: 2px; stroke-width: 1.5; }
+  .mobile-bottom-nav__cart-icon { position: relative; display: flex; }
+  .mobile-bottom-nav__count { position: absolute; top: -4px; left: -8px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 50%; background: var(--coral); color: var(--brand-navy); font-size: 11px; font-weight: 700; line-height: 18px; }
+  /* Keep the cookie banner and toasts above the bar. */
+  .consent-banner { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}

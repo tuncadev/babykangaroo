@@ -1,17 +1,24 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import MegaMenu from '@/components/storefront/MegaMenu';
 import { FavoritesCount } from "@/components/storefront/Storefront";
 import Icon from "@/components/storefront/Icon";
 import HeaderSearch from "@/components/storefront/HeaderSearch";
+import { OPEN_MOBILE_MENU } from "@/components/storefront/MobileBottomNav";
 import type { Copy, Category } from "@/lib/homepage-types";
 
 export default function Header({ c, categories }: { c: Copy; categories: Category[] }) {
   const { cart, openCart } = useCommerce();
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  // «Категорії» in the mobile bottom bar opens the same catalogue menu.
+  useEffect(() => {
+    const open = () => setMobileOpen(true);
+    window.addEventListener(OPEN_MOBILE_MENU, open);
+    return () => window.removeEventListener(OPEN_MOBILE_MENU, open);
+  }, []);
   return <>
 <div className="announcement"><span>{c["header.1"]}</span><span className="announcement-end">{c["header.2"]}<Icon name="sparkles" /></span></div>
 <header className="site-header">
