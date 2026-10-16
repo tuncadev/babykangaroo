@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { indexingAllowed } from "@/lib/indexing";
 
 // Browser bar colour of the «Світанок» header.
 export const viewport: Viewport = { themeColor: "#eaf5fc" };
@@ -15,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
   title: "BabyKangaroo — магазин дитячих меблів",
   description: "Дитячі меблі Viorina Deko від BabyKangaroo.",
-  ...(preview ? { robots: { index: false, follow: false } } : {}),
+  // Previews never, and the whole shop not until indexing is switched on (lib/indexing.ts).
+  ...(preview || !indexingAllowed() ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

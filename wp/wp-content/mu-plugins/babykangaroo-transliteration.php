@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 /** Official Ukrainian transliteration; Є, Ї, Й, Ю, Я are written differently at the start of a word. */
 function babykangaroo_transliterate(string $text): string
 {
-    if (!preg_match('/\p{Cyrillic}/u', $text)) {
+    if (!preg_match('/[\p{Cyrillic}№×]/u', $text)) {
         return $text;
     }
     static $letters = [
@@ -23,6 +23,8 @@ function babykangaroo_transliterate(string $text): string
         'ч' => 'ch', 'ш' => 'sh', 'щ' => 'shch', 'ь' => '', 'ю' => 'iu', 'я' => 'ia', '’' => '', 'ʼ' => '', "'" => '',
         // Russian letters that may appear in supplier names.
         'ё' => 'io', 'ы' => 'y', 'э' => 'e', 'ъ' => '',
+        // Signs from product names that would otherwise end up URL-encoded (BED-ROOM №5, 160×80).
+        '№' => '', '×' => 'x',
     ];
     static $initial = ['є' => 'ye', 'ї' => 'yi', 'й' => 'y', 'ю' => 'yu', 'я' => 'ya'];
     $text = preg_replace('/зг/u', 'zgh', mb_strtolower($text));

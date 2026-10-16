@@ -1,0 +1,15 @@
+{
+  "core": "7.1.1",
+  "plugins": {
+    "advanced-custom-fields": "6.8.10",
+    "cyr2lat": "7.1.0",
+    "mailchimp-for-wp": "4.14.1",
+    "meta-box": "5.15.1",
+    "redis-cache": "2.8.0",
+    "wc-ukr-shipping": "1.22.2",
+    "woo-product-filter": "3.4.4",
+    "woocommerce": "11.1.0",
+    "wp-graphql": "2.23.0",
+    "wpgraphql-acf": "3.0.0"
+  }
+}

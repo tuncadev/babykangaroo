@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, domain login, domain password, admin slug,
-# SMTP host:port, SMTP user and SMTP password from stdin.
+# SMTP host:port, SMTP user, SMTP password, monopay token and the storefront-public flag from stdin.
 set -euo pipefail
-read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true; read -r MONOBANK_TOKEN || true
+read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true; read -r MONOBANK_TOKEN || true; read -r STOREFRONT_PUBLIC || true
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
@@ -70,20 +70,14 @@ else
   echo "mail: host sendmail"
 fi
 
-# Exact local plugin versions from wordpress.org. WP-CLI's installer needs an installed site,
-# which only exists after the first data sync, so download the release zips directly.
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-for item in $PLUGINS; do
-  name="${item%%:*}"; version="${item##*:}"
-  dir="$WP/wp-content/plugins/$name"
-  [[ "$(cat "$dir/.bk-version" 2>/dev/null)" == "$version" ]] && continue
-  curl --fail --silent --show-error --location -o "$tmp/$name.zip" "https://downloads.wordpress.org/plugin/$name.$version.zip"
-  rm -rf "$tmp/$name" && unzip -q "$tmp/$name.zip" -d "$tmp"
-  printf '%s\n' "$version" > "$tmp/$name/.bk-version"
-  rm -rf "$dir.old" && { [[ ! -d "$dir" ]] || mv "$dir" "$dir.old"; } && mv "$tmp/$name" "$dir" && rm -rf "$dir.old"
-  echo "plugin $name $version installed"
-done
+# Core and plugins on the versions of deploy/wordpress-versions.json (shared with update-wordpress.sh).
+# shellcheck disable=SC1091
+. "$APP_ROOT/deploy-state/wordpress-versions.sh"
+install_wordpress_versions "$WP" "$CORE" "$PLUGINS"
+# No automatic updates on production (owner decision 2026-10-16): core and plugins change only through
+# deploy/update-wordpress.sh after a local test.
+wp config set --path="$WP" AUTOMATIC_UPDATER_DISABLED true --type=constant --raw >/dev/null
+wp config set --path="$WP" WP_AUTO_UPDATE_CORE false --type=constant --raw >/dev/null
 
 # Storefront runtime settings; the preview secret is generated here and never leaves the server.
 if [[ ! -f shared/next.env.production ]]; then
@@ -98,7 +92,12 @@ fi
 if [[ -n "$AUTH_USER" && -n "$AUTH_PASSWORD" ]]; then
   umask 077
   printf '%s:%s\n' "$AUTH_USER" "$(printf '%s' "$AUTH_PASSWORD" | openssl passwd -apr1 -stdin)" > shared/wp.htpasswd
-  printf '%s' "$AUTH_USER:$AUTH_PASSWORD" | sha256sum | cut -d ' ' -f 1 > shared/storefront-auth.sha256
+  # STOREFRONT_PUBLIC=1 opens the storefront and keeps the password on WordPress (owner request 2026-10-16).
+  if [[ "$STOREFRONT_PUBLIC" == 1 ]]; then
+    rm -f shared/storefront-auth.sha256
+  else
+    printf '%s' "$AUTH_USER:$AUTH_PASSWORD" | sha256sum | cut -d ' ' -f 1 > shared/storefront-auth.sha256
+  fi
   grep -v '^WORDPRESS_BASIC_AUTH=' shared/next.env.production > shared/next.env.production.tmp || true
   printf 'WORDPRESS_BASIC_AUTH=%s\n' "$AUTH_USER:$AUTH_PASSWORD" >> shared/next.env.production.tmp
   mv -f shared/next.env.production.tmp shared/next.env.production
@@ -108,7 +107,7 @@ if [[ -n "$AUTH_USER" && -n "$AUTH_PASSWORD" ]]; then
 AuthName \"BabyKangaroo\"
 AuthUserFile \"$APP_ROOT/shared/wp.htpasswd\"
 Require valid-user"
-  echo "password protection: on"
+  echo "password protection: on ($([[ "$STOREFRONT_PUBLIC" == 1 ]] && echo 'WordPress only; storefront public' || echo 'storefront and WordPress'))"
 else
   rm -f shared/wp.htpasswd shared/storefront-auth.sha256
   grep -v '^WORDPRESS_BASIC_AUTH=' shared/next.env.production > shared/next.env.production.tmp || true
