@@ -10,6 +10,15 @@ export const site = {
   locale: 'uk_UA',
   language: 'uk',
   currency: 'UAH',
+  /** Public contacts as published on /contacts and /seller-contacts (owner to confirm, decision D4). */
+  phone: '+380936089592',
+  email: 'info@babykangaroo.com.ua',
+  address: { locality: 'Одеса', street: 'вул. Героїв Крут, 13-Б', country: 'UA' },
+  hours: { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+  /** Statutory return window for goods of proper quality (/returns-exchanges). */
+  returnDays: 14,
+  /** Profiles that identify the shop (schema.org sameAs), e.g. the Instagram page once confirmed. */
+  sameAs: [] as string[],
 };
 
 export function siteOrigin(): string {

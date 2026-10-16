@@ -8,6 +8,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { indexingAllowed } from "@/lib/indexing";
 import { site, siteOrigin } from "@/lib/site";
+import JsonLd from "@/components/seo/JsonLd";
+import { siteSchema } from "@/lib/schema";
 
 // Browser bar colour of the «Світанок» header.
 export const viewport: Viewport = { themeColor: "#eaf5fc" };
@@ -29,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="uk">
-      <body><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
+      <body><JsonLd data={siteSchema()} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
     </html>
   );
 }
