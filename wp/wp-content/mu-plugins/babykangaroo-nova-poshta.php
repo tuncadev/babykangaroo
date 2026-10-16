@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: BabyKangaroo Nova Poshta
- * Description: Nova Poshta city, branch and parcel-locker search for the headless storefront, and the chosen branch on Store API orders.
+ * Description: Nova Poshta city, branch and parcel-locker search for the headless storefront, the chosen branch on Store API orders, and the «В дорозі» status with its email when a waybill is created.
  *
  * Same setup as maruderm: the "WC Ukr Shipping" plugin (kirillbdev) keeps the Nova Poshta directory in its own
  * tables and provides the nova_poshta_shipping method; this plugin only exposes that directory to the storefront
@@ -17,6 +17,8 @@ add_action('plugins_loaded', static function (): void {
     require_once __DIR__ . '/babykangaroo-nova-poshta/Directory.php';
     require_once __DIR__ . '/babykangaroo-nova-poshta/OrderDelivery.php';
     require_once __DIR__ . '/babykangaroo-nova-poshta/RestController.php';
+    require_once __DIR__ . '/babykangaroo-nova-poshta/Shipment.php';
+    (new \BabyKangaroo\NovaPoshta\Shipment())->register();
     $directory = new \BabyKangaroo\NovaPoshta\Directory();
     (new \BabyKangaroo\NovaPoshta\OrderDelivery($directory))->register();
     (new \BabyKangaroo\NovaPoshta\RestController($directory))->register();

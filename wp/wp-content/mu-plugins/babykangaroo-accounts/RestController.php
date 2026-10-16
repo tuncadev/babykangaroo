@@ -15,6 +15,9 @@ defined('ABSPATH') || exit;
  *   account/password/reset   {login, key, password}                    → {session, expires, customer}
  *   account/orders           {session, limit}                          → {orders, total, inTransit}
  *   account/orders/claim     {session, order, key}                     attaches an order just placed as a guest
+ *   account/orders/detail    {session, number}                         → {order} with totals
+ *   account/orders/pay       {session, number}                         → {reference: "<id>.<key>"} for the payment flow
+ *   account/orders/reorder   {session, number}                         → {lines} to add to the cart again
  * The visitor IP is used only for rate limits and never stored.
  */
 final class RestController
@@ -38,7 +41,8 @@ final class RestController
             $routes = [
                 'login' => 'login', 'register' => 'registerCustomer', 'logout' => 'logout', 'me' => 'me',
                 'password/forgot' => 'forgot', 'password/check' => 'checkReset', 'password/reset' => 'completeReset',
-                'orders' => 'orders', 'orders/claim' => 'claimOrder',
+                'orders' => 'orders', 'orders/claim' => 'claimOrder', 'orders/detail' => 'orderDetail',
+                'orders/pay' => 'payOrder', 'orders/reorder' => 'reorder',
             ];
             foreach ($routes as $route => $method) {
                 register_rest_route(self::NAMESPACE, '/account/' . $route, [
@@ -157,7 +161,7 @@ final class RestController
         if (!$user) {
             return $this->error('signed_out', 'Увійдіть до кабінету.', 401);
         }
-        $limit = max(1, min(50, (int) $request->get_param('limit') ?: 10));
+        $limit = max(1, min(100, (int) $request->get_param('limit') ?: 10));
         return $this->respond($this->orders->recent($user, $limit) + ['inTransit' => $this->orders->inTransitCount($user)]);
     }
 
@@ -168,6 +172,40 @@ final class RestController
             return $this->error('signed_out', 'Увійдіть до кабінету.', 401);
         }
         return $this->respond(['claimed' => $this->orders->claim($user, (int) $request->get_param('order'), $this->text($request, 'key'))]);
+    }
+
+    public function orderDetail(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $order = $this->ownOrder($request);
+        return $order instanceof \WC_Order ? $this->respond(['order' => $this->orders->detail($order)]) : $order;
+    }
+
+    public function payOrder(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $order = $this->ownOrder($request);
+        if (!$order instanceof \WC_Order) {
+            return $order;
+        }
+        if (!$this->orders->payable($order)) {
+            return $this->error('not_payable', 'Це замовлення не можна оплатити онлайн.', 409);
+        }
+        return $this->respond(['reference' => $this->orders->paymentReference($order)]);
+    }
+
+    public function reorder(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $order = $this->ownOrder($request);
+        return $order instanceof \WC_Order ? $this->respond(['lines' => $this->orders->reorderLines($order)]) : $order;
+    }
+
+    /** The signed-in customer's order named by «number», or the error to return. */
+    private function ownOrder(\WP_REST_Request $request): \WC_Order|\WP_Error
+    {
+        $user = $this->sessions->user($this->text($request, 'session'));
+        if (!$user) {
+            return $this->error('signed_out', 'Увійдіть до кабінету.', 401);
+        }
+        return $this->orders->find($user, $this->text($request, 'number')) ?? $this->error('not_found', 'Замовлення не знайдено.', 404);
     }
 
     private function signedIn(\WP_User $user, bool $remember): \WP_REST_Response

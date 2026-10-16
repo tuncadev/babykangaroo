@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
-import type { Customer, OrderSummary } from './account-types';
+import type { AccountOrderDetail, Customer, OrderSummary } from './account-types';
 import { publicMedia } from './media';
 
 /**
@@ -80,4 +80,17 @@ export async function customerOrders(limit = 10): Promise<OrderSummary> {
 export async function claimOrder(session: string | undefined, order: number, key: string) {
   if (!session) return;
   await accountRequest('orders/claim', { session, order, key }).catch(() => undefined);
+}
+
+/** One of the customer's orders with totals, or null when it is not theirs or does not exist. */
+export async function customerOrder(number: string): Promise<AccountOrderDetail | null> {
+  const session = (await cookies()).get(ACCOUNT_COOKIE)?.value;
+  if (!session || !/^\d{1,12}$/.test(number)) return null;
+  try {
+    const { order } = await accountRequest<{ order: AccountOrderDetail }>('orders/detail', { session, number });
+    return { ...order, items: order.items.map((item) => ({ ...item, image: publicMedia(item.image) })) };
+  } catch (error) {
+    if (error instanceof AccountError && (error.status === 404 || error.status === 401)) return null;
+    throw error;
+  }
 }
