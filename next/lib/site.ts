@@ -19,6 +19,8 @@ export const site = {
   returnDays: 14,
   /** Profiles that identify the shop (schema.org sameAs), e.g. the Instagram page once confirmed. */
   sameAs: [] as string[],
+  /** IndexNow key (public by design: served at /indexnow-key.txt so Bing and others can verify submissions). */
+  indexNowKey: '3d71fefa70e17243dc07da1511e6e3ab',
 };
 
 export function siteOrigin(): string {
