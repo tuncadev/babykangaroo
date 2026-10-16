@@ -10,17 +10,36 @@ import { loadDetails, saveDetails } from './checkout-storage';
 import NovaPoshtaField from './NovaPoshtaField';
 import PhoneField from './PhoneField';
 import { searchBranches as branchLookup, searchCities } from '@/lib/nova-poshta';
+import type { AccountAddress } from '@/lib/account-types';
 type Field = keyof CheckoutDetails;
+/** The signed-in customer's profile and saved addresses (account step 6). */
+export type CheckoutAccount = { email: string; firstName: string; lastName: string; phone: string; addresses: AccountAddress[] };
+/** Checkout details from a saved address, keeping the account email. */
+function fromAddress(account: CheckoutAccount, address: AccountAddress | undefined, current: CheckoutDetails): CheckoutDetails {
+  if (!address) return { ...current, email: current.email || account.email, firstName: current.firstName || account.firstName, lastName: current.lastName || account.lastName, phone: current.phone || account.phone };
+  const { delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment } = address;
+  return { ...current, email: current.email || account.email, delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment };
+}
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
 const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
-export default function DeliveryForm() {
+export default function DeliveryForm({ account }: { account: CheckoutAccount | null }) {
   const router = useRouter();
   const { cart, cartReady } = useCommerce();
   const [details, setDetails] = useState<CheckoutDetails>(emptyDetails);
   const [errors, setErrors] = useState<Field[]>([]);
   const [status, setStatus] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
-  useEffect(() => { const saved = loadDetails(); if (saved) setDetails(saved); }, []);
+  const [chosen, setChosen] = useState('');
+  useEffect(() => {
+    const saved = loadDetails();
+    if (saved) { setDetails(saved); return; }
+    if (!account) return;
+    // Nothing typed in this tab yet: start from the default address and the profile.
+    const home = account.addresses.find((address) => address.isDefault);
+    setDetails((current) => fromAddress(account, home, current));
+    setChosen(home?.id ?? '');
+  }, [account]);
+  const choose = (address: AccountAddress) => { setDetails((current) => fromAddress(account!, address, current)); setChosen(address.id); setErrors([]); };
   const update = (patch: Partial<CheckoutDetails>, field: Field) => { setDetails((current) => ({ ...current, ...patch })); setErrors((current) => current.filter((item) => item !== field)); };
   const set = (field: Field, value: string) => {
     update({ [field]: value }, field);
@@ -71,6 +90,9 @@ export default function DeliveryForm() {
         </section>
         <section className="checkout-card">
           <div className="checkout-card-heading"><span>02</span><div><small>Спосіб отримання</small><h2>Як доставити меблі?</h2></div></div>
+          {account && account.addresses.length > 0 && <div className="account-chips" role="group" aria-label="Збережені адреси">
+            {account.addresses.map((address) => <button key={address.id} type="button" className={chosen === address.id ? 'is-active' : ''} aria-pressed={chosen === address.id} onClick={() => choose(address)}>{address.label}{address.isDefault && <b>основна</b>}</button>)}
+          </div>}
           <div className="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
             {method('branch', 'store', 'Відділення або поштомат')}
             {method('courier', 'truck', 'Кур’єр за адресою', true)}

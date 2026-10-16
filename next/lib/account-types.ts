@@ -2,7 +2,7 @@ import { CYRILLIC_NAME, NP_REF } from './checkout-types';
 import { validPhone } from './phone-countries';
 
 /** The signed-in customer as the storefront sees it (no WordPress session data). */
-export type Customer = { id: number; email: string; firstName: string; lastName: string; phone: string; registered: string };
+export type Customer = { id: number; email: string; firstName: string; lastName: string; phone: string; registered: string; news: boolean };
 
 const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
 

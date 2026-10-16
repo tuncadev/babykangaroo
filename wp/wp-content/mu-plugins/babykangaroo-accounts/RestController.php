@@ -25,6 +25,11 @@ defined('ABSPATH') || exit;
  *   account/addresses/save   {session, address}                        → {addresses}; without id it adds one
  *   account/addresses/delete {session, id}                             → {addresses}
  *   account/addresses/default {session, id}                            → {addresses}
+ *   account/profile          {session, firstName, lastName, phone, email, password} → {customer}; password only for a new email
+ *   account/password/change  {session, current, next}                  → {session, expires, customer}; other devices are signed out
+ *   account/notifications    {session, news}                           → {customer}
+ *   account/logout/all       {session}                                 signs out every device
+ *   account/delete           {session, password}                       deletes the account; orders stay
  * The visitor IP is used only for rate limits and never stored.
  */
 final class RestController
@@ -53,6 +58,8 @@ final class RestController
                 'orders' => 'orders', 'orders/claim' => 'claimOrder', 'orders/detail' => 'orderDetail',
                 'orders/pay' => 'payOrder', 'orders/reorder' => 'reorder',
                 'wishlist' => 'wishlist', 'wishlist/save' => 'saveWishlist', 'wishlist/cart' => 'wishlistCart',
+                'profile' => 'profile', 'password/change' => 'changePassword', 'notifications' => 'notifications',
+                'logout/all' => 'logoutAll', 'delete' => 'deleteAccount',
                 'addresses' => 'addresses', 'addresses/save' => 'saveAddress', 'addresses/delete' => 'deleteAddress', 'addresses/default' => 'defaultAddress',
             ];
             foreach ($routes as $route => $method) {
@@ -229,6 +236,71 @@ final class RestController
     {
         $user = $this->customer($request);
         return $user instanceof \WP_User ? $this->respond(['lines' => $this->wishlist->cartLines($user)]) : $user;
+    }
+
+    public function profile(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        $input = [
+            'firstName' => $this->text($request, 'firstName'), 'lastName' => $this->text($request, 'lastName'),
+            'phone' => $this->text($request, 'phone'), 'email' => $this->email($request), 'password' => (string) $request->get_param('password'),
+        ];
+        if ($input['firstName'] === '' || $input['lastName'] === '' || $input['phone'] === '' || $input['email'] === '') {
+            return $this->error('invalid_fields', 'Заповніть ім’я, прізвище, телефон та email.', 400);
+        }
+        $updated = $this->customers->update($user, $input);
+        return $updated instanceof \WP_User ? $this->respond(['customer' => $this->customers->view($updated)]) : $updated;
+    }
+
+    public function changePassword(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        if (!wp_check_password((string) $request->get_param('current'), $user->user_pass, $user->ID)) {
+            return $this->error('wrong_password', 'Поточний пароль не підходить.', 403);
+        }
+        $next = (string) $request->get_param('next');
+        if (mb_strlen($next) < self::MIN_PASSWORD) {
+            return $this->error('weak_password', 'Пароль має містити щонайменше 8 символів.', 400);
+        }
+        wp_set_password($next, $user->ID);
+        $this->sessions->destroyAll($user);
+        return $this->signedIn(get_user_by('id', $user->ID), true);
+    }
+
+    public function notifications(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        $this->customers->setNews($user, (bool) $request->get_param('news'));
+        return $this->respond(['customer' => $this->customers->view($user)]);
+    }
+
+    public function logoutAll(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        $this->sessions->destroyAll($user);
+        return $this->respond(['ok' => true]);
+    }
+
+    public function deleteAccount(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->customer($request);
+        if (!$user instanceof \WP_User) {
+            return $user;
+        }
+        $result = $this->customers->delete($user, (string) $request->get_param('password'));
+        return is_wp_error($result) ? $result : $this->respond(['deleted' => true]);
     }
 
     public function addresses(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
