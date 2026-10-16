@@ -1,0 +1,168 @@
+<?php
+declare(strict_types=1);
+namespace BabyKangaroo\Accounts;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Storefront-only account endpoints (signed, see RequestSignature). All POST with a JSON body:
+ *   account/login            {email, password, remember, ip}           → {session, expires, customer}
+ *   account/register         {firstName, lastName, email, phone, password, ip} → {session, expires, customer}
+ *   account/logout           {session}
+ *   account/me               {session}                                 → {customer}
+ *   account/password/forgot  {email, ip}                               always {sent: true} (no account probing)
+ *   account/password/check   {login, key}                              → {valid}
+ *   account/password/reset   {login, key, password}                    → {session, expires, customer}
+ * The visitor IP is used only for rate limits and never stored.
+ */
+final class RestController
+{
+    private const NAMESPACE = 'babykangaroo/v1';
+    private const MIN_PASSWORD = 8;
+
+    public function __construct(
+        private readonly RequestSignature $signature,
+        private readonly RateLimiter $limits,
+        private readonly Sessions $sessions,
+        private readonly Customers $customers,
+        private readonly PasswordReset $reset,
+    ) {
+    }
+
+    public function register(): void
+    {
+        add_action('rest_api_init', function (): void {
+            $routes = [
+                'login' => 'login', 'register' => 'registerCustomer', 'logout' => 'logout', 'me' => 'me',
+                'password/forgot' => 'forgot', 'password/check' => 'checkReset', 'password/reset' => 'completeReset',
+            ];
+            foreach ($routes as $route => $method) {
+                register_rest_route(self::NAMESPACE, '/account/' . $route, [
+                    'methods' => 'POST', 'callback' => [$this, $method], 'permission_callback' => [$this->signature, 'valid'],
+                ]);
+            }
+        });
+    }
+
+    public function login(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $email = $this->email($request);
+        $ip = $this->text($request, 'ip');
+        if ($this->limits->blocked('login_email', $email) || $this->limits->blocked('login_ip', $ip)) {
+            return $this->error('too_many', 'Забагато спроб входу. Спробуйте за 15 хвилин або відновіть пароль.', 429);
+        }
+        $user = $email !== '' ? wp_authenticate_email_password(null, $email, (string) $request->get_param('password')) : null;
+        if (!$user instanceof \WP_User || !Customers::allowed($user)) {
+            $this->limits->hit('login_email', $email);
+            $this->limits->hit('login_ip', $ip);
+            return $this->error('invalid_login', 'Невірний email або пароль.', 401);
+        }
+        $this->limits->clear('login_email', $email);
+        return $this->signedIn($user, (bool) $request->get_param('remember'));
+    }
+
+    public function registerCustomer(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $ip = $this->text($request, 'ip');
+        if ($this->limits->blocked('register_ip', $ip)) {
+            return $this->error('too_many', 'Забагато реєстрацій з цього пристрою. Спробуйте пізніше.', 429);
+        }
+        $input = [
+            'firstName' => $this->text($request, 'firstName'), 'lastName' => $this->text($request, 'lastName'),
+            'email' => $this->email($request), 'phone' => $this->text($request, 'phone'),
+            'password' => (string) $request->get_param('password'),
+        ];
+        if ($input['firstName'] === '' || $input['lastName'] === '' || !is_email($input['email'])) {
+            return $this->error('invalid_fields', 'Перевірте ім’я, прізвище та email.', 400);
+        }
+        if (mb_strlen($input['password']) < self::MIN_PASSWORD) {
+            return $this->error('weak_password', 'Пароль має містити щонайменше 8 символів.', 400);
+        }
+        if (email_exists($input['email'])) {
+            return $this->error('email_exists', 'Кабінет з цим email уже є. Увійдіть або відновіть пароль.', 409);
+        }
+        $this->limits->hit('register_ip', $ip);
+        $user = $this->customers->create($input);
+        if (is_wp_error($user)) {
+            return $this->error('register_failed', 'Не вдалося створити кабінет. Спробуйте ще раз.', 500);
+        }
+        return $this->signedIn($user, true);
+    }
+
+    public function logout(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $this->sessions->destroy($this->text($request, 'session'));
+        return $this->respond(['ok' => true]);
+    }
+
+    public function me(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->sessions->user($this->text($request, 'session'));
+        return $user ? $this->respond(['customer' => $this->customers->view($user)]) : $this->error('signed_out', 'Увійдіть до кабінету.', 401);
+    }
+
+    public function forgot(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $email = $this->email($request);
+        $ip = $this->text($request, 'ip');
+        if ($this->limits->blocked('reset_email', $email) || $this->limits->blocked('reset_ip', $ip)) {
+            return $this->error('too_many', 'Забагато запитів. Спробуйте за годину.', 429);
+        }
+        $this->limits->hit('reset_email', $email);
+        $this->limits->hit('reset_ip', $ip);
+        $user = is_email($email) ? get_user_by('email', $email) : false;
+        if ($user instanceof \WP_User && Customers::allowed($user)) {
+            $this->reset->send($user);
+        }
+        return $this->respond(['sent' => true]);
+    }
+
+    public function checkReset(\WP_REST_Request $request): \WP_REST_Response
+    {
+        $user = $this->reset->check($this->text($request, 'login'), $this->text($request, 'key'));
+        return $this->respond(['valid' => $user instanceof \WP_User]);
+    }
+
+    public function completeReset(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->reset->check($this->text($request, 'login'), $this->text($request, 'key'));
+        if (is_wp_error($user)) {
+            return $user;
+        }
+        $password = (string) $request->get_param('password');
+        if (mb_strlen($password) < self::MIN_PASSWORD) {
+            return $this->error('weak_password', 'Пароль має містити щонайменше 8 символів.', 400);
+        }
+        $this->reset->complete($user, $password);
+        return $this->signedIn($user, false);
+    }
+
+    private function signedIn(\WP_User $user, bool $remember): \WP_REST_Response
+    {
+        return $this->respond($this->sessions->create($user, $remember) + ['customer' => $this->customers->view($user)]);
+    }
+
+    private function email(\WP_REST_Request $request): string
+    {
+        return strtolower(sanitize_email($this->text($request, 'email')));
+    }
+
+    private function text(\WP_REST_Request $request, string $key): string
+    {
+        $value = $request->get_param($key);
+        return is_string($value) ? trim(sanitize_text_field($value)) : '';
+    }
+
+    private function error(string $code, string $message, int $status): \WP_Error
+    {
+        return new \WP_Error($code, $message, ['status' => $status]);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function respond(array $data): \WP_REST_Response
+    {
+        $response = new \WP_REST_Response($data);
+        $response->header('Cache-Control', 'private, no-store');
+        return $response;
+    }
+}

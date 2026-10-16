@@ -20,7 +20,7 @@ export function countable(request: NextRequest) {
   return agent.length > 0 && !BOTS.test(agent) && !validPreview(request.cookies.get(PREVIEW_COOKIE)?.value);
 }
 
-function clientIp(request: NextRequest) {
+export function clientIp(request: NextRequest) {
   return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || '';
 }
 

@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import MegaMenu from '@/components/storefront/MegaMenu';
 import { FavoritesCount } from "@/components/storefront/Storefront";
@@ -17,7 +18,7 @@ export default function Header({ c, categories }: { c: Copy; categories: Categor
 <div className="header-main container">
 <a href="/" className="brand" aria-label="BabyKangaroo — головна"><div id="logo">{c["header.3"]}<span>{c["header.4"]}</span></div><span id="sublogo">{c["header.5"]}</span></a>
 <HeaderSearch placeholder={c["header.6"]} />
-<div className="header-actions"><button className="header-action" data-panel="favorites" aria-label="Відкрити обране"><span className="action-icon"><Icon name="heart" /><FavoritesCount /></span><span>{c["header.8"]}</span></button><button className="header-action" onClick={openCart} aria-label="Відкрити кошик"><span className="action-icon"><Icon name="shopping-bag" /><b aria-live="polite">{cart?.itemCount ?? 0}</b></span><span>{c["header.10"]}</span></button>{categories.length > 0 && <button ref={toggle} className="bk-menu-toggle" aria-label="Відкрити каталог" aria-expanded={mobileOpen} aria-controls="bk-main-nav" onClick={() => setMobileOpen(!mobileOpen)}><Icon name="menu" /></button>}</div>
+<div className="header-actions"><Link className="header-action" href="/account" aria-label="Особистий кабінет"><span className="action-icon"><Icon name="user-round" /></span><span>Кабінет</span></Link><button className="header-action" data-panel="favorites" aria-label="Відкрити обране"><span className="action-icon"><Icon name="heart" /><FavoritesCount /></span><span>{c["header.8"]}</span></button><button className="header-action" onClick={openCart} aria-label="Відкрити кошик"><span className="action-icon"><Icon name="shopping-bag" /><b aria-live="polite">{cart?.itemCount ?? 0}</b></span><span>{c["header.10"]}</span></button>{categories.length > 0 && <button ref={toggle} className="bk-menu-toggle" aria-label="Відкрити каталог" aria-expanded={mobileOpen} aria-controls="bk-main-nav" onClick={() => setMobileOpen(!mobileOpen)}><Icon name="menu" /></button>}</div>
 </div>
 <MegaMenu categories={categories} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 </header>

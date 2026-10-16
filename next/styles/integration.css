@@ -62,3 +62,5 @@
 .np-field__list li small { color: var(--muted); white-space: nowrap; font-size: 11px; min-height: 0; }
 .np-field__status { margin: 0; padding: 10px 14px; font-size: 12px; color: var(--muted); }
 .np-field__more { width: 100%; padding: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--navy); font-weight: 600; }
+/* Account sign-in: failed requests show their message in red (the reference only shows success). */
+.auth-status.is-error { color: var(--red); }
