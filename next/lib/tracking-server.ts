@@ -3,12 +3,14 @@ import { createHmac } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
 import { PREVIEW_COOKIE, validPreview } from './preview';
+import type { VisitSource } from './traffic-sources';
 
 // Anonymous popularity events, sent to the WordPress insights plugin. Nothing identifies the visitor:
 // the IP is passed only so WordPress can apply its excluded-IP list, and it is never stored.
 export type TrackEvent =
   | { type: 'view'; product: number; source: 'direct' | 'search' | 'internal' }
-  | { type: 'cart'; product: number }
+  | ({ type: 'cart'; product: number } & Partial<VisitSource>)
+  | ({ type: 'visit' } & VisitSource)
   | { type: 'search' | 'search_click'; query: string; results: number }
   | { type: 'live'; tab: string; path: string };
 

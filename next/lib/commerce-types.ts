@@ -11,7 +11,7 @@ export type Cart = {
   total: string; subtotal: string; discount: string; shipping: string | null; tax: string;
   currency: string; minorUnit: number; needsShipping: boolean;
 };
-export type CartAction = { action: 'add'; id: number; quantity: number; variation: { attribute: string; value: string }[]; addons?: string[] }
+export type CartAction = { action: 'add'; id: number; quantity: number; variation: { attribute: string; value: string }[]; addons?: string[]; source?: Record<string, string> }
   | { action: 'update'; key: string; quantity: number }
   | { action: 'remove'; key: string }
   | { action: 'clear' };
