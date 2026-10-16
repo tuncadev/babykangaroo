@@ -9,8 +9,8 @@ const views = {
   failed: { tone: 'failed', icon: 'circle-alert', eyebrow: 'ПЛАТІЖ ВІДХИЛЕНО', title: 'Не вдалося завершити оплату', description: 'Замовлення збережене. Спробуйте ще раз або оберіть інший спосіб оплати.', status: 'Очікує оплати' },
 } as const;
 /** Order result (html/src/components/checkout-result.ejs): success, thank-you, pending or failed; bank transfer shows the bank details. */
-export default function CheckoutResult({ order, retryFailed }: { order: OrderResult; retryFailed: boolean }) {
-  if (order.outcome === 'bank') return <BankTransferResult order={order} />;
+export default function CheckoutResult({ order, retryFailed, accountHref }: { order: OrderResult; retryFailed: boolean; accountHref: string }) {
+  if (order.outcome === 'bank') return <BankTransferResult order={order} accountHref={accountHref} />;
   const view = views[order.outcome];
   const canRetry = order.online && (order.outcome === 'failed' || order.outcome === 'pending');
   return <section className={`section checkout-result checkout-result--${view.tone} container`}>
@@ -27,7 +27,7 @@ export default function CheckoutResult({ order, retryFailed }: { order: OrderRes
       <div className="checkout-result-actions">
         {canRetry ? <form action="/api/checkout/retry" method="post"><button className="button button-dark" type="submit">{order.outcome === 'failed' ? 'Спробувати ще раз' : 'Перейти до оплати'} <Icon name="arrow-right" /></button></form>
           : <Link className="button button-dark" href="/catalog">Продовжити покупки <Icon name="arrow-right" /></Link>}
-        {canRetry ? <Link className="text-link" href="/cart">Повернутися до кошика</Link> : <Link className="text-link" href="/">На головну</Link>}
+        {accountHref ? <Link className="text-link" href={accountHref}>Замовлення в кабінеті</Link> : canRetry ? <Link className="text-link" href="/cart">Повернутися до кошика</Link> : <Link className="text-link" href="/">На головну</Link>}
       </div>
     </div>
   </section>;

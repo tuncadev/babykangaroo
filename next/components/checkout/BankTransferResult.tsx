@@ -12,7 +12,7 @@ function Account({ account, purpose }: { account: BankAccount; purpose: string }
   </dl>;
 }
 /** Bank details for an order paid by bank transfer (html/src/components/bank-transfer-content.ejs). */
-export default function BankTransferResult({ order }: { order: OrderResult }) {
+export default function BankTransferResult({ order, accountHref }: { order: OrderResult; accountHref: string }) {
   const purpose = `Оплата замовлення №${order.number}`;
   return <>
     <section className="section bank-transfer-hero container">
@@ -37,7 +37,7 @@ export default function BankTransferResult({ order }: { order: OrderResult }) {
             <div><dt>Статус</dt><dd>Очікує оплати</dd></div>
           </dl>
           <Link className="button button-dark bank-order-confirm" href="/catalog">Продовжити покупки <Icon name="arrow-right" /></Link>
-          <Link className="text-link bank-order-back" href="/">На головну</Link>
+          {accountHref ? <Link className="text-link bank-order-back" href={accountHref}>Замовлення в кабінеті</Link> : <Link className="text-link bank-order-back" href="/">На головну</Link>}
           <p>Зарахування банківського переказу може тривати до одного робочого дня. Ми повідомимо, щойно отримаємо оплату.</p>
         </aside>
       </div>

@@ -8,6 +8,8 @@ type Commerce = {
   refresh: () => Promise<boolean>; mutate: (action: CartAction) => Promise<boolean>;
   cartOpen: boolean; openCart: () => void; closeCart: () => void;
   favorites: number[]; favoritesReady: boolean; toggleFavorite: (id: number) => void; clearFavorites: () => void;
+  /** Signed in to the customer account (known once the account wishlist has loaded). */
+  signedIn: boolean;
 };
 const Context = createContext<Commerce | null>(null);
 export function useCommerce() { const state = useContext(Context); if (!state) throw new Error('Commerce provider required'); return state; }
@@ -29,6 +31,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
   const channel = useRef<BroadcastChannel | null>(null);
   // Signed-in shoppers keep favourites in their account (WordPress), so they follow them to every device.
   const account = useRef(false);
+  const [signedIn, setSignedIn] = useState(false);
   const request = useCallback((action?: CartAction): Promise<boolean> => {
     setPending((value) => value + 1);
     const next = queue.current.catch(() => undefined).then(async () => {
@@ -78,6 +81,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
         const merged = await fetch('/api/account/wishlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: favoriteRef.current, merge: true }) }).then((reply) => reply.ok ? reply.json() : null);
         if (cancelled) return;
         account.current = true;
+        setSignedIn(true);
         const ids = savedIds(JSON.stringify(merged?.ids ?? data.ids));
         favoriteRef.current = ids; setFavorites(ids); setWishlistError('');
         try { if (functional) localStorage.setItem('bk-wishlist', JSON.stringify(ids)); } catch { /* the account copy is enough */ }
@@ -98,7 +102,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
     try { localStorage.setItem('bk-wishlist', JSON.stringify(ids)); setWishlistError(''); } catch { setWishlistError('Обране збережено лише до закриття цієї сторінки.'); }
   }
   function toggleFavorite(id: number) { saveFavorites(favoriteRef.current.includes(id) ? favoriteRef.current.filter((value) => value !== id) : [...favoriteRef.current, id]); }
-  return <Context.Provider value={{ cart, busy: pending > 0, cartReady, error, wishlistError, refresh, mutate: request, cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false), favorites, favoritesReady, toggleFavorite, clearFavorites: () => saveFavorites([]) }}>
+  return <Context.Provider value={{ cart, busy: pending > 0, cartReady, error, wishlistError, refresh, mutate: request, cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false), favorites, favoritesReady, toggleFavorite, clearFavorites: () => saveFavorites([]), signedIn }}>
     {children}<CartDrawer />
   </Context.Provider>;
 }
