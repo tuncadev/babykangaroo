@@ -6,13 +6,15 @@ defined('ABSPATH') || exit;
 
 /**
  * Storefront-only account endpoints (signed, see RequestSignature). All POST with a JSON body:
- *   account/login            {email, password, remember, ip}           → {session, expires, customer}
+ *   account/login            {login (email or username), password, remember, ip} → {session, expires, customer}
  *   account/register         {firstName, lastName, email, phone, password, ip} → {session, expires, customer}
  *   account/logout           {session}
  *   account/me               {session}                                 → {customer}
  *   account/password/forgot  {email, ip}                               always {sent: true} (no account probing)
  *   account/password/check   {login, key}                              → {valid}
  *   account/password/reset   {login, key, password}                    → {session, expires, customer}
+ *   account/orders           {session, limit}                          → {orders, total, inTransit}
+ *   account/orders/claim     {session, order, key}                     attaches an order just placed as a guest
  * The visitor IP is used only for rate limits and never stored.
  */
 final class RestController
@@ -26,6 +28,7 @@ final class RestController
         private readonly Sessions $sessions,
         private readonly Customers $customers,
         private readonly PasswordReset $reset,
+        private readonly Orders $orders,
     ) {
     }
 
@@ -35,6 +38,7 @@ final class RestController
             $routes = [
                 'login' => 'login', 'register' => 'registerCustomer', 'logout' => 'logout', 'me' => 'me',
                 'password/forgot' => 'forgot', 'password/check' => 'checkReset', 'password/reset' => 'completeReset',
+                'orders' => 'orders', 'orders/claim' => 'claimOrder',
             ];
             foreach ($routes as $route => $method) {
                 register_rest_route(self::NAMESPACE, '/account/' . $route, [
@@ -44,20 +48,30 @@ final class RestController
         });
     }
 
+    /** Signs in with the email or the WordPress username. */
     public function login(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $email = $this->email($request);
+        $login = strtolower($this->text($request, 'login'));
         $ip = $this->text($request, 'ip');
-        if ($this->limits->blocked('login_email', $email) || $this->limits->blocked('login_ip', $ip)) {
+        if ($this->limits->blocked('login_account', $login) || $this->limits->blocked('login_ip', $ip)) {
             return $this->error('too_many', 'Забагато спроб входу. Спробуйте за 15 хвилин або відновіть пароль.', 429);
         }
-        $user = $email !== '' ? wp_authenticate_email_password(null, $email, (string) $request->get_param('password')) : null;
-        if (!$user instanceof \WP_User || !Customers::allowed($user)) {
-            $this->limits->hit('login_email', $email);
-            $this->limits->hit('login_ip', $ip);
-            return $this->error('invalid_login', 'Невірний email або пароль.', 401);
+        $password = (string) $request->get_param('password');
+        $user = match (true) {
+            $login === '' => null,
+            is_email($login) !== false => wp_authenticate_email_password(null, sanitize_email($login), $password),
+            default => wp_authenticate_username_password(null, sanitize_user($login), $password),
+        };
+        // Told only after the right password, so it reveals nothing about which accounts exist.
+        if ($user instanceof \WP_User && !Customers::allowed($user)) {
+            return $this->error('staff_account', 'Це службовий обліковий запис магазину. Він працює лише в адмінпанелі WordPress; для покупок створіть окремий кабінет покупця.', 403);
         }
-        $this->limits->clear('login_email', $email);
+        if (!$user instanceof \WP_User) {
+            $this->limits->hit('login_account', $login);
+            $this->limits->hit('login_ip', $ip);
+            return $this->error('invalid_login', 'Невірний логін, email або пароль.', 401);
+        }
+        $this->limits->clear('login_account', $login);
         return $this->signedIn($user, (bool) $request->get_param('remember'));
     }
 
@@ -135,6 +149,25 @@ final class RestController
         }
         $this->reset->complete($user, $password);
         return $this->signedIn($user, false);
+    }
+
+    public function orders(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->sessions->user($this->text($request, 'session'));
+        if (!$user) {
+            return $this->error('signed_out', 'Увійдіть до кабінету.', 401);
+        }
+        $limit = max(1, min(50, (int) $request->get_param('limit') ?: 10));
+        return $this->respond($this->orders->recent($user, $limit) + ['inTransit' => $this->orders->inTransitCount($user)]);
+    }
+
+    public function claimOrder(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $user = $this->sessions->user($this->text($request, 'session'));
+        if (!$user) {
+            return $this->error('signed_out', 'Увійдіть до кабінету.', 401);
+        }
+        return $this->respond(['claimed' => $this->orders->claim($user, (int) $request->get_param('order'), $this->text($request, 'key'))]);
     }
 
     private function signedIn(\WP_User $user, bool $remember): \WP_REST_Response

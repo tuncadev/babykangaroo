@@ -95,7 +95,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
         <form className="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" hidden={view !== 'login'} noValidate onInput={clearError} onSubmit={(event) => submit(event, 'login', 'Вхід виконано. Переходимо до кабінету…')}>
           <h2>З поверненням!</h2>
           <p className="auth-lead">Увійдіть, щоб побачити замовлення та обране.</p>
-          <Field label="Email *" name="email" errors={errors}><input name="email" type="email" autoComplete="email" placeholder="name@email.com" required aria-invalid={!!errors.email} /></Field>
+          <Field label="Email або логін *" name="login" errors={errors}><input name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="name@email.com" required maxLength={100} aria-invalid={!!errors.login} /></Field>
           <Field label="Пароль *" name="password" errors={errors}><PasswordInput name="password" autoComplete="current-password" required aria-invalid={!!errors.password} /></Field>
           <div className="auth-row"><label className="account-check"><input type="checkbox" name="remember" defaultChecked /><span></span>Запам’ятати мене</label><button className="auth-link" type="button" onClick={() => show('forgot')}>Забули пароль?</button></div>
           <button className="button button-dark auth-submit" type="submit" disabled={busy}>Увійти <Icon name="arrow-right" /></button>
