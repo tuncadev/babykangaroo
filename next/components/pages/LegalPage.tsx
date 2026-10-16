@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
+import { pageMetadata } from '@/lib/seo';
 import documents from '@/lib/content/legal.json';
 export type LegalSlug = keyof typeof documents;
 type Block = { type: string; text?: string; items?: string[] };
-export function legalMetadata(slug: LegalSlug) { return { title: `${documents[slug].title} — BabyKangaroo` }; }
+export function legalMetadata(slug: LegalSlug) { return pageMetadata({ title: `${documents[slug].title} — BabyKangaroo`, description: `${documents[slug].title} інтернет-магазину дитячих меблів BabyKangaroo.`, path: `/${slug}` }); }
 export default function LegalPage({ slug }: { slug: LegalSlug }) {
   const doc = documents[slug];
   return <StorefrontShell><main id="main"><section className="legal-hero"><div className="container"><nav className="breadcrumbs" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><span>{doc.title}</span></nav><span className="eyebrow">ЮРИДИЧНА ІНФОРМАЦІЯ</span><h1 id="legal-page-title">{doc.title}</h1><p>Інформація BabyKangaroo українською мовою.</p></div></section>

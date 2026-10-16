@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
+import { pageMetadata } from '@/lib/seo';
 import pages from '@/lib/content/info.json';
 export type InfoSlug = keyof typeof pages;
-export function infoMetadata(slug: InfoSlug) { return { title: `${pages[slug].title} — BabyKangaroo`, description: pages[slug].intro }; }
+export function infoMetadata(slug: InfoSlug) { return pageMetadata({ title: `${pages[slug].title} — BabyKangaroo`, description: pages[slug].intro, path: `/${slug}` }); }
 export default function InfoPage({ slug }: { slug: InfoSlug }) {
   const page = pages[slug];
   return <StorefrontShell><main id="main"><section className="info-hero"><div className="container"><nav className="breadcrumbs" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><span>{page.eyebrow}</span></nav><span className="eyebrow">{page.eyebrow}</span><h1>{page.title}</h1><p>{page.intro}</p></div></section>

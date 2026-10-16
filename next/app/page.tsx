@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { getHomepage } from '@/lib/homepage';
 import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
 import { homepageCatalog, type Product } from '@/lib/homepage-types';
@@ -23,7 +24,7 @@ import { Fan, Editorial } from '@/components/home/Showcases';
 
 export async function generateMetadata(): Promise<Metadata> {
   const preview = validPreview((await cookies()).get(PREVIEW_COOKIE)?.value);
-  return { title: 'BabyKangaroo — тут живе дитинство', ...(preview ? { robots: { index: false, follow: false } } : {}) };
+  return pageMetadata({ title: 'BabyKangaroo — тут живе дитинство', description: 'BabyKangaroo — магазин дитячих меблів Viorina Deko: ліжка й ліжка-машинки, письмові столи, крісла, шафи, комоди та матраци. Доставка Новою поштою по Україні.', path: '/', noindex: preview });
 }
 function choose(products: Product[], ids: number[] | undefined, count: number) {
   if (ids?.length) return ids.map((id) => products.find((product) => product.id === id)).filter((product): product is Product => !!product).slice(0, count);
