@@ -1,5 +1,15 @@
 :root {
-  --navy: #022335;
+  /* «Світанок» palette (owner choice 2026-10-16): dark blue only in text and buttons. */
+  --navy: #17405e;
+  --navy-hover: #215679;
+  --brand-navy: #022335;
+  --dawn: #eaf5fc;
+  --dawn-soft: #f4f9fc;
+  --dawn-line: #d5e5ef;
+  --slate: #5b7488;
+  --peach: #fde9e2;
+  --peach-ink: #8a3b2f;
+  --dawn-gradient: radial-gradient(circle at 100% 0, #ffffffcc 0, transparent 46%), linear-gradient(150deg, #dcefff 0%, #fdeee7 100%);
   --red: #dc2626;
   --coral: #f05252;
   --ice: #e0f2fe;
@@ -185,6 +195,9 @@ h2 {
 .button-dark {
   background: var(--navy);
   color: white;
+}
+.button-dark:hover {
+  background: var(--navy-hover);
 }
 .circle-link {
   width: 37px;

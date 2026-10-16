@@ -4,8 +4,11 @@ import ImageGuard from '@/components/storefront/ImageGuard';
 import LiveHeartbeat from '@/components/analytics/LiveHeartbeat';
 import { cookies } from 'next/headers';
 import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+// Browser bar colour of the «Світанок» header.
+export const viewport: Viewport = { themeColor: "#eaf5fc" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const preview = validPreview((await cookies()).get(PREVIEW_COOKIE)?.value);

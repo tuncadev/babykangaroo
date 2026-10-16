@@ -6,7 +6,8 @@
   padding: 6px 48px;
   font-size: 9px;
   letter-spacing: 0.5px;
-  background: #eaf0ed;
+  background: var(--peach);
+  color: var(--peach-ink);
 }
 .announcement-end {
   display: flex;
@@ -18,8 +19,9 @@
   height: 12px;
 }
 .site-header {
-  background: var(--navy);
-  color: var(--ice);
+  background: linear-gradient(180deg, var(--dawn) 0%, var(--dawn-soft) 100%);
+  color: var(--navy);
+  border-bottom: 1px solid var(--dawn-line);
 }
 .header-main {
   display: flex;
@@ -39,7 +41,7 @@
   font-weight: 700;
   letter-spacing: -1.4px;
   line-height: 1.2;
-  color: var(--ice);
+  color: var(--brand-navy);
 }
 .brand > div > span {
   color: var(--red);
@@ -50,7 +52,7 @@
   font-family: "Oswald", sans-serif;
   text-align: right;
   letter-spacing: 2.2px;
-  color: #f3f4f6;
+  color: var(--slate);
   font-size: 11px;
   line-height: 1.6;
   margin-top: 3px;
@@ -61,24 +63,24 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #ffffff0c;
-  border: 1px solid #ffffff29;
+  background: #ffffff;
+  border: 1px solid #cfe0eb;
   border-radius: 7px;
   padding: 0 13px;
-  color: #c6d1d5;
+  color: var(--slate);
 }
 .search input {
   background: none;
   outline: none;
   border: 0;
-  color: white;
+  color: var(--ink);
   font-size: 11px;
   min-width: 0;
   width: 100%;
   height: 43px;
 }
 .search input::placeholder {
-  color: #becbd1;
+  color: var(--slate);
 }
 .search > svg {
   width: 17px;
@@ -86,7 +88,7 @@
 .search button {
   display: grid;
   place-items: center;
-  color: #c6d1d5;
+  color: var(--slate);
   padding: 8px;
 }
 .search button svg {
@@ -115,12 +117,12 @@
   line-height: 15px;
   min-width: 15px;
   background: var(--coral);
-  color: var(--navy);
+  color: var(--brand-navy);
   border-radius: 50%;
   text-align: center;
 }
 .navigation {
-  border-top: 1px solid #ffffff1f;
+  border-top: 1px solid var(--dawn-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -143,20 +145,20 @@
   gap: 37px;
 }
 .navigation a:hover {
-  color: #ff8f89;
+  color: #e0503f;
 }
 .inspiration-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #cfdbda;
+  color: var(--slate);
 }
 .inspiration-link svg {
   width: 14px;
 }
 .mobile-menu {
   display: none;
-  color: white;
+  color: var(--navy);
 }
 @media (max-width: 1100px) {
   .header-main {
