@@ -86,7 +86,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           BASIC_AUTH: ${{ secrets.DOMAIN_BASIC_AUTH }}
-        run: ../deploy/healthcheck.sh "$SITE_URL" / /catalog-1 /cart /robots.txt
+        run: ../deploy/healthcheck.sh "$SITE_URL" / /catalog /cart /robots.txt
 
       - name: Roll back failed release
         if: steps.health.outcome == 'failure'
