@@ -52,6 +52,7 @@ final class Module implements ModuleInterface
             'slug'=>['type'=>'String'], 'url'=>['type'=>'String'], 'description'=>['type'=>'String'],
             'image'=>['type'=>'String'], 'count'=>['type'=>'Int'],
             'homeCard'=>['type'=>'Int'], 'homeStarred'=>['type'=>'Boolean'], 'homeHidden'=>['type'=>'Boolean'],
+            'modified'=>['type'=>'String'],
         ]]);
         register_graphql_object_type('BabyKangarooProductAttribute', ['fields' => [
             'name' => ['type' => 'String'], 'values' => ['type' => ['list_of' => 'String']],
@@ -59,7 +60,9 @@ final class Module implements ModuleInterface
         register_graphql_object_type('BabyKangarooHomeProduct', ['fields' => [
             'id' => ['type' => 'Int'], 'name' => ['type' => 'String'], 'slug' => ['type' => 'String'],
             'image' => ['type' => 'String'], 'imageAlt' => ['type' => 'String'], 'gallery' => ['type' => ['list_of' => 'String']],
-            'price' => ['type' => 'Float'], 'variable' => ['type' => 'Boolean'], 'draft' => ['type' => 'Boolean'],
+            'price' => ['type' => 'Float'], 'priceMax' => ['type' => 'Float'],
+            'sku' => ['type' => 'String'], 'stockStatus' => ['type' => 'String'], 'modified' => ['type' => 'String'],
+            'variable' => ['type' => 'Boolean'], 'draft' => ['type' => 'Boolean'],
             'categoryIds' => ['type' => ['list_of' => 'Int']], 'categorySlugs' => ['type' => ['list_of' => 'String']],
             'category' => ['type' => 'String'], 'categoryLabel' => ['type' => 'String'], 'description' => ['type' => 'String'],
             'excerpt' => ['type' => 'String'], 'descriptionHtml' => ['type' => 'String'],
@@ -70,6 +73,19 @@ final class Module implements ModuleInterface
             'copy' => ['type' => 'String'], 'selections' => ['type' => 'String'],
             'products' => ['type' => ['list_of' => 'BabyKangarooHomeProduct']],
         ]]);
+        register_graphql_object_type('BabyKangarooVariantAttribute', ['fields' => [
+            'name' => ['type' => 'String'], 'value' => ['type' => 'String'],
+        ]]);
+        register_graphql_object_type('BabyKangarooVariant', ['fields' => [
+            'id' => ['type' => 'Int'], 'productId' => ['type' => 'Int'], 'sku' => ['type' => 'String'],
+            'price' => ['type' => 'Float'], 'stockStatus' => ['type' => 'String'], 'image' => ['type' => 'String'],
+            'attributes' => ['type' => ['list_of' => 'BabyKangarooVariantAttribute']],
+        ]]);
+        // Variations stay out of the homepage query (it reaches the browser); structured data and feeds ask for them.
+        register_graphql_field('RootQuery', 'babyKangarooVariants', [
+            'type' => ['list_of' => 'BabyKangarooVariant'], 'args' => ['productId' => ['type' => 'Int']],
+            'resolve' => static fn(mixed $root, array $args): array => (new Variants())->of(isset($args['productId']) ? (int) $args['productId'] : null),
+        ]);
         register_graphql_field('RootQuery', 'babyKangarooHomepage', [
             'type' => 'BabyKangarooHomepage', 'args' => ['preview' => ['type' => 'Boolean']],
             'resolve' => [$this, 'resolve'],

@@ -2,6 +2,8 @@ export type Copy = Record<string, string>;
 export type Product = {
   id: number; name: string; slug: string; image: string; imageAlt: string;
   gallery: string[]; price: number | null; variable: boolean; draft: boolean;
+  /** Highest variation price (equals price for simple products); SKU, WooCommerce stock status and ISO last change for search engines. */
+  priceMax: number | null; sku: string; stockStatus: string; modified: string;
   category: string; categoryIds: number[]; categorySlugs: string[]; categoryLabel: string; description: string;
   excerpt: string; descriptionHtml: string;
   attributes: { name: string; values: string[] }[];
@@ -14,6 +16,8 @@ export type Category = {
   description: string; image: string; count: number; children: Category[];
   /** Homepage options from Products → Categories: card position («Кожній мрії…»), starred first in the grid, hidden from the homepage. */
   homeCard: number | null; homeStarred: boolean; homeHidden: boolean;
+  /** Latest change of a product in the category (ISO), for sitemaps. */
+  modified: string;
 };
 
 /** Every category of the tree, parents before children. */
