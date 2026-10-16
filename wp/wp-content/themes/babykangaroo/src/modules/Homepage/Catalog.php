@@ -43,6 +43,10 @@ final class Catalog
                 'image' => $image, 'imageAlt' => get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true) ?: $name,
                 'gallery' => array_values(array_filter(array_map(static fn($id) => wp_get_attachment_image_url($id, 'large'), array_slice($images, 0, 8)))),
                 'price' => $prices ? (float) min($prices) : null,
+                'priceMax' => $prices ? (float) max($prices) : null,
+                // Search engines and feeds: SKU, stock (out of stock only for discontinued products) and last change.
+                'sku' => $product->get_sku(), 'stockStatus' => $product->get_stock_status(),
+                'modified' => $product->get_date_modified()?->date('c') ?? '',
                 'variable' => $product->is_type('variable'), 'draft' => $product->get_status() === 'draft',
                 'category' => $group, 'categoryLabel' => $label,
                 'categoryIds' => array_values(array_unique($categoryIds)), 'categorySlugs' => array_values(array_unique($categorySlugs)),

@@ -8,8 +8,8 @@ import { publicMedia } from './media';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
-    copy selections categories { id parent name slug url description image count homeCard homeStarred homeHidden } products {
-      id name slug image imageAlt gallery price variable draft category categoryIds categorySlugs categoryLabel description excerpt descriptionHtml
+    copy selections categories { id parent name slug url description image count homeCard homeStarred homeHidden modified } products {
+      id name slug image imageAlt gallery price priceMax sku stockStatus modified variable draft category categoryIds categorySlugs categoryLabel description excerpt descriptionHtml
       attributes { name values }
     }
   }

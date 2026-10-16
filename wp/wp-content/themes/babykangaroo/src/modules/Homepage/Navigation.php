@@ -7,10 +7,12 @@ final class Navigation
 {
     public function categories(array $products): array
     {
-        $counts = []; $images = [];
+        $counts = []; $images = []; $modified = [];
         foreach ($products as $product) {
             foreach ($product['categoryIds'] as $id) {
                 $counts[$id] = ($counts[$id] ?? 0) + 1;
+                // ISO 8601 dates in one time zone compare as strings: the latest product change dates the category.
+                if (($product['modified'] ?? '') > ($modified[$id] ?? '')) { $modified[$id] = $product['modified']; }
                 if (!isset($images[$id]) && $product['image']) { $images[$id] = $product['image']; }
             }
         }
@@ -29,6 +31,7 @@ final class Navigation
                 'description'=>wp_strip_all_tags($term->description),
                 'image'=>$image ?: ($images[$term->term_id] ?? ''), 'count'=>$counts[$term->term_id],
                 'homeCard'=>$home['card'], 'homeStarred'=>$home['starred'], 'homeHidden'=>$home['hidden'],
+                'modified'=>$modified[$term->term_id] ?? '',
             ];
         }
         return $result;
