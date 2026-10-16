@@ -21,7 +21,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 restart_node() { # The panel supervisor restarts the storefront within seconds after the process exits.
-  ssh "$HOST" "pkill -u citymody -f 'babykangaroo.shop/www/' || true"
+  ssh "$HOST" "pkill -u citymody -f '[b]abykangaroo.shop/www/' || true"
   echo "Node.js restarted by the hosting panel supervisor."
 }
 

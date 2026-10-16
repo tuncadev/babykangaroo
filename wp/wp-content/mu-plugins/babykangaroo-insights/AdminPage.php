@@ -4,13 +4,13 @@ namespace BabyKangaroo\Insights;
 
 defined('ABSPATH') || exit;
 
-/** «Product Analytics» admin page: live visitors, overview (KPIs, daily chart, popular products, searches) and settings. */
+/** «Product Analytics» admin page: live visitors, overview (KPIs, daily chart, popular products, searches), bots and AI crawlers, settings. */
 final class AdminPage
 {
     private const SLUG = 'bk-insights';
     private const CAPABILITY = 'manage_woocommerce';
 
-    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live)
+    public function __construct(private readonly Settings $settings, private readonly StatsRepository $stats, private readonly LiveVisitors $live, private readonly BotStats $bots)
     {
     }
 
@@ -57,15 +57,20 @@ final class AdminPage
         if (!current_user_can(self::CAPABILITY)) {
             wp_die('Недостатньо прав.', '', ['response' => 403]);
         }
-        $tab = ($_GET['tab'] ?? '') === 'settings' ? 'settings' : 'overview';
+        $tab = in_array($_GET['tab'] ?? '', ['settings', 'bots'], true) ? (string) $_GET['tab'] : 'overview';
         $days = in_array((int) ($_GET['days'] ?? 0), Settings::WINDOWS, true) ? (int) $_GET['days'] : $this->settings->get()['window_days'];
         $url = admin_url('admin.php?page=' . self::SLUG);
         echo '<div class="wrap bk-insights">';
         $this->styles();
         echo '<header class="bki-head"><div><h1>Product Analytics</h1><p>Анонімна статистика вітрини: без cookies, ідентифікаторів відвідувачів і збережених IP-адрес.</p></div>';
         echo '<nav class="bki-tabs"><a href="' . esc_url($url) . '" class="' . ($tab === 'overview' ? 'is-active' : '') . '">Огляд</a>'
+            . '<a href="' . esc_url($url . '&tab=bots') . '" class="' . ($tab === 'bots' ? 'is-active' : '') . '">Боти та AI</a>'
             . '<a href="' . esc_url($url . '&tab=settings') . '" class="' . ($tab === 'settings' ? 'is-active' : '') . '">Налаштування</a></nav></header>';
-        $tab === 'settings' ? $this->renderSettings() : $this->renderOverview($days, $url);
+        match ($tab) {
+            'settings' => $this->renderSettings(),
+            'bots' => $this->renderBots($days, $url . '&tab=bots'),
+            default => $this->renderOverview($days, $url),
+        };
         echo '</div>';
     }
 
@@ -101,6 +106,49 @@ final class AdminPage
         $this->renderProducts('З пошуку', 'Відкрито з підказок або результатів пошуку.', $this->stats->top($days, 'search', 5), 'search');
         $this->renderProducts('У кошик', 'Найчастіше додають у кошик.', $this->stats->top($days, 'cart', 5), 'cart');
         echo '</section>';
+    }
+
+    /** Search engines, AI crawlers and link previews seen by the storefront (recognised by user agent in its proxy). */
+    private function renderBots(int $days, string $url): void
+    {
+        echo '<div class="bki-period">';
+        foreach (Settings::WINDOWS as $window) {
+            echo '<a class="' . ($window === $days ? 'is-active' : '') . '" href="' . esc_url($url . '&days=' . $window) . '">' . esc_html($window . ' днів') . '</a>';
+        }
+        echo '</div>';
+        $bots = $this->bots->bots($days);
+        $totals = array_fill_keys(array_keys(BotStats::GROUPS), 0);
+        foreach ($bots as $row) { $totals[$row['bot_group']] = ($totals[$row['bot_group']] ?? 0) + $row['hits']; }
+        echo '<section class="bki-cards">';
+        foreach (BotStats::GROUPS as $group => $label) {
+            echo '<article class="bki-card"><span class="dashicons dashicons-admin-site-alt3"></span><b>' . esc_html(number_format_i18n($totals[$group])) . '</b><small>' . esc_html($label) . '</small></article>';
+        }
+        echo '</section><section class="bki-grid">';
+        echo '<section class="bki-panel"><div class="bki-panel__head"><h2>Боти</h2></div><p class="bki-hint">Запити сторінок вітрини від відомих ботів. Рахується лише назва бота зі службового заголовка, без даних про людей.</p>';
+        if (!$bots) {
+            echo '<p class="bki-empty">Поки що немає даних.</p>';
+        } else {
+            echo '<table class="bki-table"><thead><tr><th>Бот</th><th>Група</th><th>Запити</th><th>Сторінок</th><th>Останній візит</th></tr></thead><tbody>';
+            foreach ($bots as $row) {
+                echo '<tr><td>' . esc_html($row['bot']) . '</td><td>' . esc_html(BotStats::GROUPS[$row['bot_group']] ?? $row['bot_group']) . '</td><td>' . esc_html(number_format_i18n($row['hits'])) . '</td><td>' . esc_html((string) $row['pages']) . '</td><td>' . esc_html($row['last_day']) . '</td></tr>';
+            }
+            echo '</tbody></table>';
+        }
+        echo '</section><div class="bki-stack">';
+        foreach (['' => 'Найчастіші сторінки', 'ai-search' => 'Що читає AI-пошук'] as $group => $title) {
+            $pages = $this->bots->pages($days, 10, $group);
+            echo '<section class="bki-panel"><div class="bki-panel__head"><h2>' . esc_html($title) . '</h2></div>';
+            if (!$pages) {
+                echo '<p class="bki-empty">Поки що немає даних.</p></section>';
+                continue;
+            }
+            echo '<table class="bki-table"><thead><tr><th>Сторінка</th><th>Запити</th><th>Ботів</th></tr></thead><tbody>';
+            foreach ($pages as $page) {
+                echo '<tr><td>' . esc_html($page['path']) . '</td><td>' . esc_html(number_format_i18n($page['hits'])) . '</td><td>' . esc_html((string) $page['bots']) . '</td></tr>';
+            }
+            echo '</tbody></table></section>';
+        }
+        echo '</div></section>';
     }
 
     private function renderLive(): void

@@ -131,5 +131,6 @@ final class StatsRepository
         global $wpdb;
         $wpdb->query('TRUNCATE TABLE ' . Schema::products());
         $wpdb->query('TRUNCATE TABLE ' . Schema::searches());
+        $wpdb->query('TRUNCATE TABLE ' . Schema::bots());
     }
 }

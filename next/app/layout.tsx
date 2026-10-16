@@ -7,6 +7,9 @@ import { PREVIEW_COOKIE, validPreview } from '@/lib/preview';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { indexingAllowed } from "@/lib/indexing";
+import { site, siteOrigin } from "@/lib/site";
+import JsonLd from "@/components/seo/JsonLd";
+import { siteSchema } from "@/lib/schema";
 
 // Browser bar colour of the «Світанок» header.
 export const viewport: Viewport = { themeColor: "#eaf5fc" };
@@ -14,8 +17,12 @@ export const viewport: Viewport = { themeColor: "#eaf5fc" };
 export async function generateMetadata(): Promise<Metadata> {
   const preview = validPreview((await cookies()).get(PREVIEW_COOKIE)?.value);
   return {
+  metadataBase: new URL(siteOrigin()),
+  applicationName: site.name,
   title: "BabyKangaroo — магазин дитячих меблів",
   description: "Дитячі меблі Viorina Deko від BabyKangaroo.",
+  openGraph: { type: "website", siteName: site.name, locale: site.locale, images: ["/opengraph-image.jpg"] },
+  twitter: { card: "summary_large_image" },
   // Previews never, and the whole shop not until indexing is switched on (lib/indexing.ts).
   ...(preview || !indexingAllowed() ? { robots: { index: false, follow: false } } : {}),
   };
@@ -24,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="uk">
-      <body><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
+      <body><JsonLd data={siteSchema()} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
     </html>
   );
 }

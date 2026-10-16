@@ -4,12 +4,22 @@ import { getStorefrontData } from '@/lib/storefront-data';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
 import ProductDetail from '@/components/product/ProductDetail';
 import ProductViewTracker from '@/components/product/ProductViewTracker';
+import { pageMetadata } from '@/lib/seo';
+import { productUrl } from '@/lib/product-url';
+import { money } from '@/lib/homepage-types';
+import { getVariants } from '@/lib/variants';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, productSchema } from '@/lib/schema';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getStorefrontData();
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
-  return { title: product ? `${product.name} — BabyKangaroo` : 'Товар не знайдено — BabyKangaroo', description: product?.excerpt || undefined, ...(data.preview ? { robots: { index: false, follow: false } } : {}) };
+  if (!product) return { title: 'Товар не знайдено — BabyKangaroo', robots: { index: false, follow: false } };
+  const price = product.price === null ? '' : ` Ціна ${product.variable && product.priceMax !== product.price ? 'від ' : ''}${money(product.price)}.`;
+  const description = product.excerpt || product.description || `${product.name} — дитячі меблі ${product.categoryLabel ? `(${product.categoryLabel}) ` : ''}Viorina Deko в BabyKangaroo.${price}`;
+  // Drafts only appear in previews; neither is ever indexed.
+  return pageMetadata({ title: `${product.name} — BabyKangaroo`, description, path: productUrl(product), image: product.image, noindex: data.preview || product.draft });
 }
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
@@ -18,5 +28,10 @@ export default async function ProductPage({ params }: Props) {
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) notFound();
   const related = data.products.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);
-  return <StorefrontShell><ProductViewTracker product={product.id} /><ProductDetail product={product} related={related} /></StorefrontShell>;
+  // Structured data for published products only; previews of drafts carry none.
+  const schema = product.draft ? [] : [
+    productSchema(product, product.variable ? await getVariants(product.id) : []),
+    breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Каталог', path: '/catalog' }, { name: product.name, path: productUrl(product) }]),
+  ];
+  return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} /><ProductDetail product={product} related={related} /></StorefrontShell>;
 }
