@@ -4,13 +4,13 @@ namespace BabyKangaroo\Insights;
 
 defined('ABSPATH') || exit;
 
-/** Tracking switch, excluded IPs (single addresses or CIDR ranges, IPv4/IPv6) and the popularity window. */
+/** Tracking switch, excluded IPs (single addresses or CIDR ranges, IPv4/IPv6), popularity window and retention. */
 final class Settings
 {
     private const OPTION = 'bk_insights_settings';
     public const WINDOWS = [7, 30, 90];
 
-    /** @return array{enabled: bool, excluded_ips: string[], window_days: int} */
+    /** @return array{enabled: bool, excluded_ips: string[], window_days: int, traffic_months: int, probe_days: int} */
     public function get(): array
     {
         $saved = get_option(self::OPTION, []);
@@ -20,11 +20,13 @@ final class Settings
             'enabled' => (bool) ($saved['enabled'] ?? true),
             'excluded_ips' => array_values(array_filter((array) ($saved['excluded_ips'] ?? []), 'is_string')),
             'window_days' => in_array($window, self::WINDOWS, true) ? $window : 30,
+            'traffic_months' => max(1, min(36, (int) ($saved['traffic_months'] ?? 13))),
+            'probe_days' => max(7, min(365, (int) ($saved['probe_days'] ?? 30))),
         ];
     }
 
     /** @return string[] lines that are not valid addresses or ranges */
-    public function save(bool $enabled, string $ips, int $windowDays): array
+    public function save(bool $enabled, string $ips, int $windowDays, int $trafficMonths = 13, int $probeDays = 30): array
     {
         $valid = [];
         $invalid = [];
@@ -39,6 +41,8 @@ final class Settings
             'enabled' => $enabled,
             'excluded_ips' => array_values(array_unique($valid)),
             'window_days' => in_array($windowDays, self::WINDOWS, true) ? $windowDays : 30,
+            'traffic_months' => max(1, min(36, $trafficMonths)),
+            'probe_days' => max(7, min(365, $probeDays)),
         ], false);
         return $invalid;
     }

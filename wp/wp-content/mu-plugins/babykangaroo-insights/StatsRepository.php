@@ -115,7 +115,7 @@ final class StatsRepository
         return array_map(static fn (array $row): array => ['query' => (string) $row['query'], 'searches' => (int) $row['searches'], 'clicks' => (int) $row['clicks'], 'results' => (int) $row['results']], $rows);
     }
 
-    private static function today(): string
+    public static function today(): string
     {
         return wp_date('Y-m-d');
     }
@@ -131,6 +131,7 @@ final class StatsRepository
         global $wpdb;
         $wpdb->query('TRUNCATE TABLE ' . Schema::products());
         $wpdb->query('TRUNCATE TABLE ' . Schema::searches());
-        $wpdb->query('TRUNCATE TABLE ' . Schema::bots());
+        $wpdb->query('TRUNCATE TABLE ' . Schema::traffic());
+        $wpdb->query('TRUNCATE TABLE ' . Schema::probes());
     }
 }
