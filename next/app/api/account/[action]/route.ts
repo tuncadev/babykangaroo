@@ -8,7 +8,7 @@ const text = (value: unknown, max = 200) => (typeof value === 'string' ? value.t
 const password = (value: unknown) => (typeof value === 'string' && value.length <= 200 ? value : '');
 
 /**
- * Sign-in, registration, sign-out and password reset. WordPress answers through the signed account endpoints;
+ * Sign-in, registration, sign-out, password reset and the profile actions (details, password, news, sign out everywhere, delete). WordPress answers through the signed account endpoints;
  * the browser only ever receives the customer's public details and the HttpOnly session cookie.
  */
 export async function POST(request: NextRequest, context: { params: Promise<{ action: string }> }) {
@@ -33,6 +33,21 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         return NextResponse.json({ sent: true }, { headers });
       case 'reset':
         return signedIn(request, await accountRequest<SignedIn>('password/reset', { login: text(input.login, 80), key: text(input.key, 80), password: password(input.password) }));
+      case 'profile':
+        return NextResponse.json(await accountRequest('profile', {
+          session: session(request), firstName: text(input.firstName, 80), lastName: text(input.lastName, 80), phone: text(input.phone, 30), email: text(input.email), password: password(input.password),
+        }), { headers });
+      case 'notifications':
+        return NextResponse.json(await accountRequest('notifications', { session: session(request), news: input.news === true }), { headers });
+      case 'password-change':
+        return signedIn(request, await accountRequest<SignedIn>('password/change', { session: session(request), current: password(input.current), next: password(input.next) }));
+      case 'logout-all':
+      case 'delete': {
+        await accountRequest(action === 'delete' ? 'delete' : 'logout/all', { session: session(request), ...(action === 'delete' ? { password: password(input.password) } : {}) });
+        const response = NextResponse.json({ ok: true }, { headers });
+        response.cookies.delete(ACCOUNT_COOKIE);
+        return response;
+      }
       case 'logout': {
         const session = request.cookies.get(ACCOUNT_COOKIE)?.value;
         if (session) await accountRequest('logout', { session }).catch(() => undefined);
@@ -46,6 +61,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
   } catch (error) {
     return NextResponse.json({ error: error instanceof AccountError ? error.message : 'Не вдалося виконати запит. Спробуйте ще раз.' }, { status: error instanceof AccountError ? error.status : 502, headers });
   }
+}
+
+function session(request: NextRequest) {
+  const value = request.cookies.get(ACCOUNT_COOKIE)?.value;
+  if (!value) throw new AccountError(401, 'Увійдіть до кабінету.');
+  return value;
 }
 
 function signedIn(request: NextRequest, result: SignedIn) {
