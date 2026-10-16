@@ -13,9 +13,9 @@
       </div>
       <div class="account-pouch-thumbs" aria-hidden="true"><% active.items.slice(0, 3).forEach(item => { %><img src="<%= item.image %>" alt="" width="72" height="72" /><% }) %></div>
     </div>
-    <%- include('tracker.ejs', { order: active, dark: true }) %>
+    <%- include('tracker.ejs', { order: active }) %>
     <div class="account-pouch-foot">
-      <% if (active.delivery.ttn) { %><button class="order-ttn order-ttn--dark" type="button" data-copy="<%= active.delivery.ttn %>" aria-label="Скопіювати номер ТТН <%= active.delivery.ttn %>"><i data-lucide="truck"></i><span>ТТН <b><%= active.delivery.ttn %></b></span><i data-lucide="copy"></i></button><% } %>
+      <% if (active.delivery.ttn) { %><button class="order-ttn" type="button" data-copy="<%= active.delivery.ttn %>" aria-label="Скопіювати номер ТТН <%= active.delivery.ttn %>"><i data-lucide="truck"></i><span>ТТН <b><%= active.delivery.ttn %></b></span><i data-lucide="copy"></i></button><% } %>
       <a class="button button-primary" href="/account-order.html?number=<%= active.number %>">Деталі замовлення <i data-lucide="arrow-right"></i></a>
     </div>
     <span class="account-pouch-mark" aria-hidden="true">Kangaroo</span>

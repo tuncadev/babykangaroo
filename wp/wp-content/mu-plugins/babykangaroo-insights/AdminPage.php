@@ -254,7 +254,7 @@ final class AdminPage
     private function styles(): void
     {
         echo '<style>
-.bk-insights{--bki-navy:#022335;--bki-ice:#e0f2fe;--bki-red:#dc2626;--bki-line:#e5e7eb;--bki-muted:#64748b;max-width:1280px}
+.bk-insights{--bki-navy:#17405e;--bki-ice:#e0f2fe;--bki-red:#dc2626;--bki-line:#e5e7eb;--bki-muted:#64748b;max-width:1280px}
 .bki-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:12px 0 20px}
 .bki-head h1{font-size:28px;font-weight:700;color:var(--bki-navy);padding:0;margin:0 0 4px}.bki-head p{margin:0;color:var(--bki-muted)}
 .bki-tabs,.bki-period{display:inline-flex;background:#fff;border:1px solid var(--bki-line);border-radius:999px;padding:4px;gap:4px}

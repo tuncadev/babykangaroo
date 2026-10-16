@@ -71,8 +71,9 @@
   gap: 12px;
   padding: 18px;
   border-radius: var(--account-radius);
-  background: var(--navy);
-  color: var(--ice);
+  background: var(--dawn-gradient);
+  border: 1px solid var(--dawn-line);
+  color: var(--slate);
 }
 .account-nav-profile div {
   display: flex;
@@ -82,7 +83,7 @@
 }
 .account-nav-profile strong {
   font-size: 14px;
-  color: white;
+  color: var(--navy);
 }
 .account-nav-profile small {
   font-size: 10px;
@@ -99,8 +100,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: var(--ice);
-  color: var(--navy);
+  background: white;
+  color: var(--brand-navy);
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   font-size: 15px;
@@ -114,7 +115,7 @@
   height: 11px;
   border-radius: 50%;
   background: var(--red);
-  border: 2px solid var(--navy);
+  border: 2px solid white;
 }
 .account-nav-links {
   display: flex;
@@ -388,20 +389,8 @@
     box-shadow: 0 0 0 11px #f0525210;
   }
 }
-.hop-tracker--dark {
-  --hop-line: #ffffff40;
-  --hop-stop-bg: #ffffff10;
-  --hop-stop-line: #ffffff33;
-  --hop-text: #e0f2fe99;
-  --hop-text-active: white;
-}
-.hop-tracker--dark li.is-current .hop-stop {
-  background: var(--ice);
-  border-color: var(--ice);
-  color: var(--navy);
-}
 
-/* Overview: the navy "pouch" card with the active order */
+/* Overview: the light "pouch" card with the active order */
 .account-overview {
   display: flex;
   flex-direction: column;
@@ -413,16 +402,15 @@
   isolation: isolate;
   padding: 34px 34px 28px;
   border-radius: 22px;
-  background:
-    radial-gradient(circle at 92% -10%, #e0f2fe2e 0, transparent 42%),
-    var(--navy);
-  color: var(--ice);
+  background: var(--dawn-gradient);
+  border: 1px solid var(--dawn-line);
+  color: var(--slate);
 }
 .account-pouch .eyebrow {
-  color: var(--coral);
+  color: #e0503f;
 }
 .account-pouch h2 {
-  color: white;
+  color: var(--navy);
   font-size: 30px;
   margin-top: 12px;
   max-width: 520px;
@@ -434,7 +422,7 @@
   line-height: 1.7;
 }
 .account-pouch p strong {
-  color: white;
+  color: var(--navy);
 }
 .account-pouch-head {
   display: flex;
@@ -452,7 +440,7 @@
   height: 72px;
   border-radius: 14px;
   object-fit: cover;
-  border: 3px solid var(--navy);
+  border: 3px solid white;
   background: var(--cream);
 }
 .account-pouch-thumbs img + img {
@@ -466,7 +454,7 @@
   flex-wrap: wrap;
   margin-top: 28px;
   padding-top: 22px;
-  border-top: 1px solid #ffffff1f;
+  border-top: 1px solid #17405e1f;
 }
 .account-pouch-foot .button {
   margin-left: auto;
@@ -480,7 +468,7 @@
   font-weight: 700;
   font-size: 128px;
   letter-spacing: -6px;
-  color: #ffffff08;
+  color: #17405e0a;
   pointer-events: none;
   user-select: none;
 }
@@ -513,16 +501,6 @@
 }
 .order-ttn:hover {
   background: var(--sand);
-}
-.order-ttn--dark {
-  background: #ffffff14;
-  color: white;
-}
-.order-ttn--dark svg:last-child {
-  color: var(--ice);
-}
-.order-ttn--dark:hover {
-  background: #ffffff24;
 }
 .order-action {
   display: inline-flex;
@@ -1411,12 +1389,11 @@
   flex-direction: column;
   padding: 44px;
   border-radius: 24px;
-  background:
-    radial-gradient(circle at 100% 0, #e0f2fe33 0, transparent 45%),
-    var(--navy);
-  color: var(--ice);
+  background: var(--dawn-gradient);
+  color: var(--slate);
 }
 .auth-pouch-brand {
+  color: var(--brand-navy);
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   font-size: 22px;
@@ -1428,14 +1405,14 @@
   margin-left: 3px;
 }
 .auth-pouch .eyebrow {
-  color: var(--coral);
+  color: #e0503f;
 }
 .auth-pouch h1 {
   font-size: 40px;
   line-height: 1.12;
   letter-spacing: -1.8px;
   font-weight: 650;
-  color: white;
+  color: var(--navy);
   margin-top: 14px;
   max-width: 460px;
 }
@@ -1458,8 +1435,8 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: #ffffff14;
-  color: var(--coral);
+  background: #ffffffb3;
+  color: #e0503f;
   flex-shrink: 0;
 }
 .auth-benefits div {
@@ -1469,7 +1446,7 @@
 }
 .auth-benefits strong {
   font-size: 14px;
-  color: white;
+  color: var(--navy);
 }
 .auth-benefits small {
   font-size: 12px;
@@ -1488,7 +1465,7 @@
 .auth-hops i {
   width: 70px;
   height: 34px;
-  border: 2px dashed var(--ice);
+  border: 2px dashed var(--slate);
   border-bottom: 0;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
@@ -1501,7 +1478,7 @@
   width: 36px;
   height: 18px;
   opacity: 0.45;
-  border-color: var(--coral);
+  border-color: #e0503f;
 }
 .auth-card {
   border: 1px solid var(--line);
@@ -1516,7 +1493,7 @@
   grid-template-columns: 1fr 1fr;
   padding: 5px;
   border-radius: 12px;
-  background: var(--cream);
+  background: #eef4f8;
   margin-bottom: 28px;
 }
 .auth-tabs button {

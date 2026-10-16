@@ -1,5 +1,5 @@
 <% const step = account.orderStatuses[order.status].step; %>
-<ol class="hop-tracker <%= locals.dark ? 'hop-tracker--dark' : '' %>" aria-label="Статус замовлення <%= order.number %>">
+<ol class="hop-tracker" aria-label="Статус замовлення <%= order.number %>">
   <% account.orderSteps.forEach((item, index) => { const state = index < step ? 'is-done' : index === step ? 'is-current' : ''; %>
     <li class="<%= state %>" <%- index === step ? 'aria-current="step"' : '' %>>
       <% if (index > 0) { %><span class="hop-arc" aria-hidden="true"></span><% } %>
