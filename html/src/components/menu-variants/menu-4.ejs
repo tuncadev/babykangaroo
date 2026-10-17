@@ -1,0 +1,25 @@
+<%# Example 4 «Плитки з фото»: a low band of round photos, one per subcategory; scrolls sideways if there are many. %>
+<nav id="main-nav" class="navigation container mv mv4" aria-label="Каталог меблів" data-mv>
+  <ul class="mv__row">
+    <% menuCategories.forEach((top, i) => { %>
+    <li class="mv__item" data-mv-item>
+      <a class="mv__link" href="<%= top.href %>"><%= top.name %></a>
+      <% if (top.children.length) { %>
+      <button class="mv__toggle" type="button" aria-expanded="false" aria-controls="mv4-panel-<%= i %>" aria-label="Підкатегорії: <%= top.name %>" data-mv-trigger><i data-lucide="chevron-down"></i></button>
+      <div class="mv4__band" id="mv4-panel-<%= i %>" hidden data-mv-panel>
+        <div class="container mv4__inner">
+          <ul class="mv4__tiles">
+            <% top.children.forEach((child, j) => { %>
+            <li><a class="mv4__tile" href="<%= child.href %>"><img src="<%= child.image || top.image %>" alt="" width="76" height="76" loading="lazy" /><span><%= child.name %></span><small><%= productCount(child.count) %></small></a></li>
+            <% }) %>
+          </ul>
+          <a class="mv4__all" href="<%= top.href %>"><span>Усі <%= top.name.toLowerCase() %></span><small><%= productCount(top.count) %></small><i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <a class="mv__accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+  <%- include('mobile.ejs', { menuCategories }) %>
+</nav>

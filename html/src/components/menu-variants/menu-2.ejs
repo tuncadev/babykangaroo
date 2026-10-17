@@ -1,0 +1,32 @@
+<%# Example 2 «Дві колонки»: subcategories on the left; the hovered one shows its series, photo and link on the right. %>
+<nav id="main-nav" class="navigation container mv mv2" aria-label="Каталог меблів" data-mv>
+  <ul class="mv__row">
+    <% menuCategories.forEach((top, i) => { %>
+    <li class="mv__item" data-mv-item>
+      <a class="mv__link" href="<%= top.href %>"><%= top.name %></a>
+      <% if (top.children.length) { %>
+      <button class="mv__toggle" type="button" aria-expanded="false" aria-controls="mv2-panel-<%= i %>" aria-label="Підкатегорії: <%= top.name %>" data-mv-trigger><i data-lucide="chevron-down"></i></button>
+      <div class="mv2__panel" id="mv2-panel-<%= i %>" hidden data-mv-panel data-mv-panes>
+        <ul class="mv2__list">
+          <% top.children.forEach((child, j) => { %>
+          <li><a class="mv2__sub<%= j === 0 ? ' is-active' : '' %>" href="<%= child.href %>" data-mv-pane="<%= j %>"><span><%= child.name %></span><small><%= child.count %></small><i data-lucide="chevron-right"></i></a></li>
+          <% }) %>
+          <li><a class="mv2__all" href="<%= top.href %>">Усі <%= top.name.toLowerCase() %> <i data-lucide="arrow-right"></i></a></li>
+        </ul>
+        <% top.children.forEach((child, j) => { %>
+        <div class="mv2__pane" data-mv-pane-body="<%= j %>"<%= j === 0 ? '' : ' hidden' %>>
+          <img src="<%= child.image || top.image %>" alt="<%= child.name %>" width="240" height="150" loading="lazy" />
+          <strong><%= child.name %></strong>
+          <span><%= productCount(child.count) %></span>
+          <% if (child.children.length) { %><div class="mv2__series"><span>Серії</span><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %> <small><%= series.count %></small></a><% }) %></div><% } %>
+          <a class="mv2__go" href="<%= child.href %>">Переглянути <i data-lucide="arrow-right"></i></a>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <a class="mv__accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+  <%- include('mobile.ejs', { menuCategories }) %>
+</nav>

@@ -1,0 +1,8 @@
+<%# Fixed bar to compare the menu examples; part of the examples only, never of the storefront. %>
+<aside class="mv-switcher" aria-label="Приклади меню">
+  <span class="mv-switcher__label">Приклад меню</span>
+  <% menuVariants.forEach((variant) => { %>
+  <a href="/<%= variant.file %>"<%= variant.id === current ? ' aria-current="page"' : '' %> title="<%= variant.idea %>"><b><%= variant.id %></b><span><%= variant.name %></span></a>
+  <% }) %>
+  <p class="mv-switcher__idea"><%= menuVariants[current - 1].idea %></p>
+</aside>

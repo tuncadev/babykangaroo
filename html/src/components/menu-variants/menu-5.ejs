@@ -1,0 +1,33 @@
+<%# Example 5 «Панель каталогу»: plain top links without dropdowns; one «Каталог» button opens a narrow side panel. %>
+<nav id="main-nav" class="navigation container mv mv5" aria-label="Каталог меблів" data-mv>
+  <button class="mv5__open" type="button" aria-expanded="false" aria-controls="mv5-drawer" data-mv5-open><i data-lucide="layout-grid"></i> Каталог</button>
+  <ul class="mv__row">
+    <% menuCategories.forEach((top) => { %>
+    <li class="mv__item"><a class="mv__link" href="<%= top.href %>"><%= top.name %></a></li>
+    <% }) %>
+  </ul>
+  <a class="mv__accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+  <%- include('mobile.ejs', { menuCategories }) %>
+</nav>
+<div class="mv5__drawer" id="mv5-drawer" role="dialog" aria-modal="true" aria-labelledby="mv5-title" hidden data-mv5-drawer>
+  <div class="mv5__head"><strong id="mv5-title">Каталог меблів</strong><button type="button" aria-label="Закрити каталог" data-mv5-close><i data-lucide="x"></i></button></div>
+  <div class="mv5__body">
+    <% menuCategories.forEach((top) => { %>
+    <% if (top.children.length) { %>
+    <details class="mv5__group">
+      <summary><img src="<%= top.image %>" alt="" width="44" height="44" loading="lazy" /><span><%= top.name %><small><%= top.note %></small></span><i data-lucide="chevron-down"></i></summary>
+      <ul>
+        <% top.children.forEach((child) => { %>
+        <li><a href="<%= child.href %>"><%= child.name %> <small><%= child.count %></small></a><% if (child.children.length) { %><span class="mv5__series"><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %></a><% }) %></span><% } %></li>
+        <% }) %>
+        <li><a class="mv5__all" href="<%= top.href %>">Усі <%= top.name.toLowerCase() %> · <%= productCount(top.count) %> →</a></li>
+      </ul>
+    </details>
+    <% } else { %>
+    <a class="mv5__single" href="<%= top.href %>"><img src="<%= top.image %>" alt="" width="44" height="44" loading="lazy" /><span><%= top.name %><small><%= top.note %></small></span><i data-lucide="arrow-right"></i></a>
+    <% } %>
+    <% }) %>
+  </div>
+  <a class="mv5__catalog" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+</div>
+<div class="mv5__overlay" hidden data-mv5-overlay></div>
