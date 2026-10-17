@@ -15,7 +15,7 @@
         </ul>
         <% top.children.forEach((child, j) => { %>
         <div class="mv2__pane" data-mv-pane-body="<%= j %>"<%= j === 0 ? '' : ' hidden' %>>
-          <img src="<%= top.image %>" alt="" width="240" height="150" loading="lazy" />
+          <img src="<%= child.image || top.image %>" alt="<%= child.name %>" width="240" height="150" loading="lazy" />
           <strong><%= child.name %></strong>
           <span><%= productCount(child.count) %></span>
           <% if (child.children.length) { %><div class="mv2__series"><span>Серії</span><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %> <small><%= series.count %></small></a><% }) %></div><% } %>

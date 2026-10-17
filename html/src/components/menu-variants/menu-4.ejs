@@ -1,7 +1,6 @@
 <%# Example 4 «Плитки з фото»: a low band of round photos, one per subcategory; scrolls sideways if there are many. %>
 <nav id="main-nav" class="navigation container mv mv4" aria-label="Каталог меблів" data-mv>
   <ul class="mv__row">
-    <% const photos = ['/images/bed-brooklyn.webp', '/images/bed-sofia.webp', '/images/room-gray.webp', '/images/bed-lavender.jpeg', '/images/chair-malyatko.jpeg']; %>
     <% menuCategories.forEach((top, i) => { %>
     <li class="mv__item" data-mv-item>
       <a class="mv__link" href="<%= top.href %>"><%= top.name %></a>
@@ -11,7 +10,7 @@
         <div class="container mv4__inner">
           <ul class="mv4__tiles">
             <% top.children.forEach((child, j) => { %>
-            <li><a class="mv4__tile" href="<%= child.href %>"><img src="<%= j === 0 ? top.image : photos[(i + j) % photos.length] %>" alt="" width="76" height="76" loading="lazy" /><span><%= child.name %></span><small><%= productCount(child.count) %></small></a></li>
+            <li><a class="mv4__tile" href="<%= child.href %>"><img src="<%= child.image || top.image %>" alt="" width="76" height="76" loading="lazy" /><span><%= child.name %></span><small><%= productCount(child.count) %></small></a></li>
             <% }) %>
           </ul>
           <a class="mv4__all" href="<%= top.href %>"><span>Усі <%= top.name.toLowerCase() %></span><small><%= productCount(top.count) %></small><i data-lucide="arrow-right"></i></a>
