@@ -27,7 +27,10 @@ export function LegalTabsProvider({ slugs, children }: { slugs: string[]; childr
         target?.scrollIntoView({ block: 'start' });
       }));
     };
-    const afterClick = () => setTimeout(sync, 0);
+    // next/link and same-hash clicks fire no hashchange; only links with a hash re-sync, never other clicks.
+    const afterClick = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.('a[href*="#"]')) setTimeout(sync, 0);
+    };
     sync();
     window.addEventListener('hashchange', sync);
     document.addEventListener('click', afterClick);
