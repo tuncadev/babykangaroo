@@ -143,7 +143,7 @@
 }
 .product-media {
   position: relative;
-  background: #eae9e3;
+  background: #f3f2ee;
   border-radius: 8px;
   overflow: hidden;
   aspect-ratio: 1/1.02;
@@ -154,19 +154,19 @@
   height: 100%;
   display: block;
 }
+/* Every photo whole, never cropped, whatever its size or proportion (owner request 2026-10-17): contained with
+   breathing room; multiply blends the supplier photos' white backgrounds into the card's soft background. */
 .product-media img {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  padding: 8%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
   transition: transform 0.5s;
 }
 .product-card:hover .product-media img {
-  transform: scale(1.045);
-}
-.product-card[data-product-id="space"] .product-media img {
-  object-fit: contain;
-  background: #eceee8;
-  padding: 18px;
+  transform: scale(1.03);
 }
 .favorite-button {
   position: absolute;

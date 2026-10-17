@@ -9,7 +9,7 @@
 .product-meta > span, .bk-card__meta > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-card__description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .bk-card__visual .product-image-button { width: 100%; height: 100%; }
-.bk-card__visual .product-image-button img { width: 100%; height: 100%; object-fit: contain; }
+.bk-card__visual .product-image-button img { box-sizing: border-box; width: 100%; height: 100%; padding: 8%; object-fit: contain; mix-blend-mode: multiply; }
 .collection-more { text-align: center; margin-top: 32px; }
 .collection-toolbar { flex-wrap: wrap; }
 .filter-tabs { max-width: 100%; overflow-x: auto; }
