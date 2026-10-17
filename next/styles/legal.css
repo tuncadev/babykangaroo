@@ -111,6 +111,8 @@
 .legal-tabs__tab.is-active span { color: var(--ice); }
 
 .legal-document { padding: 64px 0 100px; background: var(--paper); }
+/* Room for the sticky tab bar when a tab scrolls to its document. */
+.legal-panel { scroll-margin-top: 96px; }
 .legal-document__layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 820px);

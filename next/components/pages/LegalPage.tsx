@@ -38,7 +38,7 @@ function Document({ doc, next, facts }: { doc: LegalDocument; next: LegalDocumen
         <header className="legal-section__heading"><span aria-hidden="true">{number(i)}</span><h3 id={`${doc.slug}-${section.id}-title`}>{section.title}</h3></header>
         <div className="legal-section__body">{section.blocks.map((block, n) => <Block key={n} block={block} facts={facts} />)}</div>
       </section>)}
-      <footer className="legal-document__end"><span>Кінець документа</span><a href="#legal-tabs">До документів ↑</a></footer>
+      <footer className="legal-document__end"><span>Кінець документа</span><a href={`#${doc.slug}`}>На початок документа ↑</a></footer>
     </article>
   </div>;
 }

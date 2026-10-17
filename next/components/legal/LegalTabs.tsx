@@ -22,7 +22,8 @@ export function LegalTabsProvider({ slugs, children }: { slugs: string[]; childr
       setActive(found.slug);
       // Two frames: the panel must be shown before it can be scrolled to.
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        const target = found.target ? document.getElementById(found.target) : document.getElementById('legal-tabs');
+        // A document goes to its start; the sticky tab bar itself is always «in view», so it can't be the target.
+        const target = document.getElementById(found.target || `legal-panel-${found.slug}`);
         target?.scrollIntoView({ block: 'start' });
       }));
     };
