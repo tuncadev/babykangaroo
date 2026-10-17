@@ -12,6 +12,8 @@ import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, productSchema } from '@/lib/schema';
 import { getBusiness } from '@/lib/business';
 type Props = { params: Promise<{ slug: string }> };
+// None at build time (the build has no production data); each page is rendered on first visit, then cached (ISR).
+export async function generateStaticParams() { return []; }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getStorefrontData();

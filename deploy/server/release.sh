@@ -151,6 +151,18 @@ smoke_test_next() { # Start the new release on a private port and render real pa
       fail "smoke test $path rendered an error page"
     fi
   done
+  # Static pages (ISR) are built without data (next/lib/build-phase.ts) and marked bk-build. Request each one
+  # until the release has regenerated it from production WordPress, so no visitor ever gets a build shell.
+  # A build page counts as fresh for its first 60 s, so the first pass can take about a minute.
+  local tries
+  for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info; do
+    for tries in $(seq 1 60); do
+      status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path")"
+      [[ "$status" == 200 ]] && ! grep -q 'name="bk-build"' "$body" && break
+      (( tries == 60 )) && fail "static page $path was not regenerated from production (status $status)"
+      sleep 3
+    done
+  done
   kill "$pid" 2>/dev/null || true
 }
 
