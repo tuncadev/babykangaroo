@@ -27,7 +27,7 @@ function Block({ block, facts }: { block: LegalBlock; facts: Facts }) {
 function Document({ doc, next, facts }: { doc: LegalDocument; next: LegalDocument; facts: Facts }) {
   return <div className="legal-document__layout">
     <aside className="legal-document__sidebar"><div className="legal-document__sidebar-inner">
-      <p className="legal-document__nav-label">У цьому документі</p>
+      <p className="legal-document__nav-label">{doc.title}</p>
       <nav className="legal-document__nav" aria-label={`Розділи: ${doc.title}`}>{doc.sections.map((section, i) => <a key={section.id} href={`#${doc.slug}-${section.id}`}><span>{number(i)}</span>{section.title}</a>)}</nav>
       <div className="legal-document__switcher"><span>Наступний документ</span><a href={`#${next.slug}`}>{next.title}<i aria-hidden="true">→</i></a></div>
     </div></aside>
