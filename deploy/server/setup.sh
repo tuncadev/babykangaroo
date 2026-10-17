@@ -80,6 +80,10 @@ wp config set --path="$WP" AUTOMATIC_UPDATER_DISABLED true --type=constant --raw
 wp config set --path="$WP" WP_AUTO_UPDATE_CORE false --type=constant --raw >/dev/null
 # Redis Object Cache 3 stops the site when Redis is unreachable unless this is set (2.x fell back by default).
 wp config set --path="$WP" WP_REDIS_GRACEFUL true --type=constant --raw >/dev/null
+# Scheduled tasks run from the panel cron, not from visits: WordPress's own request to wp-cron.php got 401
+# behind the site password, and events were ~47 h overdue (2026-10-17). Panel cron, every 5 minutes:
+#   /usr/local/php83/bin/php /usr/local/bin/wp --path=<APP_ROOT>/wp cron event run --due-now --quiet
+wp config set --path="$WP" DISABLE_WP_CRON true --type=constant --raw >/dev/null
 
 # Storefront runtime settings; the preview secret is generated here and never leaves the server.
 if [[ ! -f shared/next.env.production ]]; then
