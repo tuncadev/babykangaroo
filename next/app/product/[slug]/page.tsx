@@ -10,6 +10,7 @@ import { money } from '@/lib/homepage-types';
 import { getVariants } from '@/lib/variants';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, productSchema } from '@/lib/schema';
+import { getBusiness } from '@/lib/business';
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -30,7 +31,7 @@ export default async function ProductPage({ params }: Props) {
   const related = data.products.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);
   // Structured data for published products only; previews of drafts carry none.
   const schema = product.draft ? [] : [
-    productSchema(product, product.variable ? await getVariants(product.id) : []),
+    productSchema(product, product.variable ? await getVariants(product.id) : [], await getBusiness()),
     breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Каталог', path: '/catalog' }, { name: product.name, path: productUrl(product) }]),
   ];
   return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} /><ProductDetail product={product} related={related} /></StorefrontShell>;

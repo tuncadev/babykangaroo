@@ -10,6 +10,7 @@ import { indexingAllowed } from "@/lib/indexing";
 import { site, siteOrigin } from "@/lib/site";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteSchema } from "@/lib/schema";
+import { getBusiness } from "@/lib/business";
 
 // Browser bar colour of the «Світанок» header.
 export const viewport: Viewport = { themeColor: "#eaf5fc" };
@@ -28,10 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const business = await getBusiness();
   return (
     <html lang="uk">
-      <body><JsonLd data={siteSchema()} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
+      <body><JsonLd data={siteSchema(business)} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
     </html>
   );
 }
