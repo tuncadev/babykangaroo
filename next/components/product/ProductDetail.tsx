@@ -1,14 +1,14 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import type { Product } from '@/lib/homepage-types';
+import type { Product, ProductSummary } from '@/lib/homepage-types';
 import { money } from '@/lib/homepage-types';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import PurchaseForm from '@/components/commerce/PurchaseForm';
 import ProductCard from '@/components/storefront/ProductCard';
 import Icon from '@/components/storefront/Icon';
 import { responsive, SIZES } from '@/lib/image';
-export default function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+export default function ProductDetail({ product, related }: { product: Product; related: ProductSummary[] }) {
   const { favorites, toggleFavorite } = useCommerce();
   const [image, setImage] = useState(product.image);
   const gallery = [...new Set([product.image, ...product.gallery].filter(Boolean))];

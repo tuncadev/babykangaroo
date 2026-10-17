@@ -18,5 +18,5 @@ export default async function CatalogRoute({ category }: { category?: Category }
     collectionSchema(category?.name ?? 'Каталог меблів', category?.url ?? '/catalog', category?.description ?? '', listed),
     breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Каталог', path: '/catalog' }, ...trail.map((item) => ({ name: item.name, path: item.url }))]),
   ];
-  return <StorefrontShell><JsonLd data={schema} /><CatalogPage products={data.products} categories={data.categories} unavailable={data.unavailable} category={category} /></StorefrontShell>;
+  return <StorefrontShell><JsonLd data={schema} /><CatalogPage products={data.summaries} categories={data.categories} unavailable={data.unavailable} category={category} /></StorefrontShell>;
 }

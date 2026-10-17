@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: Props) {
   if (data.unavailable) return <StorefrontShell><main id="main" className="section container"><h1>Каталог тимчасово недоступний</h1><p>Спробуйте відкрити сторінку пізніше.</p></main></StorefrontShell>;
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) notFound();
-  const related = data.products.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);
+  const related = data.summaries.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);
   // Structured data for published products only; previews of drafts carry none.
   const schema = product.draft ? [] : [
     productSchema(product, product.variable ? await getVariants(product.id) : [], await getBusiness()),

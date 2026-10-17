@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Category, Product } from '@/lib/homepage-types';
+import type { Category, ProductSummary } from '@/lib/homepage-types';
 import Icon from './Icon';
 import { useStorefront } from './Storefront';
 import { responsive, SIZES } from '@/lib/image';
@@ -25,7 +25,7 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
   const { products } = useStorefront();
   // The first product photo per category, for subcategories without their own thumbnail.
   const photoByCategory = useMemo(() => {
-    const photos = new Map<number, Product>();
+    const photos = new Map<number, ProductSummary>();
     for (const product of products) if (product.image) for (const id of product.categoryIds) if (!photos.has(id)) photos.set(id, product);
     return photos;
   }, [products]);

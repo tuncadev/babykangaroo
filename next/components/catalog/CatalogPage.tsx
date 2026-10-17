@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Category, Product } from '@/lib/homepage-types';
+import type { Category, ProductSummary } from '@/lib/homepage-types';
 import ProductCard from '@/components/storefront/ProductCard';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
@@ -34,7 +34,7 @@ function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pa
 }
 
 /** The catalogue (design variant 1, owner choice 2026-10-16): sidebar filters, /catalog and /catalog/<category slug>. */
-export default function CatalogPage({ products, categories, unavailable, category }: { products: Product[]; categories: Category[]; unavailable: boolean; category?: Category }) {
+export default function CatalogPage({ products, categories, unavailable, category }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category }) {
   const [filters, setFilters] = useState<State>(emptyState);
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,7 +71,7 @@ export default function CatalogPage({ products, categories, unavailable, categor
   const clearAll = () => setFilters(emptyState());
 
   const terms = searchTerms(filters.q);
-  const text = (item: { product: Product }) => matchesQuery(item.product, terms);
+  const text = (item: { product: ProductSummary }) => matchesQuery(item.product, terms);
   const matching = indexed.filter((item) => text(item) && matches(item, filters, taxonomy)).map((item) => item.product);
   if (filters.sort === 'name') matching.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   else if (filters.sort === 'price-asc' || filters.sort === 'price-desc') matching.sort((a, b) => a.price === null ? 1 : b.price === null ? -1 : filters.sort === 'price-asc' ? a.price - b.price : b.price - a.price);

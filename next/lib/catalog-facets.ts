@@ -1,4 +1,4 @@
-import type { Category, Product } from '@/lib/homepage-types';
+import type { Category, ProductSummary } from '@/lib/homepage-types';
 
 /* Catalog filter model: pure functions shared by the catalog page and its filter panel. */
 
@@ -51,7 +51,7 @@ const isPositive = (value: string) => !/^без/i.test(value.trim());
 
 export type Traits = { colors: Set<string>; sizes: Set<string>; options: Set<string> };
 
-export function traitsOf(product: Product): Traits {
+export function traitsOf(product: ProductSummary): Traits {
   const traits: Traits = { colors: new Set(), sizes: new Set(), options: new Set() };
   for (const attribute of product.attributes) {
     if (/колір/i.test(attribute.name)) {
@@ -107,7 +107,7 @@ export function fromCategoryParam(slug: string, taxonomy: Taxonomy): { category?
 }
 
 /* ---------- matching and live counts ---------- */
-export type Indexed = { product: Product; traits: Traits };
+export type Indexed = { product: ProductSummary; traits: Traits };
 
 function hasChoice(item: Indexed, key: FilterKey, id: string, taxonomy: Taxonomy): boolean {
   const { product, traits } = item;

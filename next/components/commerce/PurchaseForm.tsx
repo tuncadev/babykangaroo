@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import type { Product } from '@/lib/homepage-types';
+import type { ProductSummary } from '@/lib/homepage-types';
 import type { ProductOptions } from '@/lib/commerce-types';
 import { useCommerce } from './CommerceProvider';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
-export default function PurchaseForm({ product, onAdded, onImage }: { product: Product; onAdded: () => void; onImage: (url: string) => void }) {
+export default function PurchaseForm({ product, onAdded, onImage }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void }) {
   const { mutate, busy, error: cartError, openCart } = useCommerce();
   const [data, setData] = useState<ProductOptions | null>(null);
   const [selection, setSelection] = useState<Record<string,string>>({});

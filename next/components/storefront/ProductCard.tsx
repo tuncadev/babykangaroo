@@ -1,12 +1,12 @@
 'use client';
-import type { Product } from '@/lib/homepage-types';
+import type { ProductSummary } from '@/lib/homepage-types';
 import { money } from '@/lib/homepage-types';
 import { useStorefront } from './Storefront';
 import Icon from './Icon';
 import Link from 'next/link';
 import { productUrl } from '@/lib/product-url';
 import { responsive, SIZES } from '@/lib/image';
-export default function ProductCard({ product, variant, priority = false }: { product: Product; variant?: 'fan' | 'editorial' | 'orbit' | 'ribbon' | 'step' | 'duel' | 'mosaic'; priority?: boolean }) {
+export default function ProductCard({ product, variant, priority = false }: { product: ProductSummary; variant?: 'fan' | 'editorial' | 'orbit' | 'ribbon' | 'step' | 'duel' | 'mosaic'; priority?: boolean }) {
   const { favorites, toggleFavorite, open } = useStorefront();
   const saved = favorites.includes(product.id);
   const price = product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`;
