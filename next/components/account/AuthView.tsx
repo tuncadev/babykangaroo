@@ -118,7 +118,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
             <Field label="Пароль *" name="password" errors={errors} wide><PasswordInput name="password" autoComplete="new-password" minLength={8} required meter value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={!!errors.password} /></Field>
           </div>
           <PasswordMeter value={password} />
-          <label className={`account-check auth-consent${errors.consent ? ' has-error' : ''}`}><input type="checkbox" name="consent" required /><span></span>Погоджуюся з <Link href="/public-offer">умовами</Link> та <Link href="/privacy-policy">політикою конфіденційності</Link></label>
+          <label className={`account-check auth-consent${errors.consent ? ' has-error' : ''}`}><input type="checkbox" name="consent" required /><span></span>Погоджуюся з <Link href="/legal#public-offer">умовами</Link> та <Link href="/legal#privacy-policy">політикою конфіденційності</Link></label>
           <button className="button button-dark auth-submit" type="submit" disabled={busy}>Створити кабінет <Icon name="arrow-right" /></button>
           {statusLine}
         </form>

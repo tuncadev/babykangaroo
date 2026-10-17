@@ -4,12 +4,12 @@ import type { Variant } from './variants';
 import { productUrl } from './product-url';
 import { absoluteUrl, site } from './site';
 import info from './content/info.json';
-import legal from './content/legal.json';
+import { legalDocuments, legalPath, legalText } from './legal';
 
 /** Markdown for AI assistants (llmstxt.org): /llms.txt is the short guide, /llms-full.txt adds the whole catalogue. */
 const pages = [
   ...Object.entries(info).map(([slug, page]) => ({ slug, title: page.title, note: page.intro })),
-  ...Object.entries(legal).map(([slug, doc]) => ({ slug, title: doc.title, note: '' })),
+  ...legalDocuments.map((doc) => ({ slug: legalPath(doc.slug).slice(1), title: doc.title, note: legalText(doc.lead) })),
 ];
 
 function priceText(product: Product): string {

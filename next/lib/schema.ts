@@ -2,6 +2,7 @@ import type { Category, Product } from './homepage-types';
 import type { Variant } from './variants';
 import { productUrl } from './product-url';
 import { absoluteUrl, site, siteOrigin } from './site';
+import { legalPath } from './legal';
 
 /**
  * schema.org builders for JSON-LD. Prices are the retail selling prices shown on the page (whole hryvnias);
@@ -16,7 +17,7 @@ const returnPolicy = () => ({
   '@type': 'MerchantReturnPolicy', applicableCountry: site.address.country,
   returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
   merchantReturnDays: site.returnDays, returnMethod: 'https://schema.org/ReturnByMail',
-  merchantReturnLink: absoluteUrl('/returns-exchanges'),
+  merchantReturnLink: absoluteUrl(legalPath('returns-exchanges')),
 });
 
 /** The shop itself and the website, on every page. */
@@ -25,7 +26,7 @@ export function siteSchema() {
     '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': ORG_ID(),
     name: site.name, description: `${site.name} — ${site.tagline} ${site.brand}.`, url: absoluteUrl('/'),
     image: absoluteUrl('/opengraph-image.jpg'), telephone: site.phone, email: site.email,
-    address: { '@type': 'PostalAddress', addressLocality: site.address.locality, streetAddress: site.address.street, addressCountry: site.address.country },
+    address: { '@type': 'PostalAddress', addressLocality: site.address.locality, streetAddress: site.address.street, postalCode: site.address.postalCode, addressRegion: site.address.region, addressCountry: site.address.country },
     areaServed: { '@type': 'Country', name: 'Україна' }, currenciesAccepted: site.currency,
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: site.hours.days, opens: site.hours.opens, closes: site.hours.closes },
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: site.phone, email: site.email, availableLanguage: ['uk'] },
