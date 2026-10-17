@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCommerce } from './CommerceProvider';
 import { currency } from '@/lib/commerce-types';
 import Icon from '@/components/storefront/Icon';
+import { responsive, SIZES } from '@/lib/image';
 export default function CartView({ compact = false }: { compact?: boolean }) {
   const { cart, busy, cartReady, error, refresh, mutate, closeCart } = useCommerce();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -12,7 +13,7 @@ export default function CartView({ compact = false }: { compact?: boolean }) {
     {!cartReady && <p role="status">Завантажуємо кошик…</p>}
     {cart && !cart.items.length && <div className="cart-empty"><Icon name="shopping-bag" /><h2>У кошику поки порожньо</h2><p>Знайдіть меблі для дитячої кімнати — ми збережемо ваш вибір тут.</p><Link href="/#collection" className="button button-dark" onClick={closeCart}>Переглянути меблі <Icon name="arrow-right" /></Link></div>}
     {!!cart?.items.length && <><div className="bk-cart__items">{cart.items.map((item) => <article className="bk-cart__item" key={item.key}>
-      {item.image && <img src={item.image} alt={item.name} width="120" height="120" loading="lazy" />}
+      {item.image && <img {...responsive(item.image, SIZES.thumb)} alt={item.name} width="120" height="120" loading="lazy" />}
       <div className="bk-cart__details"><h3>{item.name}</h3><dl>{item.variation.map((value) => <div key={value.attribute}><dt>{value.attribute}:</dt><dd>{value.value}</dd></div>)}{item.details.map((detail, index) => <div key={`detail-${index}`}><dt>{detail.key}:</dt><dd>{detail.value}</dd></div>)}</dl><p className="bk-cart__unit">{currency(item.unitPrice, item.currency, item.minorUnit)} / шт.</p>
         <div className="bk-cart__actions"><div className="bk-quantity" role="group" aria-label={`Кількість: ${item.name}`}><button disabled={busy || !item.editable || item.quantity - item.multiple < item.minimum} aria-label={`Зменшити кількість ${item.name}`} onClick={() => void mutate({ action:'update',key:item.key,quantity:item.quantity - item.multiple })}>−</button><span aria-live="polite">{item.quantity}</span><button disabled={busy || !item.editable || item.quantity + item.multiple > item.maximum} aria-label={`Збільшити кількість ${item.name}`} onClick={() => void mutate({ action:'update',key:item.key,quantity:item.quantity + item.multiple })}>+</button></div><button className="bk-cart__remove" disabled={busy} onClick={() => void mutate({ action:'remove',key:item.key })}>Прибрати</button></div>
       </div><strong className="bk-cart__line">{currency(item.lineTotal,item.currency,item.minorUnit)}</strong>

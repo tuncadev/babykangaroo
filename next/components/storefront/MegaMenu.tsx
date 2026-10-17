@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Category, Product } from '@/lib/homepage-types';
 import Icon from './Icon';
 import { useStorefront } from './Storefront';
+import { responsive, SIZES } from '@/lib/image';
 
 const productPlural = new Intl.PluralRules('uk');
 function productCount(count: number) {
@@ -115,7 +116,7 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
                 const series = visible(child.children);
                 const photo = child.image || photoByCategory.get(child.id)?.image || category.image;
                 return <div key={child.id} className="bk-menu__pane">
-                  {photo && <img src={photo} alt={child.name} width="260" height="150" />}
+                  {photo && <img {...responsive(photo, '260px')} alt={child.name} width="260" height="150" />}
                   <strong>{child.name}</strong>
                   <span>{productCount(child.count)}</span>
                   {series.length > 0 && <div className="bk-menu__series"><span>Серії</span>{series.map((item) => <a key={item.id} href={item.url} data-category-link={item.slug} onClick={closeAll}>{item.name} <small>{item.count}</small></a>)}</div>}

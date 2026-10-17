@@ -6,6 +6,7 @@ import Icon from './Icon';
 import Link from 'next/link';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import PurchaseForm from '@/components/commerce/PurchaseForm';
+import { responsive, SIZES } from '@/lib/image';
 
 type State = {
   products: Product[]; categories: Category[]; category: string; query: string; sort: string; favorites: number[];
@@ -65,8 +66,8 @@ export default function Storefront({ products, categories, children }: { product
     <dialog ref={dialog} className="quickview-dialog" aria-labelledby="product-dialog-title" onClose={() => setProduct(null)} onClick={(event) => { if (event.target === event.currentTarget) setProduct(null); }}>
       <button className="dialog-close" onClick={() => setProduct(null)} aria-label="Закрити"><Icon name="x" /></button>
       {product && <div className="quickview-body"><div className="quickview-gallery">
-        {gallery[imageIndex] && <img className="quickview-image" src={variantImage || gallery[imageIndex]} alt={product.imageAlt} width="600" height="600" />}
-        {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} aria-label={`Фото ${i + 1}`} aria-pressed={i === imageIndex} onClick={() => { setVariantImage(''); setImageIndex(i); }}><img src={src} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
+        {gallery[imageIndex] && <img className="quickview-image" {...responsive(variantImage || gallery[imageIndex], SIZES.half)} alt={product.imageAlt} width="600" height="600" />}
+        {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} aria-label={`Фото ${i + 1}`} aria-pressed={i === imageIndex} onClick={() => { setVariantImage(''); setImageIndex(i); }}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
       </div><div className="quickview-details"><span className="eyebrow">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span><h2 id="product-dialog-title">{product.name}</h2><p className="product-price">{product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`}</p><PurchaseForm key={product.id} product={product} onAdded={() => setProduct(null)} onImage={setVariantImage} />
       {product.excerpt?.trim() && <p className="product-excerpt">{product.excerpt}</p>}
       <button className="button button-outline" onClick={() => toggleFavorite(product.id)} aria-pressed={favorites.includes(product.id)}>{favorites.includes(product.id) ? 'Збережено в обраному' : 'Зберегти в обране'}<Icon name="heart" /></button>
@@ -77,7 +78,7 @@ export default function Storefront({ products, categories, children }: { product
       {wishlistError && <p className="commerce-error" role="status">{wishlistError}</p>}
       {!favoritesReady && <p role="status">Завантажуємо обране…</p>}
       {!products.some((item) => favorites.includes(item.id)) && <p className="panel-empty">Зберігайте меблі, які вам сподобалися.</p>}
-      {products.filter((item) => favorites.includes(item.id)).map((item) => <div className="favorite-row" key={item.id}><button onClick={() => { setPanel(false); setProduct(item); }}><img src={item.image} alt="" width="80" height="80" /><span>{item.name}</span></button><button onClick={() => toggleFavorite(item.id)} aria-label={`Прибрати ${item.name} з обраного`}><Icon name="x" /></button></div>)}
+      {products.filter((item) => favorites.includes(item.id)).map((item) => <div className="favorite-row" key={item.id}><button onClick={() => { setPanel(false); setProduct(item); }}><img {...responsive(item.image, SIZES.thumb)} alt="" width="80" height="80" loading="lazy" /><span>{item.name}</span></button><button onClick={() => toggleFavorite(item.id)} aria-label={`Прибрати ${item.name} з обраного`}><Icon name="x" /></button></div>)}
       <Link href={signedIn ? '/account/wishlist' : '/wishlist'} className="button button-dark" onClick={() => setPanel(false)}>Усе обране <Icon name="arrow-right" /></Link>
     </dialog>
   </Context.Provider>;

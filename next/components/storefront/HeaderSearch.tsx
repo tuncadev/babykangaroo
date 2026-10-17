@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { money } from '@/lib/homepage-types';
 import Icon from './Icon';
 import { markSearchPick, track } from '@/lib/tracking';
+import { responsive, SIZES } from '@/lib/image';
 
 type Suggestion = { id: number; name: string; url: string; image: string; imageAlt: string; price: number | null; variable: boolean; category: string };
 type Result = { query: string; products: Suggestion[]; total: number; error?: string };
@@ -89,7 +90,7 @@ export default function HeaderSearch({ placeholder }: { placeholder: string }) {
       <ul id={listId} role="listbox" aria-label="Знайдені товари">
         {products.map((product, index) => <li key={product.id} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
           <a href={product.url} tabIndex={-1} onMouseEnter={() => setActive(index)} onClick={(event) => { event.preventDefault(); pick(product); }}>
-            {product.image ? <img src={product.image} alt="" width="48" height="48" loading="lazy" /> : <span className="search-suggest__placeholder" aria-hidden="true"><Icon name="search" /></span>}
+            {product.image ? <img {...responsive(product.image, SIZES.thumb)} alt="" width="48" height="48" loading="lazy" /> : <span className="search-suggest__placeholder" aria-hidden="true"><Icon name="search" /></span>}
             <span className="search-suggest__text"><b>{product.name}</b><small>{product.category}</small></span>
             <span className="search-suggest__price">{product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`}</span>
           </a>
