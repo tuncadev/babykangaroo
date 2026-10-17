@@ -13,14 +13,24 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["kangaroo.local"],
   // /_next/static is content-hashed and already immutable; these public files keep stable names.
   headers: async () => [
-    { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+    // Font files are replaced under a new name, never edited in place.
+    { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
   ],
   output: "standalone",
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
-  images: { formats: ["image/avif", "image/webp"] },
+  // Resized product photos for lib/image.ts. WebP only: AVIF encoding is too slow for the shared host's CPU.
+  // Results are cached on disk for 30 days (uploads never change under the same name).
+  images: {
+    formats: ["image/webp"],
+    localPatterns: [{ pathname: '/media/**', search: '' }, { pathname: '/images/**', search: '' }],
+    deviceSizes: [640, 828, 1080, 1200, 1920],
+    imageSizes: [96, 160, 256, 384],
+    qualities: [75],
+    minimumCacheTTL: 2592000,
+  },
 };
 
 export default nextConfig;

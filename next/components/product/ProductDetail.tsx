@@ -7,6 +7,7 @@ import { useCommerce } from '@/components/commerce/CommerceProvider';
 import PurchaseForm from '@/components/commerce/PurchaseForm';
 import ProductCard from '@/components/storefront/ProductCard';
 import Icon from '@/components/storefront/Icon';
+import { responsive, SIZES } from '@/lib/image';
 export default function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
   const { favorites, toggleFavorite } = useCommerce();
   const [image, setImage] = useState(product.image);
@@ -14,8 +15,8 @@ export default function ProductDetail({ product, related }: { product: Product; 
   return <main id="main">
     <nav className="breadcrumbs container" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><Link href="/catalog">Каталог</Link><span>/</span><span>{product.name}</span></nav>
     <section className="product-detail container">
-      <div className="product-detail__media"><div className="product-detail__image-wrap"><span className="product-detail__badge">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span>{image && <img src={image} alt={product.imageAlt} width="700" height="700" />}<button className="product-detail__favorite" onClick={() => toggleFavorite(product.id)} aria-label="Зберегти в обране" aria-pressed={favorites.includes(product.id)}><Icon name="heart" /></button></div>
-        {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} onClick={() => setImage(src)} aria-label={`Фото ${i + 1}`} aria-pressed={image === src}><img src={src} alt="" width="64" height="64" /></button>)}</div>}
+      <div className="product-detail__media"><div className="product-detail__image-wrap"><span className="product-detail__badge">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span>{image && <img {...responsive(image, SIZES.half)} alt={product.imageAlt} width="700" height="700" fetchPriority="high" />}<button className="product-detail__favorite" onClick={() => toggleFavorite(product.id)} aria-label="Зберегти в обране" aria-pressed={favorites.includes(product.id)}><Icon name="heart" /></button></div>
+        {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} onClick={() => setImage(src)} aria-label={`Фото ${i + 1}`} aria-pressed={image === src}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
       </div>
       <div className="product-detail__content"><span className="eyebrow">{product.categoryLabel}</span><h1>{product.name}</h1>{product.excerpt && <p className="product-detail__intro">{product.excerpt}</p>}<div className="product-detail__price"><span>{product.variable ? 'Ціна від' : 'Ціна'}</span><strong>{product.price === null ? 'Ціну уточнюємо' : money(product.price)}</strong></div>
         <div className="product-detail__options"><PurchaseForm product={product} onAdded={() => {}} onImage={setImage} /></div>
