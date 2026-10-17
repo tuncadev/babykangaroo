@@ -157,7 +157,9 @@ smoke_test_next() { # Start the new release on a private port and render real pa
   local tries
   for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info; do
     for tries in $(seq 1 60); do
-      status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path")"
+      kill -0 "$pid" 2>/dev/null || fail "new release stopped during the static page warm-up (see next-$SHA.smoke.log)"
+      # A failed request (status 000) is retried instead of ending the script under set -e.
+      status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path" || true)"
       [[ "$status" == 200 ]] && ! grep -q 'name="bk-build"' "$body" && break
       (( tries == 60 )) && fail "static page $path was not regenerated from production (status $status)"
       sleep 3
