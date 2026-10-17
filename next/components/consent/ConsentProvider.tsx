@@ -63,7 +63,7 @@ export default function ConsentProvider({ children }: { children: ReactNode }) {
   return <ConsentContext.Provider value={{ choices, decided, openPreferences }}>
     {children}
     {!decided && <section className="consent-banner" aria-label="Налаштування cookie" aria-live="polite">
-      <div><strong>Ми поважаємо вашу приватність</strong><p>Необхідні cookie забезпечують роботу магазину. Додаткові категорії вмикаються лише за вашою згодою. <Link href="/cookies-policy">Докладніше</Link></p></div>
+      <div><strong>Ми поважаємо вашу приватність</strong><p>Необхідні cookie забезпечують роботу магазину. Додаткові категорії вмикаються лише за вашою згодою. <Link href="/legal#cookies-policy">Докладніше</Link></p></div>
       <div className="consent-banner__actions">
         <button type="button" onClick={() => save({ necessary: true, functional: true, analytics: true, marketing: true })}>Прийняти всі</button>
         <button type="button" onClick={rejectOptional}>Відхилити необов’язкові</button>

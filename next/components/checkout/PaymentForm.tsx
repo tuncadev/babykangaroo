@@ -62,7 +62,7 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
             <article className="payment-review-item"><span><Icon name="map-pin" /></span><div><small>Доставка</small><strong>{deliveryLabel(details)}</strong><p>{deliveryAddress(details)}</p></div><Link href="/checkout" aria-label="Редагувати доставку">Редагувати</Link></article>
           </> : <p className="checkout-review-missing">Дані доставки не знайдено. <Link href="/checkout">Поверніться на крок доставки</Link>.</p>)}</div>
         </section>
-        <label className={`payment-consent${status && !terms ? ' has-error' : ''}`}><input type="checkbox" name="terms" checked={terms} onChange={(event) => { setTerms(event.target.checked); setStatus(''); }} /><span className="payment-consent-box" /><p>Підтверджую замовлення та погоджуюсь з <Link href="/public-offer">умовами магазину</Link>.</p></label>
+        <label className={`payment-consent${status && !terms ? ' has-error' : ''}`}><input type="checkbox" name="terms" checked={terms} onChange={(event) => { setTerms(event.target.checked); setStatus(''); }} /><span className="payment-consent-box" /><p>Підтверджую замовлення та погоджуюсь з <Link href="/legal#public-offer">публічною офертою</Link>.</p></label>
         <div className="checkout-form-actions"><Link href="/checkout">← Повернутися до доставки</Link><button className="button button-dark" type="submit" disabled={busy || !ready || !method}><span>{busy ? 'Зачекайте…' : method?.kind === 'online' ? `Сплатити ${total}` : 'Підтвердити замовлення'}</span> <Icon name="lock" /></button></div>
         <p className={`checkout-form-status${status ? ' is-error' : ''}`} aria-live="polite">{status}</p>
       </form>

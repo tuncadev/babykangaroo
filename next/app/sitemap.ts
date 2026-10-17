@@ -4,7 +4,6 @@ import { flatCategories } from '@/lib/homepage-types';
 import { productUrl } from '@/lib/product-url';
 import { absoluteUrl } from '@/lib/site';
 import info from '@/lib/content/info.json';
-import legal from '@/lib/content/legal.json';
 
 // Built from live WordPress data on request (catalog data is cached for 60 s), never at build time.
 export const dynamic = 'force-dynamic';
@@ -30,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(productUrl(product)), lastModified: date(product.modified), changeFrequency: 'weekly' as const, priority: 0.7,
       images: [...new Set([product.image, ...product.gallery].filter(Boolean))].map(absoluteUrl),
     })),
-    ...[...Object.keys(info), ...Object.keys(legal)].map((slug) => ({
+    ...[...Object.keys(info), 'legal'].map((slug) => ({
       url: absoluteUrl(`/${slug}`), changeFrequency: 'monthly' as const, priority: 0.4,
     })),
   ];

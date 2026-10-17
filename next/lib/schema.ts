@@ -2,6 +2,8 @@ import type { Category, Product } from './homepage-types';
 import type { Variant } from './variants';
 import { productUrl } from './product-url';
 import { absoluteUrl, site, siteOrigin } from './site';
+import { legalPath } from './legal';
+import type { Business } from './business';
 
 /**
  * schema.org builders for JSON-LD. Prices are the retail selling prices shown on the page (whole hryvnias);
@@ -12,25 +14,29 @@ const SITE_ID = () => `${siteOrigin()}/#website`;
 
 const availability = (status: string) => `https://schema.org/${status === 'outofstock' ? 'OutOfStock' : status === 'onbackorder' ? 'BackOrder' : 'InStock'}`;
 
-const returnPolicy = () => ({
-  '@type': 'MerchantReturnPolicy', applicableCountry: site.address.country,
+type ReturnPolicy = ReturnType<typeof returnPolicy> | undefined;
+const returnPolicy = (business: Business) => ({
+  '@type': 'MerchantReturnPolicy', applicableCountry: site.country,
   returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-  merchantReturnDays: site.returnDays, returnMethod: 'https://schema.org/ReturnByMail',
-  merchantReturnLink: absoluteUrl('/returns-exchanges'),
+  merchantReturnDays: business.returnDays, returnMethod: 'https://schema.org/ReturnByMail',
+  merchantReturnLink: absoluteUrl(legalPath('returns-exchanges')),
 });
 
-/** The shop itself and the website, on every page. */
-export function siteSchema() {
+/** The shop itself and the website, on every page; contact details only when WordPress answered (lib/business.ts). */
+export function siteSchema(business: Business | null) {
+  const contact = business ? {
+    telephone: business.phone, email: business.email,
+    address: { '@type': 'PostalAddress', addressLocality: business.address.city, streetAddress: business.address.street, postalCode: business.address.postalCode, addressRegion: business.address.region, addressCountry: site.country },
+    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: business.hours.days, opens: business.hours.opens, closes: business.hours.closes },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: business.phone, email: business.email, availableLanguage: ['uk'] },
+    hasMerchantReturnPolicy: returnPolicy(business),
+    ...(business.instagram ? { sameAs: [business.instagram] } : {}),
+  } : {};
   return [{
     '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': ORG_ID(),
     name: site.name, description: `${site.name} — ${site.tagline} ${site.brand}.`, url: absoluteUrl('/'),
-    image: absoluteUrl('/opengraph-image.jpg'), telephone: site.phone, email: site.email,
-    address: { '@type': 'PostalAddress', addressLocality: site.address.locality, streetAddress: site.address.street, addressCountry: site.address.country },
-    areaServed: { '@type': 'Country', name: 'Україна' }, currenciesAccepted: site.currency,
-    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: site.hours.days, opens: site.hours.opens, closes: site.hours.closes },
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: site.phone, email: site.email, availableLanguage: ['uk'] },
-    hasMerchantReturnPolicy: returnPolicy(),
-    ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
+    image: absoluteUrl('/opengraph-image.jpg'), areaServed: { '@type': 'Country', name: 'Україна' }, currenciesAccepted: site.currency,
+    ...contact,
   }, {
     '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_ID(),
     name: site.name, url: absoluteUrl('/'), inLanguage: site.language, publisher: { '@id': ORG_ID() },
@@ -62,15 +68,16 @@ function variantProperty(name: string): 'color' | 'size' | 'material' | undefine
   return undefined;
 }
 
-function offer(price: number, status: string, url: string) {
+function offer(price: number, status: string, url: string, policy: ReturnPolicy) {
   return {
     '@type': 'Offer', url, price, priceCurrency: site.currency, availability: availability(status),
-    itemCondition: 'https://schema.org/NewCondition', seller: { '@id': ORG_ID() }, hasMerchantReturnPolicy: returnPolicy(),
+    itemCondition: 'https://schema.org/NewCondition', seller: { '@id': ORG_ID() }, ...(policy ? { hasMerchantReturnPolicy: policy } : {}),
   };
 }
 
 /** Product, or ProductGroup with its variations when they are known. */
-export function productSchema(product: Product, variants: Variant[]) {
+export function productSchema(product: Product, variants: Variant[], business: Business | null) {
+  const policy = business ? returnPolicy(business) : undefined;
   const url = absoluteUrl(productUrl(product));
   const images = [...new Set([product.image, ...product.gallery].filter(Boolean))].map(absoluteUrl);
   const base = {
@@ -95,7 +102,7 @@ export function productSchema(product: Product, variants: Variant[]) {
           '@type': 'Product', name: [product.name, ...variant.attributes.map((attribute) => attribute.value)].join(' — '),
           ...(variant.sku ? { sku: variant.sku } : {}), image: variant.image ? absoluteUrl(variant.image) : images[0],
           brand: { '@type': 'Brand', name: site.brand }, ...properties,
-          offers: offer(variant.price, variant.stockStatus, url),
+          offers: offer(variant.price, variant.stockStatus, url, policy),
         };
       }),
     };
@@ -103,7 +110,7 @@ export function productSchema(product: Product, variants: Variant[]) {
   if (product.price === null) return { ...base, '@type': 'Product' };
   const offers = product.variable && product.priceMax !== null && product.priceMax !== product.price
     ? { '@type': 'AggregateOffer', url, lowPrice: product.price, highPrice: product.priceMax, priceCurrency: site.currency, availability: availability(product.stockStatus), seller: { '@id': ORG_ID() } }
-    : offer(product.price, product.stockStatus, url);
+    : offer(product.price, product.stockStatus, url, policy);
   return { ...base, '@type': 'Product', offers };
 }
 
