@@ -4,11 +4,11 @@
 #
 #   deploy/update-wordpress.sh pin                 write deploy/wordpress-versions.json from the local site
 #   deploy/update-wordpress.sh status              local, pinned and production versions side by side (read-only)
-#   deploy/update-wordpress.sh apply               production: back up the database, install the pinned versions
+#   deploy/update-wordpress.sh apply               production: back up the database to Google Drive, install the pinned versions
 #                                                  (committed manifest), run database updates, health check
 #   deploy/update-wordpress.sh rollback <git-ref>  production: install the versions pinned at <git-ref>
 #   deploy/update-wordpress.sh restore-db <file> --confirm babykangaroo.shop
-#                                                  production: import a backup from backups/db (destructive)
+#                                                  production: import a Google Drive backup (destructive; deploy/drive-backup.sh list)
 #
 # Typical update: wp plugin update … / wp core update locally → test the shop → pin → PR → merge → apply.
 set -euo pipefail
@@ -42,17 +42,14 @@ install_on_production() {
   manifest="$(cat)"
   core="$(core_arg <<<"$manifest")"; plugins="$(plugins_arg <<<"$manifest")"
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+  # Backups go to Google Drive only; nothing is kept on the server (owner decision 2026-10-17).
+  echo "backup: $(deploy/drive-backup.sh backup before-update)"
   scp -q deploy/server/wordpress-versions.sh "$HOST:$APP_ROOT/deploy-state/wordpress-versions.sh"
   # ssh joins its arguments into one command line: quote them, or the space-separated plugin list splits.
   ssh "$HOST" "$(printf '%q ' bash -s -- "$APP_ROOT" "$stamp" "$core" "$plugins")" <<'REMOTE'
 set -euo pipefail
 APP_ROOT="$1"; STAMP="$2"; CORE="$3"; PLUGINS="$4"
 cd "$APP_ROOT"
-install -d -m 700 backups/db
-wp --path=wp db export - --skip-plugins --skip-themes | gzip -9 > "backups/db/before-update-$STAMP.sql.gz"
-chmod 600 "backups/db/before-update-$STAMP.sql.gz"
-echo "backup: backups/db/before-update-$STAMP.sql.gz"
-{ ls -1t backups/db/before-update-*.sql.gz 2>/dev/null || true; } | tail -n +6 | xargs -r rm -f --
 . deploy-state/wordpress-versions.sh
 install_wordpress_versions "$APP_ROOT/wp" "$CORE" "$PLUGINS"
 REMOTE
@@ -91,11 +88,7 @@ PY
     git show "$ref:$MANIFEST" | install_on_production
     ;;
   restore-db)
-    file="${2:?usage: restore-db <backup file> --confirm babykangaroo.shop}"
-    [[ "${3:-}" == --confirm && "${4:-}" == babykangaroo.shop ]] || { echo "Destructive: add --confirm babykangaroo.shop" >&2; exit 1; }
-    [[ "$file" =~ ^[A-Za-z0-9._-]+\.sql\.gz$ ]] || { echo "Give the file name from backups/db" >&2; exit 1; }
-    ssh "$HOST" "cd $APP_ROOT && gunzip -c backups/db/$file | wp --path=wp db import - --skip-plugins --skip-themes && wp --path=wp cache flush"
-    echo "restored backups/db/$file"
+    deploy/drive-backup.sh restore "${2:?usage: restore-db <backup file> --confirm babykangaroo.shop}" "${3:-}" "${4:-}"
     ;;
   *)
     sed -n '2,13p' "$0" >&2

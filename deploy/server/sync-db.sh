@@ -11,14 +11,7 @@ wpc() { wp --path="$WP" "$@"; }
 [[ -f "$DUMP" ]] || { echo "Dump missing." >&2; exit 1; }
 trap 'rm -f "$DUMP"' EXIT
 
-# 1. Back up whatever production currently holds (skipped while the database is still empty).
-install -d -m 750 "$APP_ROOT/backups/db"
-if [[ -n "$(wpc db query 'SHOW TABLES' --skip-column-names --skip-plugins --skip-themes 2>/dev/null)" ]]; then
-  wpc db export - --skip-plugins --skip-themes | gzip -9 > "$APP_ROOT/backups/db/before-sync-$STAMP.sql.gz"
-  echo "Backed up production to backups/db/before-sync-$STAMP.sql.gz"
-fi
-# Keep the five most recent backups.
-{ ls -1t "$APP_ROOT"/backups/db/before-sync-*.sql.gz 2>/dev/null || true; } | tail -n +6 | xargs -r rm -f --
+# 1. The caller (deploy/sync-db-to-production.sh) has already backed production up to Google Drive.
 
 # 2. Import and rewrite local URLs.
 gunzip -c "$DUMP" | wpc db import - --skip-plugins --skip-themes

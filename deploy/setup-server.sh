@@ -43,7 +43,6 @@ table_prefix="$(wp --path="$LOCAL_WP" config get table_prefix)"
 # Secrets travel on stdin only; the remote script reads them before anything else.
 scp -q "$ROOT/deploy/server/setup.sh" "$HOST:$APP_ROOT/setup.sh.tmp"
 scp -q "$ROOT/deploy/server/wordpress-versions.sh" "$HOST:$APP_ROOT/deploy-state/wordpress-versions.sh"
-scp -q "$ROOT/deploy/server/backup-db.sh" "$HOST:$APP_ROOT/deploy-state/backup-db.sh"  # daily backup, run by the panel cron
 printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$HOST_DATABASE" "$HOST_DATABASE_NAME" "$HOST_DATABASE_USER" "$HOST_DATABASE_PASSWORD" "$DOMAIN_LOGIN" "$DOMAIN_PASSWORD" "$WP_ADMIN_SLUG" "$WP_SENDER_HOST:$smtp_port" "$WP_SENDER_EMAIL" "$WP_SENDER_PASSWORD" "$MONOBANK_API_TOKEN" "$STOREFRONT_PUBLIC" |
   ssh "$HOST" "$(printf '%q ' bash "$APP_ROOT/setup.sh.tmp" "$APP_ROOT" "$SITE_URL" "$WP_URL" "$core_version" "$table_prefix" "$plugins")"  # ssh joins args; quote for the remote shell
 ssh "$HOST" rm -f "$APP_ROOT/setup.sh.tmp"
