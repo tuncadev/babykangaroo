@@ -113,15 +113,20 @@
   position: absolute;
   right: -10px;
   top: -10px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
   min-width: 18px;
+  height: 18px;
   padding: 0 4px;
   font-size: 10px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
   background: var(--red-strong);
   color: #fff;
   border-radius: 999px;
-  text-align: center;
 }
 .navigation {
   border-top: 1px solid var(--dawn-line);
