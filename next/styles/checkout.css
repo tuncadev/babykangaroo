@@ -58,9 +58,9 @@
   color: white;
 }
 .checkout-steps li.is-complete span {
-  background: var(--coral);
-  border-color: var(--coral);
-  color: var(--navy);
+  background: var(--red-strong);
+  border-color: var(--red-strong);
+  color: #fff;
 }
 
 /* Shared two-column checkout layout */
@@ -738,8 +738,8 @@
   width: 100%;
   justify-content: center;
   margin-top: 20px;
-  background: var(--coral);
-  color: var(--navy);
+  background: var(--red-strong);
+  color: #fff;
 }
 .bank-order-back {
   display: block;

@@ -1085,8 +1085,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--coral);
-  color: var(--navy);
+  background: var(--red-strong);
+  color: #fff;
   margin-bottom: 6px;
   transition: transform 0.2s;
 }
