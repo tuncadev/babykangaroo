@@ -1,4 +1,4 @@
-import type { Product } from './homepage-types';
+import type { ProductSummary } from './homepage-types';
 import { SEARCH_SYNONYMS } from './search-dictionary';
 
 // One matcher for the header suggestions and the catalog page, so "show all" lists the same products.
@@ -36,11 +36,11 @@ export function searchTerms(query: string): Term[] {
   return normalize(query).split(' ').filter(Boolean).map(alternatives);
 }
 
-function haystack(product: Product) {
+function haystack(product: ProductSummary) {
   return prepare([product.name, product.categoryLabel, ...product.attributes.flatMap((attribute) => attribute.values)].join(' '));
 }
 
-export function matchesQuery(product: Product, terms: Term[]) {
+export function matchesQuery(product: ProductSummary, terms: Term[]) {
   if (!terms.length) return true;
   const text = haystack(product);
   const compact = text.replace(/ /g, '');
@@ -48,12 +48,12 @@ export function matchesQuery(product: Product, terms: Term[]) {
 }
 
 // Name matches first (the typed words at the start, then anywhere), then category/attribute matches.
-function rank(product: Product, phrase: string) {
+function rank(product: ProductSummary, phrase: string) {
   const name = prepare(product.name);
   return name.startsWith(phrase) ? 0 : name.includes(phrase) ? 1 : 2;
 }
 
-export function searchProducts(products: Product[], query: string) {
+export function searchProducts<T extends ProductSummary>(products: T[], query: string): T[] {
   const terms = searchTerms(query);
   const phrase = prepare(query);
   return products.filter((product) => matchesQuery(product, terms)).map((product, index) => ({ product, index, rank: rank(product, phrase) }))

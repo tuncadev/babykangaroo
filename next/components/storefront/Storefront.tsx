@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
-import type { Product, Category } from '@/lib/homepage-types';
+import type { ProductSummary, Category } from '@/lib/homepage-types';
 import { money } from '@/lib/homepage-types';
 import Icon from './Icon';
 import Link from 'next/link';
@@ -9,25 +9,26 @@ import PurchaseForm from '@/components/commerce/PurchaseForm';
 import { responsive, SIZES } from '@/lib/image';
 
 type State = {
-  products: Product[]; categories: Category[]; category: string; query: string; sort: string; favorites: number[];
+  products: ProductSummary[]; categories: Category[]; category: string; query: string; sort: string; favorites: number[];
   filter: (category: string, query?: string) => void; setSort: (value: string) => void;
-  toggleFavorite: (id: number) => void; open: (product: Product) => void;
+  toggleFavorite: (id: number) => void; open: (product: ProductSummary) => void;
 };
 const Context = createContext<State | null>(null);
 export function useStorefront() { const value = useContext(Context); if (!value) throw new Error('Storefront provider required'); return value; }
 export function FavoritesCount() { return <b>{useStorefront().favorites.length}</b>; }
 const aliases: Record<string, RegExp> = { brooklyn: /brooklyn|бруклін|бруклин/i, sofia: /sofia|софія|софия/i, bedroom: /bed.room.*5/i, malyatko: /малятко/i };
 
-export default function Storefront({ products, categories, children }: { products: Product[]; categories: Category[]; children: ReactNode }) {
+export default function Storefront({ products, categories, children }: { products: ProductSummary[]; categories: Category[]; children: ReactNode }) {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
   const { favorites, toggleFavorite, wishlistError, favoritesReady, signedIn } = useCommerce();
   const [variantImage, setVariantImage] = useState('');
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<ProductSummary | null>(null);
   const [panel, setPanel] = useState(false);
   const [ready, setReady] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  const [details, setDetails] = useState<{ id: number; gallery: string[]; excerpt: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const favoriteDialog = useRef<HTMLDialogElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -45,6 +46,16 @@ export default function Storefront({ products, categories, children }: { product
     history.replaceState(null, '', url);
   }, [ready, category, query, sort]);
   useEffect(() => { if (product) { setImageIndex(0); setVariantImage(''); dialog.current?.showModal(); } else dialog.current?.close(); }, [product]);
+  // Photos and short text arrive when the dialog opens (/api/products/<id>); the card photo shows meanwhile.
+  useEffect(() => {
+    if (!product) return;
+    const controller = new AbortController();
+    fetch(`/api/products/${product.id}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result: { gallery: string[]; excerpt: string } | null) => { if (result) setDetails({ id: product.id, gallery: result.gallery ?? [], excerpt: result.excerpt ?? '' }); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [product]);
   useEffect(() => { if (panel) favoriteDialog.current?.showModal(); else favoriteDialog.current?.close(); }, [panel]);
   function filter(value: string, search = '') { setCategory(value); setQuery(search); }
   function click(event: MouseEvent<HTMLDivElement>) {
@@ -60,7 +71,8 @@ export default function Storefront({ products, categories, children }: { product
     if (target.closest('[data-panel="favorites"]')) setPanel(true);
 
   }
-  const gallery = product?.gallery.length ? product.gallery : product?.image ? [product.image] : [];
+  const extra = product && details?.id === product.id ? details : null;
+  const gallery = extra?.gallery.length ? extra.gallery : product?.image ? [product.image] : [];
   return <Context.Provider value={{ products, categories, category, query, sort, favorites, filter, setSort, toggleFavorite, open: setProduct }}>
     <div ref={root} onClick={click}>{children}</div>
     <dialog ref={dialog} className="quickview-dialog" aria-labelledby="product-dialog-title" onClose={() => setProduct(null)} onClick={(event) => { if (event.target === event.currentTarget) setProduct(null); }}>
@@ -69,7 +81,7 @@ export default function Storefront({ products, categories, children }: { product
         {gallery[imageIndex] && <img className="quickview-image" {...responsive(variantImage || gallery[imageIndex], SIZES.half)} alt={product.imageAlt} width="600" height="600" />}
         {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} aria-label={`Фото ${i + 1}`} aria-pressed={i === imageIndex} onClick={() => { setVariantImage(''); setImageIndex(i); }}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
       </div><div className="quickview-details"><span className="eyebrow">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span><h2 id="product-dialog-title">{product.name}</h2><p className="product-price">{product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`}</p><PurchaseForm key={product.id} product={product} onAdded={() => setProduct(null)} onImage={setVariantImage} />
-      {product.excerpt?.trim() && <p className="product-excerpt">{product.excerpt}</p>}
+      {extra?.excerpt.trim() && <p className="product-excerpt">{extra.excerpt}</p>}
       <button className="button button-outline" onClick={() => toggleFavorite(product.id)} aria-pressed={favorites.includes(product.id)}>{favorites.includes(product.id) ? 'Збережено в обраному' : 'Зберегти в обране'}<Icon name="heart" /></button>
       </div></div>}
     </dialog>

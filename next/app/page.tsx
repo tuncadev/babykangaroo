@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
-import { getHomepage } from '@/lib/homepage';
-import { previewToken } from '@/lib/storefront-data';
-import { homepageCatalog, type Product } from '@/lib/homepage-types';
+import { getStorefrontData, previewToken } from '@/lib/storefront-data';
+import { homepageCatalog, type ProductSummary } from '@/lib/homepage-types';
 import Storefront from '@/components/storefront/Storefront';
 import Header from '@/components/home/Header';
 import Footer from '@/components/home/Footer';
@@ -25,16 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const preview = !!(await previewToken());
   return pageMetadata({ title: 'BabyKangaroo — тут живе дитинство', description: 'BabyKangaroo — магазин дитячих меблів Viorina Deko: ліжка й ліжка-машинки, письмові столи, крісла, шафи, комоди та матраци. Доставка Новою поштою по Україні.', path: '/', noindex: preview });
 }
-function choose(products: Product[], ids: number[] | undefined, count: number) {
-  if (ids?.length) return ids.map((id) => products.find((product) => product.id === id)).filter((product): product is Product => !!product).slice(0, count);
+function choose(products: ProductSummary[], ids: number[] | undefined, count: number) {
+  if (ids?.length) return ids.map((id) => products.find((product) => product.id === id)).filter((product): product is ProductSummary => !!product).slice(0, count);
   const preferred = [/малятко/i, /sofia|софія|софия/i, /brooklyn|бруклін|бруклин/i, /bed.room.*5/i];
-  const selected = preferred.map((pattern) => products.find((product) => pattern.test(product.name))).filter((product): product is Product => !!product);
+  const selected = preferred.map((pattern) => products.find((product) => pattern.test(product.name))).filter((product): product is ProductSummary => !!product);
   return [...new Map([...selected, ...products].map((product) => [product.id, product])).values()].slice(0, count);
 }
 export default async function Home() {
-  const token = await previewToken();
-  const preview = !!token;
-  const { copy: c, products, categories, selections, unavailable } = await getHomepage(token);
+  const { copy: c, summaries: products, categories, selections, unavailable, preview } = await getStorefrontData();
   const home = homepageCatalog(products, categories, selections.collection ?? []);
   return <Storefront products={products} categories={categories}>
     {preview && <aside className="preview-banner"><span>Попередній перегляд · містить неопубліковані товари</span><form action="/api/preview/exit" method="post"><button type="submit">Вийти з перегляду</button></form></aside>}
