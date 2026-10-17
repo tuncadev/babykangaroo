@@ -4,6 +4,8 @@ import CatalogRoute, { catalogCategory } from '@/components/catalog/CatalogRoute
 import { pageMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
+// None at build time (the build has no production data); each page is rendered on first visit, then cached (ISR).
+export async function generateStaticParams() { return []; }
 
 /** A category page: /catalog/<transliterated category slug> (owner decision 2026-10-16). */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

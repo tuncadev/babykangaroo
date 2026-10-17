@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
+import { isBuildPhase } from './build-phase';
 
 /** A published variation with public data only, for structured data and product feeds (never sent with the homepage data). */
 export type Variant = {
@@ -15,6 +16,7 @@ const QUERY = `query BabyKangarooVariants($productId: Int) {
 
 /** Variations of one product, or of every published variable product when no ID is given. Empty on failure. */
 export async function getVariants(productId?: number): Promise<Variant[]> {
+  if (isBuildPhase()) return [];
   const body = JSON.stringify({ query: QUERY, variables: { productId: productId ?? null } });
   const endpoint = new URL('/graphql', process.env.WORDPRESS_URL ?? 'https://wp.kangaroo.local');
   endpoint.searchParams.set('operation', createHash('sha256').update(body).digest('hex'));

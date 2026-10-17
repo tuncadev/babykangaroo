@@ -9,9 +9,10 @@ import HeaderSearch from "@/components/storefront/HeaderSearch";
 import { OPEN_MOBILE_MENU } from "@/components/storefront/MobileBottomNav";
 import type { Copy, Category } from "@/lib/homepage-types";
 
-export default function Header({ c, categories, hasSession = false }: { c: Copy; categories: Category[]; hasSession?: boolean }) {
+export default function Header({ c, categories }: { c: Copy; categories: Category[] }) {
   const { cart, openCart, session } = useCommerce();
-  const signedIn = session ?? hasSession;
+  // Pages are static (ISR), so the sign-in state is known only once the browser has asked /api/account.
+  const signedIn = session === true;
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   // «Категорії» in the mobile bottom bar opens the same catalogue menu.

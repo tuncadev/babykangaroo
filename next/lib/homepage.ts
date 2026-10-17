@@ -5,6 +5,7 @@ import type { Copy, Product, Selections, Category } from './homepage-types';
 import { validPreview } from './preview';
 import { wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
+import { isBuildPhase } from './build-phase';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
@@ -16,6 +17,7 @@ const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
 }`;
 
 export async function getHomepage(token?: string): Promise<{ copy: Copy; categories: Category[]; products: Product[]; selections: Selections; unavailable: boolean }> {
+  if (isBuildPhase()) return { categories: [], copy: defaults, products: [], selections: {}, unavailable: true };
   const preview = validPreview(token);
   const body = JSON.stringify({ query: QUERY, variables: { preview } });
   const endpoint = new URL('/graphql', process.env.WORDPRESS_URL ?? 'https://wp.kangaroo.local');
