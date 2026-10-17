@@ -111,14 +111,16 @@
 }
 .action-icon b {
   position: absolute;
-  right: -7px;
-  top: -9px;
-  font-size: 8px;
-  line-height: 15px;
-  min-width: 15px;
-  background: var(--coral);
-  color: var(--brand-navy);
-  border-radius: 50%;
+  right: -10px;
+  top: -10px;
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  background: var(--red-strong);
+  color: #fff;
+  border-radius: 999px;
   text-align: center;
 }
 .navigation {

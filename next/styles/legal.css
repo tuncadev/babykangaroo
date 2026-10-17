@@ -102,7 +102,7 @@
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 .legal-tabs__tab span {
-  color: var(--coral);
+  color: var(--red-strong);
   font-size: 9px;
   letter-spacing: 0.08em;
 }
@@ -148,7 +148,7 @@
   line-height: 1.35;
 }
 .legal-document__nav a:hover, .legal-document__nav a:focus-visible { color: var(--navy); }
-.legal-document__nav a span { color: var(--coral); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+.legal-document__nav a span { color: var(--red-strong); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
 .legal-document__switcher {
   display: grid;
   gap: 8px;

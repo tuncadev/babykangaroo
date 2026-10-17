@@ -11,6 +11,9 @@
   --peach-ink: #8a3b2f;
   --dawn-gradient: radial-gradient(circle at 100% 0, #ffffffcc 0, transparent 46%), linear-gradient(150deg, #dcefff 0%, #fdeee7 100%);
   --red: #dc2626;
+  /* Red for fills behind white text: 6.47:1 (WCAG AA). Coral #f05252 fails with navy or white text. */
+  --red-strong: #b91c1c;
+  --red-strong-hover: #991b1b;
   --coral: #f05252;
   --ice: #e0f2fe;
   --cream: #f7f5ef;
@@ -182,11 +185,11 @@ h2 {
   transform: translateY(-2px);
 }
 .button-primary {
-  background: var(--coral);
-  color: var(--navy);
+  background: var(--red-strong);
+  color: #fff;
 }
 .button-primary:hover {
-  background: #ff6963;
+  background: var(--red-strong-hover);
 }
 .button-outline {
   border: 1px solid var(--navy);
