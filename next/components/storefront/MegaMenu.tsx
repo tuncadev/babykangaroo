@@ -1,45 +1,48 @@
 'use client';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Category, Product } from '@/lib/homepage-types';
 import Icon from './Icon';
 import { useStorefront } from './Storefront';
-import MenuProducts from './MenuProducts';
 
 const productPlural = new Intl.PluralRules('uk');
 function productCount(count: number) {
   const label = { zero: 'товарів', one: 'товар', two: 'товари', few: 'товари', many: 'товарів', other: 'товару' }[productPlural.select(count)] ?? 'товарів';
   return `${count} ${label}`;
 }
-
-type ProductPreview = { categoryId: number; product: Product } | null;
+const desktop = () => matchMedia('(min-width: 992px)').matches;
+const hoverable = () => matchMedia('(hover: hover) and (min-width: 992px)').matches;
+const visible = (items: Category[]) => items.filter((item) => item.count > 0);
 
 type Props = { categories: Category[]; mobileOpen: boolean; onMobileClose: () => void };
+
+/**
+ * Catalogue menu, example 2 «Дві колонки» from html/menu-2.html (owner choice 2026-10-17): a compact panel under the
+ * item with subcategories on the left and, for the hovered one, its photo, series and link on the right.
+ * Below 992px the same tree is an accordion inside the slide-in drawer.
+ */
 export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Props) {
   const { products } = useStorefront();
-  const productsByCategory = useMemo(() => {
-    const groups = new Map<number, Product[]>();
-    for (const product of products) for (const id of new Set(product.categoryIds)) {
-      const items = groups.get(id) ?? [];
-      items.push(product);
-      groups.set(id, items);
-    }
-    return groups;
+  // The first product photo per category, for subcategories without their own thumbnail.
+  const photoByCategory = useMemo(() => {
+    const photos = new Map<number, Product>();
+    for (const product of products) if (product.image) for (const id of product.categoryIds) if (!photos.has(id)) photos.set(id, product);
+    return photos;
   }, [products]);
   const [openId, setOpenId] = useState<number | null>(null);
-  const [, setFeatured] = useState<Category | null>(null);
-  const [hoverPreview, setHoverPreview] = useState<ProductPreview>(null);
-  const [focusPreview, setFocusPreview] = useState<ProductPreview>(null);
-  const preview = hoverPreview ?? focusPreview;
+  const [activeChild, setActiveChild] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeRef = useRef(onMobileClose);
   useEffect(() => { closeRef.current = onMobileClose; }, [onMobileClose]);
+
   function clearTimer() { if (timer.current) clearTimeout(timer.current); }
-  function closeAll() { setHoverPreview(null); setFocusPreview(null); clearTimer(); setOpenId(null); setFeatured(null); onMobileClose(); }
-  function show(category: Category) { setHoverPreview(null); setFocusPreview(null); clearTimer(); const hasContent = category.children.length > 0 || productsByCategory.has(category.id); setOpenId(hasContent ? category.id : null); setFeatured(hasContent ? category : null); }
+  function show(category: Category) { clearTimer(); setOpenId(category.id); setActiveChild(visible(category.children)[0]?.id ?? null); }
+  function hide() { clearTimer(); setOpenId(null); }
+  function closeAll() { hide(); onMobileClose(); }
+
   useEffect(() => {
-    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) { setOpenId(null); setFeatured(null); } };
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpenId(null); };
     document.addEventListener('pointerdown', outside);
     return () => { document.removeEventListener('pointerdown', outside); if (timer.current) clearTimeout(timer.current); };
   }, []);
@@ -57,28 +60,24 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
     media.addEventListener('change', resize);
     return () => media.removeEventListener('change', resize);
   }, []);
-  // Desktop: start the cards under the parent item, shifting left when they would overflow; wrap when the screen is full.
+  // Desktop: the panel starts under its item and shifts left when it would leave the screen.
   useLayoutEffect(() => {
     if (!openId) return;
     const place = () => {
-      const inner = nav.current?.querySelector<HTMLElement>(`#bk-menu-panel-${openId} .bk-menu__dropdown-inner`);
-      const trigger = inner?.closest('.bk-menu__item')?.querySelector<HTMLElement>('.bk-menu__trigger');
-      if (!inner || !trigger || !nav.current) return;
-      if (!matchMedia('(min-width: 992px)').matches) { inner.style.width = inner.style.marginLeft = ''; return; }
-      const card = 260, gap = 20, pad = 24;
-      const navBox = nav.current.getBoundingClientRect();
-      const count = inner.querySelectorAll('.bk-menu__groups > .bk-menu__group').length || 1;
-      const cols = Math.max(1, Math.min(count, Math.floor((navBox.width - pad * 2 + gap) / (card + gap))));
-      const width = cols * card + (cols - 1) * gap;
-      const left = Math.min(Math.max(trigger.getBoundingClientRect().left - navBox.left, pad), navBox.width - pad - width);
-      inner.style.width = `${width}px`; inner.style.marginLeft = `${left}px`;
+      const panel = nav.current?.querySelector<HTMLElement>(`#bk-menu-panel-${openId}`);
+      if (!panel) return;
+      panel.style.left = '';
+      if (!desktop()) return;
+      const overflow = panel.getBoundingClientRect().right - (window.innerWidth - 16);
+      if (overflow > 0) panel.style.left = `${-overflow}px`;
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
   }, [openId]);
+
   if (!categories.length) return null;
-  return <div ref={root} className="bk-menu" onMouseEnter={clearTimer} onMouseLeave={() => { if (matchMedia('(hover: hover) and (min-width: 992px)').matches) timer.current = setTimeout(() => { setOpenId(null); setFeatured(null); }, 160); }} onKeyDown={(event) => {
+  return <div ref={root} className="bk-menu" onMouseEnter={clearTimer} onMouseLeave={() => { if (hoverable()) timer.current = setTimeout(hide, 160); }} onKeyDown={(event) => {
     if (event.key === 'Escape') {
       event.preventDefault(); event.stopPropagation();
       if (!mobileOpen && openId) root.current?.querySelector<HTMLButtonElement>(`#bk-menu-toggle-${openId}`)?.focus();
@@ -95,22 +94,34 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
       <div className="bk-menu__mobile-head"><span>Каталог меблів</span><button data-menu-close onClick={closeAll} aria-label="Закрити меню"><Icon name="x" /></button></div>
       <div className="bk-menu__inner container">
         {categories.map((category) => {
-          const hasContent = category.children.length > 0 || productsByCategory.has(category.id);
-          const compact = category.children.length <= 3 && category.children.every((child) => !child.children.length);
-          const open = hasContent && category.id === openId;
-          return <div key={category.id} className={`bk-menu__item${open ? ' is-open' : ''}${hasContent ? '' : ' bk-menu__item--leaf'}${category.children.length ? '' : ' bk-menu__item--no-children'}`} onMouseEnter={() => { if (matchMedia('(hover: hover) and (min-width: 992px)').matches) show(category); }}>
-            <div className="bk-menu__trigger"><a href={category.url} data-category-link={category.slug} onClick={(event) => { if (category.children.length && matchMedia('(max-width: 991px)').matches) { event.preventDefault(); open ? setOpenId(null) : show(category); } else closeAll(); }}>{category.name}</a>{hasContent && <button id={`bk-menu-toggle-${category.id}`} aria-label={`Відкрити меню: ${category.name}`} aria-expanded={open} aria-controls={`bk-menu-panel-${category.id}`} onClick={() => open ? setOpenId(null) : show(category)} onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); show(category); } }}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="m6 9 6 6 6-6" /></svg></button>}</div>
-            {hasContent && open && <div id={`bk-menu-panel-${category.id}`} className={`bk-menu__dropdown${compact ? ' bk-menu__dropdown--compact' : ''}`} hidden={!open}>
-              <div className="bk-menu__dropdown-inner container">
-                <div className="bk-menu__navigation"><div className="bk-menu__groups">
-                  {(category.children.length ? category.children : [category]).map((child) => <div className="bk-menu__group bk-menu__category-card" key={child.id} onMouseEnter={() => setFeatured(child)} onFocus={() => setFeatured(child)}>
-                    <div className="bk-menu__category-content"><a className="bk-menu__group-heading" href={child.url} data-category-link={child.slug} onClick={closeAll}><span className="bk-menu__heading-copy"><span>{child.name}</span></span><Icon name="arrow-up-right" /></a>
-                    {(child.image || (preview?.categoryId === child.id && preview.product.image)) && <a className="bk-menu__category-image" href={child.url} onClick={closeAll} aria-label={`Переглянути ${child.name}`}><img src={preview?.categoryId === child.id ? preview.product.image : child.image} alt={preview?.categoryId === child.id ? preview.product.imageAlt || preview.product.name : child.name} width="320" height="160" /></a>}
-                    <CategoryLinks parent={child} productsByCategory={productsByCategory} onChoose={closeAll} onFeature={setFeatured} onProductHover={(product) => setHoverPreview(product?.image ? { categoryId: child.id, product } : null)} onProductFocus={(product) => setFocusPreview(product?.image ? { categoryId: child.id, product } : null)} /></div>
-                  </div>)}
-                </div>
-                {category.children.length > 0 && <MenuProducts category={category} products={directProducts(category, productsByCategory)} onChoose={closeAll} />}</div>
-              </div>
+          const children = visible(category.children);
+          const open = children.length > 0 && category.id === openId;
+          return <div key={category.id} className={`bk-menu__item${open ? ' is-open' : ''}${children.length ? '' : ' bk-menu__item--leaf'}`} onMouseEnter={() => { if (hoverable() && children.length) show(category); else if (hoverable()) hide(); }}>
+            <div className="bk-menu__trigger"><a href={category.url} data-category-link={category.slug} onClick={(event) => { if (children.length && !desktop()) { event.preventDefault(); open ? hide() : show(category); } else closeAll(); }}>{category.name}</a>
+              {children.length > 0 && <button id={`bk-menu-toggle-${category.id}`} aria-label={`Підкатегорії: ${category.name}`} aria-expanded={open} aria-controls={`bk-menu-panel-${category.id}`} onClick={() => open ? hide() : show(category)} onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); show(category); requestAnimationFrame(() => root.current?.querySelector<HTMLAnchorElement>(`#bk-menu-panel-${category.id} a`)?.focus()); } }}><Icon name="chevron-down" /></button>}
+            </div>
+            {open && <div id={`bk-menu-panel-${category.id}`} className="bk-menu__panel">
+              <ul className="bk-menu__list">
+                {children.map((child) => {
+                  const series = visible(child.children);
+                  return <li key={child.id}>
+                    <a className={`bk-menu__sub${child.id === activeChild ? ' is-active' : ''}`} href={child.url} data-category-link={child.slug} onClick={closeAll} onMouseEnter={() => setActiveChild(child.id)} onFocus={() => setActiveChild(child.id)}><span>{child.name}</span><small>{child.count}</small><Icon name="chevron-right" /></a>
+                    {series.length > 0 && <span className="bk-menu__mobile-series">{series.map((item) => <a key={item.id} href={item.url} data-category-link={item.slug} onClick={closeAll}>{item.name}</a>)}</span>}
+                  </li>;
+                })}
+                <li><a className="bk-menu__all" href={category.url} data-category-link={category.slug} onClick={closeAll}>Усі {category.name.toLowerCase()} · {productCount(category.count)} <Icon name="arrow-right" /></a></li>
+              </ul>
+              {children.filter((child) => child.id === activeChild).map((child) => {
+                const series = visible(child.children);
+                const photo = child.image || photoByCategory.get(child.id)?.image || category.image;
+                return <div key={child.id} className="bk-menu__pane">
+                  {photo && <img src={photo} alt={child.name} width="260" height="150" />}
+                  <strong>{child.name}</strong>
+                  <span>{productCount(child.count)}</span>
+                  {series.length > 0 && <div className="bk-menu__series"><span>Серії</span>{series.map((item) => <a key={item.id} href={item.url} data-category-link={item.slug} onClick={closeAll}>{item.name} <small>{item.count}</small></a>)}</div>}
+                  <a className="bk-menu__go" href={child.url} data-category-link={child.slug} onClick={closeAll}>Переглянути <Icon name="arrow-right" /></a>
+                </div>;
+              })}
             </div>}
           </div>;
         })}
@@ -119,26 +130,4 @@ export default function MegaMenu({ categories, mobileOpen, onMobileClose }: Prop
     </nav>
     {mobileOpen && <button className="bk-menu__overlay" tabIndex={-1} aria-label="Закрити меню" onClick={closeAll} />}
   </div>;
-}
-// Membership includes ancestors. Show products at the deepest matching branch,
-// plus products on a parent that are not represented in any child branch.
-function directProducts(category: Category, productsByCategory: Map<number, Product[]>) {
-  return (productsByCategory.get(category.id) ?? []).filter((product) => !category.children.some((child) => product.categoryIds.includes(child.id)));
-}
-function CategoryLinks({ parent, productsByCategory, onChoose, onFeature, onProductHover, onProductFocus }: {
-  parent: Category; productsByCategory: Map<number, Product[]>; onChoose: () => void; onFeature: (category: Category) => void;
-  onProductHover: (product: Product | null) => void; onProductFocus: (product: Product | null) => void;
-}) {
-  const items = directProducts(parent, productsByCategory);
-  if (!parent.children.length) return <MenuProducts category={parent} products={items} onChoose={onChoose} onProductHover={onProductHover} onProductFocus={onProductFocus} />;
-  const feature = (category: Category) => ({
-    onMouseEnter: (event: MouseEvent) => { event.stopPropagation(); onFeature(category); },
-    onFocus: (event: FocusEvent) => { event.stopPropagation(); onFeature(category); },
-  });
-  return <><ul className="bk-menu__links" aria-label={`Підкатегорії: ${parent.name}`}>
-    {parent.children.map((item) => <li key={item.id}>
-      <a href={item.url} data-category-link={item.slug} onClick={onChoose} {...feature(item)}><span>{item.name}</span><Icon name="arrow-up-right" /></a>
-      <CategoryLinks parent={item} productsByCategory={productsByCategory} onChoose={onChoose} onFeature={onFeature} onProductHover={onProductHover} onProductFocus={onProductFocus} />
-    </li>)}
-  </ul><MenuProducts category={parent} products={items} onChoose={onChoose} onProductHover={onProductHover} onProductFocus={onProductFocus} /></>;
 }
