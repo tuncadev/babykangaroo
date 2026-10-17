@@ -3,7 +3,7 @@
 #
 #   release.sh next|wp activate <sha>   unpack, verify, smoke-test, then atomically switch
 #   release.sh next|wp rollback <sha>   switch back to the release that <sha> replaced
-#   release.sh next|wp prune <sha>      keep current, previous and one older release
+#   release.sh next|wp prune <sha>      keep the current and the previous release only
 #
 # Every check runs before the live symlink changes, so a failed deploy leaves the site untouched.
 set -euo pipefail
@@ -48,13 +48,16 @@ unpack() {
   local archive="$INCOMING_ROOT/$COMPONENT-$SHA.tar.gz"
   install -d -m 750 "$RELEASES_ROOT"
   install -d -m 700 "$STATE_ROOT"
-  [[ -f "$archive" && -f "$archive.sha256" ]] || fail "release archive missing"
-  (cd "$INCOMING_ROOT" && sha256sum --check --quiet "$COMPONENT-$SHA.tar.gz.sha256") || fail "checksum mismatch"
   if [[ ! -d "$RELEASE_ROOT" ]]; then
+    [[ -f "$archive" && -f "$archive.sha256" ]] || fail "release archive missing"
+    (cd "$INCOMING_ROOT" && sha256sum --check --quiet "$COMPONENT-$SHA.tar.gz.sha256") || fail "checksum mismatch"
+    rm -rf -- "$RELEASE_ROOT.partial"
     mkdir -m 750 "$RELEASE_ROOT.partial"
     tar -xzf "$archive" -C "$RELEASE_ROOT.partial"
     mv -T "$RELEASE_ROOT.partial" "$RELEASE_ROOT"
   fi
+  # Nothing but the site stays on the server (owner decision 2026-10-17): the archive is not needed once unpacked.
+  rm -f -- "$archive" "$archive.sha256"
 }
 
 install_launcher() { # Managed Node.js runs `npm start` in www/; the launcher follows www/current.
@@ -230,10 +233,10 @@ prune() {
   fi
   list="$(mktemp)"
   find "$RELEASES_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -nr | cut -d ' ' -f 2- > "$list"
-  # Keep one more recent release as a second rollback option.
+  # Only the live release and the one it replaced (instant rollback) stay (owner decision 2026-10-17).
   while IFS= read -r name; do
     [[ "$name" =~ ^[0-9a-f]{40}$ ]] || continue
-    if (( ${#keep[@]} < 3 )); then keep["$name"]=1; fi
+    if (( ${#keep[@]} < 2 )); then keep["$name"]=1; fi
     [[ -n "${keep[$name]:-}" ]] && continue
     rm -r -- "${RELEASES_ROOT:?}/$name"
     rm -f -- "$STATE_ROOT/$COMPONENT-$name.previous" "$STATE_ROOT/$COMPONENT-$name.smoke.log"

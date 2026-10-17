@@ -7,14 +7,14 @@ APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
 install -d -m 750 "$WP" releases/next releases/wp
-install -d -m 700 deploy-incoming deploy-state backups backups/db
+install -d -m 700 deploy-incoming deploy-state
 install -d -m 750 shared
-# Owner-only for operational data (backups, deploy state); also fixes folders created earlier.
+# Owner-only for operational data (deploy state); also fixes folders created earlier. Backups live in Google Drive only.
 # shared/ stays 750: Apache reads wp.htpasswd (640) through the account group; its other files are 600.
-chmod 700 deploy-incoming deploy-state backups backups/db
+chmod 700 deploy-incoming deploy-state
 chmod 750 shared
 chmod 750 releases releases/next releases/wp
-find backups deploy-incoming -type f -exec chmod 600 {} +
+find deploy-incoming -type f -exec chmod 600 {} +
 find shared -type f ! -name wp.htpasswd -exec chmod 600 {} +
 find deploy-state -maxdepth 1 -type f ! -name '*.sh' -exec chmod 600 {} +
 find deploy-state -maxdepth 1 -type f -name '*.sh' -exec chmod 700 {} +
