@@ -1,0 +1,21 @@
+<%# Shared phone menu (≤600px) for all five examples: one accordion of the whole catalogue. %>
+<div class="mv-mobile">
+  <% menuCategories.forEach((top) => { %>
+  <% if (top.children.length) { %>
+  <details class="mv-mobile__group">
+    <summary><span><%= top.name %></span><small><%= top.count %></small><i data-lucide="chevron-down"></i></summary>
+    <ul>
+      <% top.children.forEach((child) => { %>
+      <li><a href="<%= child.href %>"><%= child.name %> <small><%= child.count %></small></a>
+        <% if (child.children.length) { %><span class="mv-mobile__series"><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %></a><% }) %></span><% } %>
+      </li>
+      <% }) %>
+      <li><a class="mv-mobile__all" href="<%= top.href %>">Усі: <%= top.name.toLowerCase() %> →</a></li>
+    </ul>
+  </details>
+  <% } else { %>
+  <a class="mv-mobile__link" href="<%= top.href %>"><span><%= top.name %></span><small><%= top.count %></small></a>
+  <% } %>
+  <% }) %>
+  <a class="mv-mobile__link mv-mobile__link--accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+</div>

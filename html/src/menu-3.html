@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eaf5fc" />
+    <meta name="robots" content="noindex" />
+    <title>Приклад меню 3 — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/menu-variants.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs', { menuVariant: 3, menuCategories, productCount }) %>
+    <main id="main">
+      <%- include('components/hero.ejs') %>
+      <%- include('components/categories.ejs', { categories }) %>
+      <%- include('components/collection.ejs', { products }) %>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <%- include('components/menu-variants/switcher.ejs', { menuVariants, current: 3 }) %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>

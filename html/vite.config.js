@@ -12,6 +12,7 @@ import {
 
 import { heroSlides } from "./src/assets/data/hero.js";
 import { account } from "./src/assets/data/account.js";
+import { menuCategories, menuVariants, products as productCount } from "./src/assets/data/menu.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -85,7 +86,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount },
             { filename: `${root}/index.html` },
           );
         },
@@ -123,6 +124,11 @@ export default defineConfig({
         paymentFailed: `${root}/payment-failed.html`,
         thankYou: `${root}/thank-you.html`,
         ctaTemplates: `${root}/cta-templates.html`,
+        menu1: `${root}/menu-1.html`,
+        menu2: `${root}/menu-2.html`,
+        menu3: `${root}/menu-3.html`,
+        menu4: `${root}/menu-4.html`,
+        menu5: `${root}/menu-5.html`,
         notFound: `${root}/404.html`,
         accountLogin: `${root}/account-login.html`,
         account: `${root}/account.html`,

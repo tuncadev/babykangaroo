@@ -1,0 +1,26 @@
+<%# Example 1 «Компактний список»: a narrow list under the item; series as small chips. %>
+<nav id="main-nav" class="navigation container mv mv1" aria-label="Каталог меблів" data-mv>
+  <ul class="mv__row">
+    <% menuCategories.forEach((top, i) => { %>
+    <li class="mv__item" data-mv-item>
+      <a class="mv__link" href="<%= top.href %>"><%= top.name %></a>
+      <% if (top.children.length) { %>
+      <button class="mv__toggle" type="button" aria-expanded="false" aria-controls="mv1-panel-<%= i %>" aria-label="Підкатегорії: <%= top.name %>" data-mv-trigger><i data-lucide="chevron-down"></i></button>
+      <div class="mv1__panel" id="mv1-panel-<%= i %>" hidden data-mv-panel>
+        <ul class="mv1__list">
+          <% top.children.forEach((child) => { %>
+          <li>
+            <a class="mv1__sub" href="<%= child.href %>"><span><%= child.name %></span><small><%= child.count %></small></a>
+            <% if (child.children.length) { %><span class="mv1__series"><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %></a><% }) %></span><% } %>
+          </li>
+          <% }) %>
+        </ul>
+        <a class="mv1__all" href="<%= top.href %>">Усі <%= top.name.toLowerCase() %> · <%= productCount(top.count) %> <i data-lucide="arrow-right"></i></a>
+      </div>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <a class="mv__accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+  <%- include('mobile.ejs', { menuCategories }) %>
+</nav>

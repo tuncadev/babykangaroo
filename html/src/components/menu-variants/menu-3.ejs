@@ -1,0 +1,25 @@
+<%# Example 3 «Підрядок»: a slim second row of pills under the menu; it pushes nothing far and covers only one row. %>
+<nav id="main-nav" class="navigation container mv mv3" aria-label="Каталог меблів" data-mv>
+  <ul class="mv__row">
+    <% menuCategories.forEach((top, i) => { %>
+    <li class="mv__item" data-mv-item>
+      <a class="mv__link" href="<%= top.href %>"><%= top.name %></a>
+      <% if (top.children.length) { %>
+      <button class="mv__toggle" type="button" aria-expanded="false" aria-controls="mv3-panel-<%= i %>" aria-label="Підкатегорії: <%= top.name %>" data-mv-trigger><i data-lucide="chevron-down"></i></button>
+      <div class="mv3__bar" id="mv3-panel-<%= i %>" hidden data-mv-panel>
+        <div class="container mv3__inner">
+          <span class="mv3__label"><%= top.name %>:</span>
+          <% top.children.forEach((child) => { %>
+          <a class="mv3__pill" href="<%= child.href %>"><%= child.name %> <small><%= child.count %></small></a>
+          <% if (child.children.length) { %><span class="mv3__series"><% child.children.forEach((series) => { %><a href="<%= series.href %>"><%= series.name %></a><% }) %></span><% } %>
+          <% }) %>
+          <a class="mv3__all" href="<%= top.href %>">Усі <i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <a class="mv__accent" href="/catalog-1.html">Усі меблі <i data-lucide="arrow-up-right"></i></a>
+  <%- include('mobile.ejs', { menuCategories }) %>
+</nav>
