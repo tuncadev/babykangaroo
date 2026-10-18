@@ -22,11 +22,11 @@ function fromAddress(account: CheckoutAccount, address: AccountAddress | undefin
   return { ...current, email: current.email || account.email, delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment };
 }
 /** Which Nova Poshta points the cart's parcel allows (shown above the branch list and in the order summary). */
-function ParcelNotice({ parcel }: { parcel: CartParcel }) {
+function ParcelNotice({ parcel, courier }: { parcel: CartParcel; courier: boolean }) {
   const kg = (value: number) => value.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
   return <div className="checkout-notice checkout-notice--info" role="note"><Icon name="package" /><div>
     <strong>Посилка: {packages(parcel.boxes, parcel.weight)}</strong>
-    Найважче місце {kg(parcel.place)} кг — показуємо лише відділення, які приймають таку посилку{parcel.locker ? '.' : '; поштомати не підходять.'}
+    Найважче місце {kg(parcel.place)} кг{courier ? ' — кур’єр Нової пошти привезе всі місця до дверей.' : ` — показуємо лише відділення, які приймають таку посилку${parcel.locker ? '.' : '; поштомати не підходять.'}`}
   </div></div>;
 }
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
@@ -125,8 +125,9 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
             {courier
-              ? <div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доплата за кур’єрську доставку</strong>Доставку оплачуємо ми. За доставку кур’єром до дверей Нова пошта бере доплату за своїми тарифами — її сплачуєте під час отримання.</div></div>
-              : parcel ? <ParcelNotice parcel={parcel} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
+              ? <><div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доплата за кур’єрську доставку</strong>Доставку оплачуємо ми. За доставку кур’єром до дверей Нова пошта бере доплату за своїми тарифами — її сплачуєте під час отримання.</div></div>
+                {parcel && <ParcelNotice parcel={parcel} courier />}</>
+              : parcel ? <ParcelNotice parcel={parcel} courier={false} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
@@ -138,7 +139,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
       </form>
       <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ" courier={courier}>
         <div className="checkout-summary-promise"><span><Icon name="map-pin" /></span><div><strong>{courier ? 'Кур’єрська доставка' : 'Відділення Нової пошти'}</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
-        {parcel && !courier && <ParcelNotice parcel={parcel} />}
+        {parcel && <ParcelNotice parcel={parcel} courier={courier} />}
         <p className="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
       </CheckoutSummary>
     </div>
