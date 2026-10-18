@@ -1,0 +1,51 @@
+<%# Example 2 «Майстер»: four steps with progress; each step is validated before the next. %>
+<section class="cv2" data-contact data-cv2>
+  <div class="container cv2__wrap">
+    <%- include('hero.ejs', { modifier: 'center', intro: 'Чотири короткі кроки. Поля залежать від теми — нічого зайвого.' }) %>
+    <form class="cf-form cv2__card" data-cf-form action="#" method="post" aria-labelledby="cv2-step-title">
+      <ol class="cv2__progress" aria-label="Кроки">
+        <li data-cv2-dot aria-current="step"><span>1</span>Тема</li>
+        <li data-cv2-dot><span>2</span>Деталі</li>
+        <li data-cv2-dot><span>3</span>Контакти</li>
+        <li data-cv2-dot><span>4</span>Перевірка</li>
+      </ol>
+      <p class="cv2__status" aria-live="polite" data-cv2-status>Крок 1 з 4</p>
+      <%- include('summary.ejs') %>
+      <div class="cv2__step" data-cv2-step>
+        <h2 id="cv2-step-title" tabindex="-1" data-cv2-title>Що вас цікавить?</h2>
+        <fieldset class="cf-field cf-field--group" data-cf-group data-required data-error-required="Оберіть тему звернення." aria-describedby="cf-reason-error">
+          <legend class="sr-only">Тема звернення</legend>
+          <div class="cv2__list">
+            <% contactReasons.forEach((reason) => { %>
+            <label class="cv2__item"><input type="radio" name="reason" value="<%= reason.id %>" data-reason-input /><i data-lucide="<%= reason.icon %>"></i><span><b><%= reason.label %></b><small><%= reason.short %></small></span><i data-lucide="chevron-right"></i></label>
+            <% }) %>
+          </div>
+          <p class="cf-error" id="cf-reason-error" hidden></p>
+        </fieldset>
+      </div>
+      <div class="cv2__step" data-cv2-step hidden>
+        <h2 tabindex="-1" data-cv2-title><span data-reason-label></span></h2>
+        <p class="cf-note cf-note--info" data-reason-hint></p>
+        <%- include('reason-fields.ejs') %>
+        <div class="cf-grid"><%- include('message.ejs') %><%- include('attachments.ejs') %></div>
+      </div>
+      <div class="cv2__step" data-cv2-step hidden>
+        <h2 tabindex="-1" data-cv2-title>Як з вами звʼязатися?</h2>
+        <%- include('contact-fields.ejs') %>
+      </div>
+      <div class="cv2__step" data-cv2-step hidden>
+        <h2 tabindex="-1" data-cv2-title>Перевірте звернення</h2>
+        <dl class="cf-review" data-cv2-review></dl>
+        <button type="button" class="cv2__edit" data-cv2-goto="0"><i data-lucide="pencil"></i> Змінити тему</button>
+        <div class="cf-grid"><%- include('consent.ejs') %></div>
+      </div>
+      <div class="cv2__nav">
+        <button type="button" class="button button-outline" data-cv2-back hidden><i data-lucide="arrow-left"></i> Назад</button>
+        <button type="button" class="button button-dark" data-cv2-next>Далі <i data-lucide="arrow-right"></i></button>
+        <button type="submit" class="button button-primary" data-cv2-submit hidden>Надіслати <i data-lucide="send"></i></button>
+      </div>
+    </form>
+    <%- include('success.ejs') %>
+    <div class="cv2__direct"><span>Швидше голосом?</span><%- include('shop-contacts.ejs', { compact: true }) %></div>
+  </div>
+</section>

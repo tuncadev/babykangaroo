@@ -1,0 +1,49 @@
+<%# Example 5 «Спершу відповідь»: pick a reason, read the short answers, open the form only if still needed. %>
+<section class="cv5" data-contact data-cv5>
+  <div class="cv5__top">
+    <div class="container cv5__top-inner">
+      <%- include('hero.ejs', { modifier: 'center', title: 'Чим допомогти?', intro: 'Оберіть тему — покажемо короткі відповіді. Не знайшли свою? Напишіть нам.' }) %>
+    </div>
+  </div>
+  <div class="container cv5__wrap">
+    <form class="cf-form" data-cf-form action="#" method="post">
+      <div class="cf-field cv5__select">
+        <label for="cv5-reason">Тема звернення <span class="cf-req" aria-hidden="true">*</span></label>
+        <select id="cv5-reason" name="reason" required data-reason-input aria-describedby="cf-reason-error" data-error-required="Оберіть тему звернення.">
+          <option value="">Оберіть тему…</option>
+          <% contactReasons.forEach((reason) => { %><option value="<%= reason.id %>"><%= reason.label %></option><% }) %>
+        </select>
+        <p class="cf-error" id="cf-reason-error" hidden></p>
+      </div>
+      <div class="cv5__shortcuts" data-reason-panel="none">
+        <% contactReasons.forEach((reason) => { %><button type="button" data-cv5-pick="<%= reason.id %>"><i data-lucide="<%= reason.icon %>"></i><%= reason.label %></button><% }) %>
+      </div>
+      <% contactReasons.forEach((reason) => { %>
+      <div class="cv5__answers" data-reason-panel="<%= reason.id %>" hidden>
+        <% if (reason.faq.length) { %>
+        <h2>Можливо, відповідь уже тут</h2>
+        <div class="cv5__cards"><% reason.faq.forEach((item) => { %><article><h3><%= item.q %></h3><p><%= item.a %></p></article><% }) %></div>
+        <% } %>
+        <% if (reason.links) { %><p class="cf-prepare__links"><% reason.links.forEach((link) => { %><a class="text-link" href="<%= link.href %>"><%= link.label %> <i data-lucide="arrow-up-right"></i></a><% }) %></p><% } %>
+      </div>
+      <% }) %>
+      <div class="cv5__cta" data-cv5-cta hidden>
+        <p>Не знайшли відповіді?</p>
+        <button type="button" class="button button-dark" aria-expanded="false" aria-controls="cv5-rest" data-cv5-open>Написати нам <i data-lucide="message-circle"></i></button>
+        <a class="button button-outline" href="<%= shopContacts.phoneHref %>">Подзвонити <i data-lucide="phone"></i></a>
+      </div>
+      <div class="cv5__rest" id="cv5-rest" data-cv5-rest hidden>
+        <h2 tabindex="-1" data-cv5-rest-title>Ваше звернення: <span data-reason-label></span></h2>
+        <p class="cf-note cf-note--info" data-reason-hint></p>
+        <%- include('summary.ejs') %>
+        <%- include('reason-fields.ejs') %>
+        <div class="cf-grid"><%- include('message.ejs') %><%- include('attachments.ejs') %></div>
+        <%- include('contact-fields.ejs') %>
+        <div class="cf-grid"><%- include('consent.ejs') %></div>
+        <button class="button button-primary" type="submit">Надіслати <i data-lucide="send"></i></button>
+      </div>
+    </form>
+    <%- include('success.ejs') %>
+    <div class="cv5__strip"><%- include('shop-contacts.ejs', { compact: true }) %></div>
+  </div>
+</section>

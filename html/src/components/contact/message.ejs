@@ -1,0 +1,7 @@
+<%# Shared message box; its label, placeholder and requirement follow the reason (data-message-* on the reason fieldset). %>
+<div class="cf-field cf-field--wide cf-message" data-cf-message>
+  <label for="cf-message"><span data-cf-message-label>Повідомлення</span> <span class="cf-req" aria-hidden="true" data-cf-message-req>*</span></label>
+  <textarea id="cf-message" name="message" rows="5" maxlength="2000" required data-minlength="10" aria-describedby="cf-message-count cf-message-error" data-error-required="Напишіть кілька слів про ваше питання." data-error-min="Опишіть трохи детальніше — щонайменше 10 символів."></textarea>
+  <small class="cf-hint cf-count" id="cf-message-count" data-cf-count>0 / 2000</small>
+  <p class="cf-error" id="cf-message-error" hidden></p>
+</div>

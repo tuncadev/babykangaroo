@@ -1,0 +1,9 @@
+<%# Demonstration success state: nothing is sent yet; the request number is generated in the browser. %>
+<section class="cf-success" data-cf-success hidden aria-labelledby="cf-success-title">
+  <span class="cf-success__icon"><i data-lucide="circle-check"></i></span>
+  <h2 id="cf-success-title" tabindex="-1">Дякуємо, звернення прийнято</h2>
+  <p>Номер звернення <b data-cf-ticket>BK-0000</b>. Відповімо <span data-cf-success-channel>дзвінком</span> у робочі години: <%= shopContacts.hours %>.</p>
+  <dl class="cf-review" data-cf-success-summary></dl>
+  <p class="cf-demo-note">Демонстрація: форма поки нічого не надсилає.</p>
+  <button type="button" class="button button-outline" data-cf-again>Надіслати ще одне звернення <i data-lucide="rotate-ccw"></i></button>
+</section>

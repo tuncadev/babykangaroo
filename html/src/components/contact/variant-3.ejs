@@ -1,0 +1,52 @@
+<%# Example 3 «Розмова»: the form as a chat; quick replies pick the reason, next questions appear in turn. %>
+<section class="cv3" data-contact data-cv3>
+  <div class="container cv3__wrap">
+    <%- include('hero.ejs', { modifier: 'center', title: 'Напишіть нам', intro: 'Відповідайте на кілька питань — як у месенджері.' }) %>
+    <form class="cf-form cv3__thread" data-cf-form action="#" method="post">
+      <%- include('summary.ejs') %>
+      <div class="cv3__row cv3__row--shop">
+        <span class="cv3__avatar" aria-hidden="true">BK</span>
+        <div class="cv3__bubble">
+          <p>Вітаємо! Я передам ваше питання команді BabyKangaroo. З чим допомогти?</p>
+        </div>
+      </div>
+      <fieldset class="cf-field cf-field--group cv3__replies" data-cf-group data-required data-error-required="Оберіть тему звернення." aria-describedby="cf-reason-error">
+        <legend class="sr-only">Тема звернення</legend>
+        <div class="cv3__chips">
+          <% contactReasons.forEach((reason) => { %>
+          <label class="cv3__chip"><input type="radio" name="reason" value="<%= reason.id %>" data-reason-input /><i data-lucide="<%= reason.icon %>"></i><%= reason.label %></label>
+          <% }) %>
+        </div>
+        <p class="cf-error" id="cf-reason-error" hidden></p>
+      </fieldset>
+      <div class="cv3__stage" data-cv3-stage="details" hidden>
+        <div class="cv3__row cv3__row--me"><div class="cv3__bubble cv3__bubble--me" data-reason-label></div></div>
+        <div class="cv3__row cv3__row--shop">
+          <span class="cv3__avatar" aria-hidden="true">BK</span>
+          <div class="cv3__bubble"><p data-reason-hint></p></div>
+        </div>
+        <div class="cv3__card">
+          <%- include('reason-fields.ejs') %>
+          <div class="cf-grid"><%- include('message.ejs') %><%- include('attachments.ejs') %></div>
+          <button type="button" class="button button-dark cv3__continue" data-cv3-continue>Далі <i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+      <div class="cv3__stage" data-cv3-stage="contact" hidden>
+        <div class="cv3__row cv3__row--shop">
+          <span class="cv3__avatar" aria-hidden="true">BK</span>
+          <div class="cv3__bubble"><p tabindex="-1" data-cv3-contact-title>Дякую! Як до вас звертатися і куди відповісти?</p></div>
+        </div>
+        <div class="cv3__card">
+          <%- include('contact-fields.ejs') %>
+          <div class="cf-grid"><%- include('consent.ejs') %></div>
+        </div>
+        <div class="cv3__composer">
+          <span>Перевірте відповіді вище й надішліть.</span>
+          <button class="button button-primary" type="submit">Надіслати <i data-lucide="send"></i></button>
+        </div>
+      </div>
+    </form>
+    <%- include('success.ejs') %>
+    <p class="cv3__footnote">Або напряму: <a href="<%= shopContacts.phoneHref %>"><%= shopContacts.phone %></a> · <a href="mailto:<%= shopContacts.email %>"><%= shopContacts.email %></a> · <%= shopContacts.hours %></p>
+  </div>
+</section>

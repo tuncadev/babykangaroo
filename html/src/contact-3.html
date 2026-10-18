@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eaf5fc" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Звʼяжіться з BabyKangaroo: питання про товар, замовлення, доставку, повернення чи співпрацю." />
+    <title>Звʼяжіться з нами — приклад 3 — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/contact-pages.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main">
+      <%- include('components/contact/variant-3.ejs', { contactReasons, contactChannels, shopContacts }) %>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <%- include('components/contact/switcher.ejs', { contactVariants, current: 3 }) %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>
