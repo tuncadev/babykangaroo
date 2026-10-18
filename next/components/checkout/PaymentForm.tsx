@@ -26,7 +26,8 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
   useEffect(() => { setDetails(loadDetails()); setLoaded(true); }, []);
   const method = methods.find((item) => item.id === selected);
   const ready = !!details && !invalidFields(details).length;
-  const total = cart ? currency(cart.total, cart.currency, cart.minorUnit) : '';
+  const fee = cart && details?.delivery === 'courier' ? cart.courierFee * 10 ** cart.minorUnit : 0;
+  const total = cart ? currency(String(Number(cart.total) + fee), cart.currency, cart.minorUnit) : '';
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!terms) { setStatus('Підтвердьте згоду з умовами оформлення замовлення.'); return; }

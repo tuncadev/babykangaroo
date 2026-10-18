@@ -408,6 +408,11 @@
   background: var(--ice);
   flex-shrink: 0;
 }
+.delivery-method-logo {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
 .delivery-method-icon--red,
 .payment-method-icon--red {
   background: #fde3e3;

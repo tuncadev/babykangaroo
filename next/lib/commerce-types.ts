@@ -12,6 +12,8 @@ export type Cart = {
   currency: string; minorUnit: number; needsShipping: boolean;
   /** The cart as one Nova Poshta shipment (babykangaroo-packaging): kg in total, heaviest box, fits a parcel locker. */
   parcel: CartParcel | null;
+  /** Door-delivery fee in whole hryvnias (Nova Poshta tariff by the parcel's weight), added to the order for the courier. */
+  courierFee: number;
 };
 export type CartParcel = { weight: number; place: number; boxes: number; locker: boolean; complete: boolean };
 export type CartAction = { action: 'add'; id: number; quantity: number; variation: { attribute: string; value: string }[]; addons?: string[]; source?: Record<string, string> }

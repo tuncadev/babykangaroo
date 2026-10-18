@@ -13,11 +13,13 @@ export function packages(boxes: number, weight: number) {
   const word = last === 1 && lastTwo !== 11 ? 'місце' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'місця' : 'місць';
   return `${boxes} ${word} · ${weight.toLocaleString('uk-UA', { maximumFractionDigits: 1 })} кг`;
 }
-/** Order aside of the delivery and payment steps, from the live WooCommerce cart. Courier delivery adds Nova Poshta's surcharge, paid on receipt. */
+/** Order aside of the delivery and payment steps, from the live WooCommerce cart. Door delivery adds the courier fee to the total. */
 export default function CheckoutSummary({ eyebrow, className = '', courier = false, children }: { eyebrow: string; className?: string; courier?: boolean; children?: ReactNode }) {
   const { cart } = useCommerce();
   const money = (value: string) => cart ? currency(value, cart.currency, cart.minorUnit) : '—';
-  const shipping = cart?.shipping && Number(cart.shipping) > 0 ? money(cart.shipping) : courier ? 'Безкоштовно + доплата НП за кур’єра' : 'Безкоштовно';
+  // The door-delivery fee is added to the order on placement (babykangaroo-nova-poshta CourierFee).
+  const fee = courier && cart ? cart.courierFee * 10 ** cart.minorUnit : 0;
+  const shipping = cart?.shipping && Number(cart.shipping) > 0 ? money(cart.shipping) : fee ? money(String(fee)) : 'Безкоштовно';
   return <aside className={`checkout-summary ${className}`.trim()}>
     <div className="checkout-summary-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{count(cart?.itemCount ?? 0)}</h2></div><Link href="/cart">Редагувати</Link></div>
     <div className="checkout-summary-items">{cart?.items.map((item) => <article className="checkout-summary-item" key={item.key}>
@@ -29,7 +31,7 @@ export default function CheckoutSummary({ eyebrow, className = '', courier = fal
       <div><dt>Разом</dt><dd>{cart ? money(cart.subtotal) : '—'}</dd></div>
       {cart && Number(cart.discount) > 0 && <div><dt>Знижка</dt><dd>−{money(cart.discount)}</dd></div>}
       <div><dt>Доставка</dt><dd>{shipping}</dd></div>
-      <div><dt>До сплати</dt><dd>{cart ? money(cart.total) : '—'}</dd></div>
+      <div><dt>До сплати</dt><dd>{cart ? money(String(Number(cart.total) + fee)) : '—'}</dd></div>
     </dl>
     {children}
   </aside>;
