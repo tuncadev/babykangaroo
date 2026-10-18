@@ -36,6 +36,7 @@ export function cartView(data: Record<string, any>): Cart {
     discount: totals.total_discount, shipping: data.has_calculated_shipping ? totals.total_shipping : null, tax: totals.total_tax,
     currency: totals.currency_code, minorUnit: totals.currency_minor_unit, needsShipping: data.needs_shipping,
     parcel: parcelView(data.extensions?.['babykangaroo-packaging']),
+    courierFee: Math.max(0, Number(data.extensions?.['babykangaroo-nova-poshta']?.courierFee) || 0),
   };
 }
 function parcelView(parcel: Record<string, unknown> | undefined): Cart['parcel'] {

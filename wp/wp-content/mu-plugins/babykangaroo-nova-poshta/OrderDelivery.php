@@ -15,7 +15,7 @@ final class OrderDelivery
 {
     private const METHOD = 'nova_poshta_shipping';
 
-    public function __construct(private readonly Directory $directory)
+    public function __construct(private readonly Directory $directory, private readonly CourierFee $courierFee)
     {
     }
 
@@ -75,5 +75,6 @@ final class OrderDelivery
             }
         }
         $order->update_meta_data('wcus_data_version', '3');
+        $this->courierFee->apply($order, $courier);
     }
 }

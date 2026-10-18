@@ -83,9 +83,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   };
   if (cartReady && cart && !cart.items.length) return <section className="section delivery-content container"><p className="checkout-review-missing">У кошику немає товарів. <Link href="/catalog">Перейдіть до каталогу</Link>.</p></section>;
   const courier = details.delivery === 'courier';
-  const method = (value: 'branch' | 'courier', icon: string, title: string, price: string, red = false) => <label className={`delivery-method${details.delivery === value ? ' is-selected' : ''}`}>
+  const courierFee = cart?.courierFee ? `${cart.courierFee.toLocaleString('uk-UA')} грн` : '200 грн';
+  const method = (value: 'branch' | 'courier', title: string, price: string) => <label className={`delivery-method${details.delivery === value ? ' is-selected' : ''}`}>
     <input type="radio" name="delivery" value={value} checked={details.delivery === value} onChange={() => set('delivery', value)} /><span className="delivery-method-radio" />
-    <span className={`delivery-method-icon${red ? ' delivery-method-icon--red' : ''}`}><Icon name={icon} /></span>
+    <img className="delivery-method-logo" src="/icons/nova-poshta.png" alt="Нова пошта" width={38} height={38} />
     <span className="delivery-method-copy"><strong>{title}</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>{price}</strong>
   </label>;
   return <section className="section delivery-content container">
@@ -106,8 +107,8 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
             {account.addresses.map((address) => <button key={address.id} type="button" className={chosen === address.id ? 'is-active' : ''} aria-pressed={chosen === address.id} onClick={() => choose(address)}>{address.label}{address.isDefault && <b>основна</b>}</button>)}
           </div>}
           <div className="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
-            {method('branch', 'store', 'Відділення або поштомат', 'Безкоштовно')}
-            {method('courier', 'truck', 'Кур’єр за адресою', 'Безкоштовно + доплата НП', true)}
+            {method('branch', 'Відділення', 'Безкоштовно')}
+            {method('courier', 'Кур’єр за адресою', courierFee)}
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
@@ -125,7 +126,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
             {courier
-              ? <><div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доплата за кур’єрську доставку</strong>Доставку оплачуємо ми. За доставку кур’єром до дверей Нова пошта бере доплату за своїми тарифами — її сплачуєте під час отримання.</div></div>
+              ? <><div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доставка кур’єром до дверей — {courierFee}</strong>Додаємо до суми замовлення: тариф Нової пошти за вагою посилки. Доставка у відділення — безкоштовна.</div></div>
                 {parcel && <ParcelNotice parcel={parcel} courier />}</>
               : parcel ? <ParcelNotice parcel={parcel} courier={false} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
