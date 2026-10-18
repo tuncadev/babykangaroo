@@ -10,7 +10,7 @@ import { clearDetails, loadDetails } from './checkout-storage';
 const look = { online: ['credit-card', ''], receipt: ['wallet', ' payment-method-icon--red'], bank: ['landmark', ' payment-method-icon--navy'], other: ['credit-card', ''] } as const;
 const panels = {
   online: ['shield-check', 'Захищена оплата на сторінці платіжного сервісу', 'Після підтвердження ми перенаправимо вас до сертифікованого платіжного партнера. BabyKangaroo не зберігає реквізити картки.'],
-  receipt: ['store', 'Оплата при отриманні замовлення', 'Сплатіть замовлення карткою або готівкою після огляду меблів у відділенні Нової пошти.'],
+  receipt: ['store', 'Оплата при отриманні замовлення', 'Сплатіть замовлення карткою або готівкою після огляду меблів у відділенні Нової пошти. Нова пошта бере комісію за грошовий переказ (накладений платіж) за своїми тарифами — її сплачує отримувач.'],
   bank: ['landmark', 'Оплата за реквізитами після оформлення', 'Реквізити для переказу з’являться одразу після підтвердження замовлення.'],
   other: ['shield-check', 'Оплата після оформлення', 'Ми зв’яжемося з вами, щоб підтвердити замовлення та оплату.'],
 } as const;
@@ -51,7 +51,7 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
             <input type="radio" name="paymentMethod" value={item.id} checked={item.id === selected} onChange={() => setSelected(item.id)} /><span className="payment-method-radio" />
             <span className={`payment-method-icon${look[item.kind][1]}`}><Icon name={look[item.kind][0]} /></span>
             <span className="payment-method-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
-            {item.test ? <span className="payment-method-tag">Тестовий режим</span> : item.kind === 'receipt' ? <span className="payment-method-tag">Без комісії</span> : item.kind === 'bank' ? <span className="payment-method-tag payment-method-tag--navy">IBAN</span> : null}
+            {item.test ? <span className="payment-method-tag">Тестовий режим</span> : item.kind === 'receipt' ? <span className="payment-method-tag">Комісія НП</span> : item.kind === 'bank' ? <span className="payment-method-tag payment-method-tag--navy">IBAN</span> : null}
           </label>)}</div> : <p className="checkout-review-missing">Оплата на сайті тимчасово недоступна. Зателефонуйте нам, і ми оформимо замовлення.</p>}
           {method && <div className="payment-panel"><span className="payment-panel-shield"><Icon name={panel[0]} /></span><div><strong>{panel[1]}</strong><p>{panel[2]}</p></div></div>}
         </section>
@@ -66,7 +66,7 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
         <div className="checkout-form-actions"><Link href="/checkout">← Повернутися до доставки</Link><button className="button button-dark" type="submit" disabled={busy || !ready || !method}><span>{busy ? 'Зачекайте…' : method?.kind === 'online' ? `Сплатити ${total}` : 'Підтвердити замовлення'}</span> <Icon name="lock" /></button></div>
         <p className={`checkout-form-status${status ? ' is-error' : ''}`} aria-live="polite">{status}</p>
       </form>
-      <CheckoutSummary eyebrow="ФІНАЛЬНА ПЕРЕВІРКА" className="payment-summary">
+      <CheckoutSummary eyebrow="ФІНАЛЬНА ПЕРЕВІРКА" className="payment-summary" courier={details?.delivery === 'courier'}>
         <div className="checkout-summary-secure"><span><Icon name="shield-check" /></span><div><strong>Безпечне оформлення</strong><small>Дані захищені під час передавання</small></div></div>
       </CheckoutSummary>
     </div>

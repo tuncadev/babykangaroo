@@ -7,11 +7,11 @@ function count(quantity: number) {
   const last = quantity % 10, lastTwo = quantity % 100;
   return `${quantity} ${last === 1 && lastTwo !== 11 ? 'товар' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'товари' : 'товарів'}`;
 }
-/** Order aside of the delivery and payment steps, from the live WooCommerce cart. */
-export default function CheckoutSummary({ eyebrow, className = '', children }: { eyebrow: string; className?: string; children?: ReactNode }) {
+/** Order aside of the delivery and payment steps, from the live WooCommerce cart. Courier delivery is paid to Nova Poshta on receipt. */
+export default function CheckoutSummary({ eyebrow, className = '', courier = false, children }: { eyebrow: string; className?: string; courier?: boolean; children?: ReactNode }) {
   const { cart } = useCommerce();
   const money = (value: string) => cart ? currency(value, cart.currency, cart.minorUnit) : '—';
-  const shipping = cart?.shipping && Number(cart.shipping) > 0 ? money(cart.shipping) : 'Безкоштовно';
+  const shipping = cart?.shipping && Number(cart.shipping) > 0 ? money(cart.shipping) : courier ? 'За тарифами НП, при отриманні' : 'Безкоштовно';
   return <aside className={`checkout-summary ${className}`.trim()}>
     <div className="checkout-summary-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{count(cart?.itemCount ?? 0)}</h2></div><Link href="/cart">Редагувати</Link></div>
     <div className="checkout-summary-items">{cart?.items.map((item) => <article className="checkout-summary-item" key={item.key}>
