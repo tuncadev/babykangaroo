@@ -132,43 +132,82 @@ JSON
   done
 }
 
-smoke_test_next() { # Start the new release on a private port and render real pages before switching.
-  local port status path
-  port=$(( 40000 + RANDOM % 9000 ))
-  SMOKE_BODY="$(mktemp)"
-  (cd "$RELEASE_ROOT" && PORT="$port" HOSTNAME=127.0.0.1 NODE_ENV=production \
-    exec "$NODE" --max-old-space-size=512 server.js) >"$STATE_ROOT/next-$SHA.smoke.log" 2>&1 &
+# The shared host SIGKILLs the test server now and then (one LVE limit for the live store and the other sites on
+# the account). A kill gets a fresh test server with a smaller heap; regenerated pages stay on disk in the release,
+# so each attempt continues where the last stopped. Any other failure ends the release before the switch.
+readonly SMOKE_ATTEMPTS=3
+readonly SMOKE_HEAP_MB=384
+
+start_smoke_server() {
+  SMOKE_PORT=$(( 40000 + RANDOM % 9000 ))
+  echo "--- attempt $1 on port $SMOKE_PORT, $(date '+%F %T')" >>"$SMOKE_LOG"
+  (cd "$RELEASE_ROOT" && PORT="$SMOKE_PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
+    exec "$NODE" --max-old-space-size="$SMOKE_HEAP_MB" server.js) >>"$SMOKE_LOG" 2>&1 &
   SMOKE_PID=$!
-  # EXIT (not RETURN) so the test server also stops when a check fails.
-  trap 'kill "$SMOKE_PID" 2>/dev/null || true; rm -f "$SMOKE_BODY"' EXIT
-  local pid="$SMOKE_PID" body="$SMOKE_BODY"
+}
+
+smoke_server_alive() { # False only when the host killed it; a release that exits by itself fails here.
+  local code=0
+  kill -0 "$SMOKE_PID" 2>/dev/null && return 0
+  wait "$SMOKE_PID" || code=$?
+  echo "--- test server ended with status $code" >>"$SMOKE_LOG"
+  (( code > 128 )) || fail "new release exited with status $code (see next-$SHA.smoke.log)"
+  return 1
+}
+
+smoke_attempt() { # Returns 1 when the host killed the test server; real failures exit through fail.
+  local port="$SMOKE_PORT" body="$SMOKE_BODY" status path tries
   for _ in $(seq 1 60); do
     curl --silent --max-time 2 --output /dev/null "http://127.0.0.1:$port/robots.txt" && break
-    kill -0 "$pid" 2>/dev/null || fail "new release exited during startup (see next-$SHA.smoke.log)"
+    smoke_server_alive || return 1
     sleep 1
   done
   for path in / /catalog /cart; do
-    status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path")"
-    [[ "$status" == 200 ]] || fail "smoke test $path returned $status"
+    status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path" || true)"
+    if [[ "$status" != 200 ]]; then
+      sleep 1
+      smoke_server_alive || return 1
+      fail "smoke test $path returned $status"
+    fi
     if grep -q -i -E 'Application error: a server-side exception|Internal Server Error' "$body"; then
       fail "smoke test $path rendered an error page"
     fi
   done
   # Static pages (ISR) are built without data (next/lib/build-phase.ts) and marked bk-build. Request each one
   # until the release has regenerated it from production WordPress, so no visitor ever gets a build shell.
-  # A build page counts as fresh for its first 60 s, so the first pass can take about a minute.
-  local tries
+  # A build page counts as fresh for its first 60 s, so the first pass can take about a minute. One page at a
+  # time with a pause between pages keeps the test server's memory low.
   for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info; do
     for tries in $(seq 1 60); do
-      kill -0 "$pid" 2>/dev/null || fail "new release stopped during the static page warm-up (see next-$SHA.smoke.log)"
+      smoke_server_alive || return 1
       # A failed request (status 000) is retried instead of ending the script under set -e.
       status="$(curl --silent --max-time 60 --output "$body" --write-out '%{http_code}' "http://127.0.0.1:$port$path" || true)"
       [[ "$status" == 200 ]] && ! grep -q 'name="bk-build"' "$body" && break
       (( tries == 60 )) && fail "static page $path was not regenerated from production (status $status)"
       sleep 3
     done
+    sleep 2
   done
-  kill "$pid" 2>/dev/null || true
+}
+
+smoke_test_next() { # Start the new release on a private port and render real pages before switching.
+  local attempt
+  SMOKE_LOG="$STATE_ROOT/next-$SHA.smoke.log"
+  : >"$SMOKE_LOG"
+  SMOKE_BODY="$(mktemp)"
+  SMOKE_PID=""
+  # EXIT (not RETURN) so the test server also stops when a check fails; SMOKE_PID is read when the trap runs.
+  trap '[[ -n "$SMOKE_PID" ]] && kill "$SMOKE_PID" 2>/dev/null; rm -f "$SMOKE_BODY"' EXIT
+  for attempt in $(seq 1 "$SMOKE_ATTEMPTS"); do
+    start_smoke_server "$attempt"
+    if smoke_attempt; then
+      kill "$SMOKE_PID" 2>/dev/null || true
+      return 0
+    fi
+    echo "release: the host killed the test server (attempt $attempt of $SMOKE_ATTEMPTS); the live site is unchanged" >&2
+    sleep 15
+  done
+  fail "the host killed the test server $SMOKE_ATTEMPTS times; the live site is unchanged, re-run activate later"
 }
 
 verify_wp() { # Syntax-check every PHP file and require the built asset manifest.
