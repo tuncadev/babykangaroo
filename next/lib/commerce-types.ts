@@ -10,7 +10,10 @@ export type Cart = {
   items: CartItem[]; itemCount: number;
   total: string; subtotal: string; discount: string; shipping: string | null; tax: string;
   currency: string; minorUnit: number; needsShipping: boolean;
+  /** The cart as one Nova Poshta shipment (babykangaroo-packaging): kg in total, heaviest box, fits a parcel locker. */
+  parcel: CartParcel | null;
 };
+export type CartParcel = { weight: number; place: number; boxes: number; locker: boolean; complete: boolean };
 export type CartAction = { action: 'add'; id: number; quantity: number; variation: { attribute: string; value: string }[]; addons?: string[]; source?: Record<string, string> }
   | { action: 'update'; key: string; quantity: number }
   | { action: 'remove'; key: string }

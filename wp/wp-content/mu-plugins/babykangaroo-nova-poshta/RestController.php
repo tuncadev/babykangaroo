@@ -6,7 +6,8 @@ defined('ABSPATH') || exit;
 
 /**
  * GET babykangaroo/v1/nova-poshta/cities?query=       up to 15 cities
- * GET babykangaroo/v1/nova-poshta/branches?city=&query=&page=   branches and parcel lockers, 20 per page
+ * GET babykangaroo/v1/nova-poshta/branches?city=&query=&page=[&weight=&place=&locker=1]
+ *     branches and parcel lockers, 20 per page; with a parcel (kg total, heaviest box, fits a locker) only those that take it
  */
 final class RestController
 {
@@ -35,7 +36,11 @@ final class RestController
             return new \WP_Error('city_required', 'Спочатку оберіть місто.', ['status' => 400]);
         }
         $page = min(100, max(1, (int) $request->get_param('page')));
-        return $this->cached($this->directory->branches($city, trim(mb_substr((string) $request->get_param('query'), 0, 60)), $page));
+        // Optional parcel from the storefront's cart; the order is checked again on placement (OrderDelivery).
+        $weight = min(5000.0, max(0.0, (float) $request->get_param('weight')));
+        $parcel = $weight > 0 ? ['weight' => $weight, 'place' => min($weight, max(0.0, (float) ($request->get_param('place') ?? $weight))),
+                                 'locker' => $request->get_param('locker') === '1'] : null;
+        return $this->cached($this->directory->branches($city, trim(mb_substr((string) $request->get_param('query'), 0, 60)), $page, $parcel));
     }
 
     /** @param array<string, mixed> $data */

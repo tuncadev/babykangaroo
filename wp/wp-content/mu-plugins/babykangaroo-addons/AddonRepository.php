@@ -42,6 +42,23 @@ final class AddonRepository
         return $offered;
     }
 
+    /** The price entry of one add-on that applies to this product/variation (its `when` matches), or null. */
+    public function entry(\WC_Product $product, string $id): ?array
+    {
+        $attributes = $this->attributes($product);
+        foreach ($this->forProduct($product) as $addon) {
+            if ($addon['id'] !== $id) {
+                continue;
+            }
+            foreach ($addon['prices'] ?? [] as $entry) {
+                if ($this->matches((array) ($entry['when'] ?? []), $attributes)) {
+                    return $entry;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Variation attributes as display name => value (custom attributes). */
     public function attributes(\WC_Product $product): array
     {

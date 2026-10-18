@@ -332,6 +332,20 @@
   font-size: 12px;
 }
 
+/* Information notice (the cart's parcel and which Nova Poshta points take it). */
+.checkout-notice--info {
+  border-color: #c9dbe8;
+  border-left-color: var(--navy);
+  background: var(--ice);
+  color: var(--ink);
+}
+.checkout-notice--info svg {
+  color: var(--navy);
+}
+.checkout-summary .checkout-notice {
+  margin-top: 16px;
+}
+
 /* Delivery / payment method radio cards */
 .delivery-methods,
 .payment-methods {
