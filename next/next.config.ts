@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     // Font files are replaced under a new name, never edited in place.
     { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+    { source: '/icons/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
   ],
   output: "standalone",
   poweredByHeader: false,
