@@ -65,6 +65,8 @@
 !/wp/wp-content/mu-plugins/babykangaroo-transliteration.php
 !/wp/wp-content/mu-plugins/babykangaroo-business.php
 !/wp/wp-content/mu-plugins/babykangaroo-business/
+!/wp/wp-content/mu-plugins/babykangaroo-packaging.php
+!/wp/wp-content/mu-plugins/babykangaroo-packaging/
 
 # Migration implementation is source; migration plans and receipts are not.
 /scripts/categories/plan.json
