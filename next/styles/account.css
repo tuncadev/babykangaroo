@@ -717,7 +717,7 @@
   color: white;
 }
 .account-chips button.is-active b {
-  color: var(--coral);
+  color: rgba(255, 255, 255, 0.82);
 }
 .account-order-list {
   display: flex;

@@ -71,10 +71,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   };
   if (cartReady && cart && !cart.items.length) return <section className="section delivery-content container"><p className="checkout-review-missing">У кошику немає товарів. <Link href="/catalog">Перейдіть до каталогу</Link>.</p></section>;
   const courier = details.delivery === 'courier';
-  const method = (value: 'branch' | 'courier', icon: string, title: string, red = false) => <label className={`delivery-method${details.delivery === value ? ' is-selected' : ''}`}>
+  const method = (value: 'branch' | 'courier', icon: string, title: string, price: string, red = false) => <label className={`delivery-method${details.delivery === value ? ' is-selected' : ''}`}>
     <input type="radio" name="delivery" value={value} checked={details.delivery === value} onChange={() => set('delivery', value)} /><span className="delivery-method-radio" />
     <span className={`delivery-method-icon${red ? ' delivery-method-icon--red' : ''}`}><Icon name={icon} /></span>
-    <span className="delivery-method-copy"><strong>{title}</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>Безкоштовно</strong>
+    <span className="delivery-method-copy"><strong>{title}</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>{price}</strong>
   </label>;
   return <section className="section delivery-content container">
     <div className="checkout-layout">
@@ -94,8 +94,8 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
             {account.addresses.map((address) => <button key={address.id} type="button" className={chosen === address.id ? 'is-active' : ''} aria-pressed={chosen === address.id} onClick={() => choose(address)}>{address.label}{address.isDefault && <b>основна</b>}</button>)}
           </div>}
           <div className="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
-            {method('branch', 'store', 'Відділення або поштомат')}
-            {method('courier', 'truck', 'Кур’єр за адресою', true)}
+            {method('branch', 'store', 'Відділення або поштомат', 'Безкоштовно')}
+            {method('courier', 'truck', 'Кур’єр за адресою', 'За тарифами НП', true)}
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
@@ -112,7 +112,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
-            {!courier && <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
+            <p className="checkout-panel-hint"><Icon name={courier ? 'truck' : 'map-pin'} /> {courier ? 'Кур’єрську доставку оплачуєте Новій пошті під час отримання за її тарифами; вартість залежить від ваги та габаритів.' : 'Відділення та поштомати Нової пошти у вибраному місті.'}</p>
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
@@ -122,7 +122,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
         <div className="checkout-form-actions"><Link href="/cart">← Повернутися до кошика</Link><button className="button button-dark" type="submit">Продовжити до оплати <Icon name="arrow-right" /></button></div>
         <p className={`checkout-form-status${status ? ` is-${status.tone}` : ''}`} aria-live="polite">{status?.text}</p>
       </form>
-      <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ">
+      <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ" courier={courier}>
         <div className="checkout-summary-promise"><span><Icon name="map-pin" /></span><div><strong>{courier ? 'Кур’єрська доставка' : 'Відділення Нової пошти'}</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
         <p className="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
       </CheckoutSummary>
