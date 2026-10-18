@@ -19,7 +19,8 @@
   --cream: #f7f5ef;
   --paper: #fffefb;
   --ink: #17333d;
-  --muted: #687573;
+  /* 4.6:1 or more on every light section background (WCAG AA for small text). */
+  --muted: #5a6765;
   --line: #dfdfd7;
   --font: "Manrope Variable", sans-serif;
   font-family: var(--font);
