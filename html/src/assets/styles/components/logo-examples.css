@@ -1,0 +1,279 @@
+/* Logo examples page (logo-examples.html): comparison layout only, never part of the storefront. */
+.lx-page {
+  background: var(--cream);
+  color: var(--ink);
+}
+.lx-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.lx-main {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0 96px;
+  display: grid;
+  gap: 36px;
+}
+
+/* Intro and jump links */
+.lx-intro h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -1.5px;
+  margin: 8px 0 12px;
+  color: var(--navy);
+}
+.lx-intro > p:not(.lx-intro__eyebrow) {
+  max-width: 680px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.lx-intro__eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red-strong);
+  font-weight: 700;
+}
+.lx-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.lx-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--dawn-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--navy);
+}
+.lx-jump a b {
+  color: var(--red-strong);
+}
+.lx-jump a:hover {
+  border-color: var(--navy);
+}
+
+/* Example card */
+.lx-example {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  scroll-margin-top: 24px;
+}
+.lx-example__head {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 16px;
+  align-items: start;
+}
+.lx-example__number {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+}
+.lx-example__head h2 {
+  font-size: 22px;
+  color: var(--navy);
+}
+.lx-example__head p {
+  margin-top: 4px;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Stages */
+.lx-stage {
+  position: relative;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  padding: 34px 20px 24px;
+  border-radius: 12px;
+}
+.lx-stage--dawn {
+  background: var(--dawn-gradient);
+  border: 1px solid var(--dawn-line);
+}
+.lx-stage--navy {
+  background: var(--brand-navy);
+}
+.lx-stage__label {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.lx-stage--navy .lx-stage__label {
+  color: #b9cddb;
+}
+
+/* Lockup: mark + the approved wordmark (same type as the header .brand) */
+.lx-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.lx-mark {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+.lx-text {
+  display: inline-flex;
+  flex-direction: column;
+}
+.lx-word {
+  position: relative;
+  font-family: "Poppins", sans-serif;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  line-height: 1.2;
+  color: var(--brand-navy);
+}
+.lx-word > span {
+  position: relative;
+  color: var(--red);
+  margin-left: 4px;
+}
+.lx-sub {
+  font-family: "Oswald", sans-serif;
+  text-align: right;
+  letter-spacing: 2.2px;
+  color: var(--slate);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 3px;
+}
+.lx-lockup--reverse .lx-word {
+  color: #fff;
+}
+.lx-lockup--reverse .lx-word > span {
+  color: var(--coral);
+}
+.lx-lockup--reverse .lx-sub {
+  color: #b9cddb;
+}
+.lx-lockup--reverse .lx-mark {
+  border-radius: 15px;
+  box-shadow: 0 0 0 1.5px #ffffff40;
+}
+/* Example 2: the hop arc also flies over «Kangaroo» */
+.lx-lockup--hop .lx-word > span::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  right: 60%;
+  top: -14px;
+  height: 18px;
+  border: 2.5px dotted var(--red);
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-radius: 50% 50% 0 0;
+}
+#logo-5 .lx-lockup--reverse .lx-mark {
+  border-radius: 50%;
+}
+
+/* Icon sizes */
+.lx-icons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 22px 28px;
+  padding: 18px 4px 4px;
+}
+.lx-icons figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.lx-icons figcaption {
+  font-size: 11px;
+  color: var(--muted);
+}
+.lx-icon {
+  display: block;
+}
+.lx-icon--180 {
+  width: 180px;
+  height: 180px;
+  border-radius: 40px;
+  box-shadow: 0 10px 30px #02233522;
+}
+.lx-icon--64 {
+  width: 64px;
+  height: 64px;
+}
+.lx-icon--32 {
+  width: 32px;
+  height: 32px;
+}
+.lx-icon--16 {
+  width: 16px;
+  height: 16px;
+}
+.lx-tab > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px 10px 0 0;
+  background: #e8ecef;
+  font-size: 12px;
+  color: #33424a;
+}
+.lx-icon--avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 4px #e1306c55;
+}
+
+@media (max-width: 900px) {
+  .lx-example {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .lx-word {
+    font-size: 23px;
+  }
+  .lx-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .lx-icon--180 {
+    width: 140px;
+    height: 140px;
+    border-radius: 32px;
+  }
+}
