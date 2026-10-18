@@ -11,8 +11,9 @@ defined('ABSPATH') || exit;
  * - `_bk_packaging` on a simple product, a variable parent (default for its variations) and a variation
  *   (its own packaging, e.g. a car bed with the lift mechanism). A variation without its own list ships in
  *   the parent's boxes.
- * - `_bk_addon_packaging` on the parent: [{"addon": "pillow", "when": {…}, "boxes": […]}] — one list per add-on
- *   price entry of babykangaroo-addons (same `when`), shipped only when the customer chose that add-on.
+ * - `_bk_addon_packaging` on the parent: [{"addon": "pillow", "when": {…}, "boxes": […], "included": false}] — one
+ *   list per add-on price entry of babykangaroo-addons (same `when`), shipped only when the customer chose that
+ *   add-on. `included` = no box of its own, it travels in the item's boxes (Viorina: «Не потрібно додаткове місце»).
  */
 final class PackagingRepository
 {
@@ -46,23 +47,33 @@ final class PackagingRepository
         $boxes ? $product->update_meta_data(self::META, $boxes) : $product->delete_meta_data(self::META);
     }
 
-    /** @return list<array{addon: string, when: array<string, string>, boxes: list<array>}> */
+    /** @return list<array{addon: string, when: array<string, string>, boxes: list<array>, included?: bool}> */
     public function addonLists(\WC_Product $parent): array
     {
         $lists = $parent->get_meta(self::ADDON_META);
         return is_array($lists) ? array_values(array_filter($lists, static fn ($list): bool => is_array($list) && !empty($list['addon']))) : [];
     }
 
-    /** @param list<array{addon: string, when: array, boxes: list<array>}> $lists */
+    /** @param list<array{addon: string, when: array, boxes: list<array>, included?: bool}> $lists */
     public function setAddonLists(\WC_Product $parent, array $lists): void
     {
-        $lists = array_values(array_filter($lists, static fn (array $list): bool => (bool) $list['boxes']));
+        $lists = array_values(array_filter(array_map(static function (array $list): array {
+            $list['included'] = !empty($list['included']);
+            if ($list['included']) {
+                $list['boxes'] = [];
+            }
+            return $list;
+        }, $lists), static fn (array $list): bool => $list['included'] || $list['boxes']));
         $lists ? $parent->update_meta_data(self::ADDON_META, $lists) : $parent->delete_meta_data(self::ADDON_META);
     }
 
-    /** Boxes of one add-on for this product/variation (the list whose `when` is the matching price entry's). */
-    public function addonBoxes(\WC_Product $product, string $addonId): array
+    /**
+     * Boxes of one add-on for this product/variation (the list whose `when` is the matching price entry's).
+     * $known is false when nothing is entered; an add-on that travels in the item's boxes returns [] with $known true.
+     */
+    public function addonBoxes(\WC_Product $product, string $addonId, bool &$known = false): array
     {
+        $known = false;
         $entry = $this->addons?->entry($product, $addonId);
         if ($entry === null) {
             return [];
@@ -70,7 +81,9 @@ final class PackagingRepository
         $parent = $product->get_parent_id() ? wc_get_product($product->get_parent_id()) : $product;
         foreach ($parent ? $this->addonLists($parent) : [] as $list) {
             if ($list['addon'] === $addonId && self::sameWhen((array) ($list['when'] ?? []), (array) ($entry['when'] ?? []))) {
-                return Boxes::sanitize((array) $list['boxes']);
+                $boxes = empty($list['included']) ? Boxes::sanitize((array) $list['boxes']) : [];
+                $known = !empty($list['included']) || (bool) $boxes;
+                return $boxes;
             }
         }
         return [];
@@ -87,8 +100,9 @@ final class PackagingRepository
         $unit = $this->boxes($product);
         $complete = (bool) $unit;
         foreach ($addonIds as $id) {
-            $boxes = $this->addonBoxes($product, (string) $id);
-            $complete = $complete && (bool) $boxes;
+            $known = false;
+            $boxes = $this->addonBoxes($product, (string) $id, $known);
+            $complete = $complete && $known;
             $unit = array_merge($unit, $boxes);
         }
         $all = [];

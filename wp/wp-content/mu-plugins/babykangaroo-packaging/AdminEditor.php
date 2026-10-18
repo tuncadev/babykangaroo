@@ -47,7 +47,8 @@ final class AdminEditor
             $variable ? 'Варіант без власного пакування відправляється в цих місцях. Власне пакування варіанта (напр. з підйомним механізмом) — у вкладці «Варіації».' : '');
         foreach ($this->addonEntries($product) as $index => $entry) {
             printf('<input type="hidden" name="bk_packaging[addon_keys][%d]" value="%s">', $index, esc_attr((string) wp_json_encode(['addon' => $entry['addon'], 'when' => $entry['when']])));
-            self::table("bk_packaging[addons][$index]", $entry['boxes'], 'Опція: ' . $entry['title'], 'Додається до відправлення, лише коли покупець обрав цю опцію.');
+            self::table("bk_packaging[addons][$index]", $entry['boxes'], 'Опція: ' . $entry['title'], 'Додається до відправлення, лише коли покупець обрав цю опцію.',
+                "bk_packaging[addon_included][$index]", $entry['included']);
         }
     }
 
@@ -69,7 +70,8 @@ final class AdminEditor
             }
             $invalid = [];
             $lists[] = ['addon' => sanitize_title((string) $key['addon']), 'when' => array_map('sanitize_text_field', (array) ($key['when'] ?? [])),
-                        'boxes' => Boxes::sanitize((array) ($posted['addons'][$index] ?? []), $invalid)];
+                        'boxes' => Boxes::sanitize((array) ($posted['addons'][$index] ?? []), $invalid),
+                        'included' => !empty($posted['addon_included'][$index])];
             self::report($invalid, 'Опція ' . $key['addon']);
         }
         $this->repository->setAddonLists($product, $lists);
@@ -103,7 +105,7 @@ final class AdminEditor
         $this->sync->variation($variation);
     }
 
-    /** @return list<array{addon: string, when: array, title: string, boxes: list<array>}> One per add-on price entry. */
+    /** @return list<array{addon: string, when: array, title: string, boxes: list<array>, included: bool}> One per add-on price entry. */
     private function addonEntries(\WC_Product $product): array
     {
         if (!$this->addons) {
@@ -115,24 +117,30 @@ final class AdminEditor
             foreach ($addon['prices'] ?? [] as $price) {
                 $when = (array) ($price['when'] ?? []);
                 $boxes = [];
+                $included = false;
                 foreach ($lists as $list) {
                     if ($list['addon'] === $addon['id'] && PackagingRepository::sameWhen((array) ($list['when'] ?? []), $when)) {
                         $boxes = Boxes::sanitize((array) $list['boxes']);
+                        $included = !empty($list['included']);
                     }
                 }
                 $condition = implode(', ', array_map(static fn ($name, $value): string => "$name = $value", array_keys($when), $when));
-                $entries[] = ['addon' => $addon['id'], 'when' => $when, 'title' => $addon['label'] . ($condition ? " ($condition)" : ''), 'boxes' => $boxes];
+                $entries[] = ['addon' => $addon['id'], 'when' => $when, 'title' => $addon['label'] . ($condition ? " ($condition)" : ''), 'boxes' => $boxes, 'included' => $included];
             }
         }
         return $entries;
     }
 
-    private static function table(string $name, array $boxes, string $title, string $hint): void
+    private static function table(string $name, array $boxes, string $title, string $hint, string $includedName = '', bool $included = false): void
     {
         echo '<div class="bk-boxes" data-name="' . esc_attr($name) . '"><p><strong>' . esc_html($title) . '</strong>'
             . ' <span class="bk-boxes__total"></span></p>';
         if ($hint !== '') {
             echo '<p class="description">' . esc_html($hint) . '</p>';
+        }
+        if ($includedName !== '') {
+            printf('<p><label><input type="checkbox" name="%s" value="1"%s> Без окремого місця (входить у пакування товару)</label></p>',
+                esc_attr($includedName), checked($included, true, false));
         }
         echo '<table class="widefat striped bk-boxes__table"><thead><tr><th>Місце</th><th>Вага, кг</th><th>Довжина, см</th><th>Ширина, см</th><th>Висота, см</th><th></th></tr></thead><tbody>';
         foreach (array_values($boxes) as $index => $box) {
