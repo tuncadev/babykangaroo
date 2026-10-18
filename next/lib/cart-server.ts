@@ -35,5 +35,11 @@ export function cartView(data: Record<string, any>): Cart {
     itemCount: data.items_count, total: totals.total_price, subtotal: totals.total_items,
     discount: totals.total_discount, shipping: data.has_calculated_shipping ? totals.total_shipping : null, tax: totals.total_tax,
     currency: totals.currency_code, minorUnit: totals.currency_minor_unit, needsShipping: data.needs_shipping,
+    parcel: parcelView(data.extensions?.['babykangaroo-packaging']),
   };
+}
+function parcelView(parcel: Record<string, unknown> | undefined): Cart['parcel'] {
+  const weight = Number(parcel?.weight);
+  if (!parcel || !(weight > 0)) return null;
+  return { weight, place: Number(parcel.place) || weight, boxes: Number(parcel.boxes) || 1, locker: parcel.locker === true, complete: parcel.complete === true };
 }

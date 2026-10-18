@@ -47,7 +47,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
     if ((field === 'firstName' || field === 'lastName') && value.trim() && !CYRILLIC_NAME.test(value.trim())) setErrors((current) => [...current, field]);
   };
   const cityRef = details.cityRef;
-  const searchBranches = useCallback((query: string, page: number) => branchLookup(cityRef, query, page), [cityRef]);
+  const parcel = cart?.parcel ?? null;
+  const [weight, place, locker, boxes] = [parcel?.weight ?? 0, parcel?.place ?? 0, parcel?.locker ?? false, parcel?.boxes ?? 0];
+  // Only branches and lockers that take the cart's parcel; plain values keep the search stable between cart refreshes.
+  const searchBranches = useCallback((query: string, page: number) => branchLookup(cityRef, query, page, weight > 0 ? { weight, place, locker, boxes, complete: true } : null), [cityRef, weight, place, locker, boxes]);
   const field = (name: Field, label: string, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>
@@ -95,7 +98,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
           </div>}
           <div className="delivery-methods" role="radiogroup" aria-label="Спосіб доставки">
             {method('branch', 'store', 'Відділення або поштомат', 'Безкоштовно')}
-            {method('courier', 'truck', 'Кур’єр за адресою', 'За тарифами НП', true)}
+            {method('courier', 'truck', 'Кур’єр за адресою', 'Безкоштовно + доплата НП', true)}
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
@@ -113,8 +116,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
             {courier
-              ? <div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Кур’єрська доставка — платна</strong>Її оплачуєте Новій пошті під час отримання за тарифами перевізника; вартість залежить від ваги та габаритів.</div></div>
-              : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
+              ? <div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доплата за кур’єрську доставку</strong>Доставку оплачуємо ми. За доставку кур’єром до дверей Нова пошта бере доплату за своїми тарифами — її сплачуєте під час отримання.</div></div>
+              : <p className="checkout-panel-hint"><Icon name="map-pin" /> {parcel
+                ? `Замовлення ≈ ${parcel.weight.toLocaleString('uk-UA')} кг (місць: ${parcel.boxes}, найважче ${parcel.place.toLocaleString('uk-UA')} кг) — показуємо лише відділення, які приймають таку посилку${parcel.locker ? '' : '; поштомати не підходять'}.`
+                : 'Відділення та поштомати Нової пошти у вибраному місті.'}</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
