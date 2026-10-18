@@ -19,7 +19,8 @@
   height: 12px;
 }
 .site-header {
-  background: linear-gradient(180deg, var(--dawn) 0%, var(--dawn-soft) 100%);
+  /* Same light dawn gradient as logo example 4 (owner decision 2026-10-18). */
+  background: var(--dawn-gradient);
   color: var(--navy);
   border-bottom: 1px solid var(--dawn-line);
 }
@@ -35,7 +36,8 @@
   flex-direction: column;
   flex-shrink: 0;
 }
-.brand > div {
+.brand > div,
+.brand-text > div {
   font-family: "Poppins", sans-serif;
   font-size: 29px;
   font-weight: 700;
@@ -43,9 +45,25 @@
   line-height: 1.2;
   color: var(--brand-navy);
 }
-.brand > div > span {
+.brand > div > span,
+.brand-text > div > span {
   color: var(--red);
   margin-left: 4px;
+}
+/* Header logo: mark «Ліжечко» beside the wordmark (owner decision 2026-10-18, html/logo-examples.html example 4). */
+.brand--mark {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+.brand-text {
+  display: inline-flex;
+  flex-direction: column;
 }
 .brand #sublogo,
 .brand .sublogo {
@@ -186,7 +204,8 @@
   .inspiration-link {
     font-size: 10px;
   }
-  .brand > div {
+  .brand > div,
+.brand-text > div {
     font-size: 26px;
   }
 }
@@ -204,11 +223,16 @@
     justify-content: flex-start;
     gap: 38px;
   }
-  .brand > div {
+  .brand > div,
+.brand-text > div {
     font-size: 24px;
   }
   .brand #sublogo {
     font-size: 9px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
   }
   .search {
     max-width: none;
@@ -228,11 +252,19 @@
     flex-wrap: wrap;
     gap: 20px;
   }
-  .brand > div {
+  .brand > div,
+.brand-text > div {
     font-size: 25px;
   }
   .brand #sublogo {
     letter-spacing: 1.8px;
+  }
+  .brand--mark {
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 42px;
+    height: 42px;
   }
   .header-actions {
     gap: 17px;
