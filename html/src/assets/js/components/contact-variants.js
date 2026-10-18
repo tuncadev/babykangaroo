@@ -111,7 +111,7 @@ export class ContactChat {
 
 /**
  * Example 4: vertical tabs with roving focus (arrows, Home, End); a reason tab sets the hidden reason input.
- * The last tab, «AI-консультант», is a placeholder: it swaps the form for a «coming soon» panel and leaves the reason alone.
+ * The first tab, «AI-консультант», is a placeholder: it swaps the form for a «coming soon» panel and leaves the reason alone.
  */
 export class ContactTabs {
   constructor(form) {

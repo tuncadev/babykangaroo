@@ -4,10 +4,10 @@
     <%- include('hero.ejs', { title: 'Центр підтримки', intro: 'Оберіть тему ліворуч. Праворуч — відповіді, які часто допомагають без листування.' }) %>
     <div class="cv4__layout">
       <div class="cv4__tabs" role="tablist" aria-label="Тема звернення" aria-orientation="vertical">
+        <button type="button" role="tab" id="cv4-tab-ai" aria-controls="cv4-panel" aria-selected="false" tabindex="-1" data-cv4-ai><i data-lucide="sparkles"></i><span><b>AI-консультант</b><small>Швидкі відповіді цілодобово</small></span></button>
         <% contactReasons.forEach((reason, index) => { %>
         <button type="button" role="tab" id="cv4-tab-<%= reason.id %>" aria-controls="cv4-panel" aria-selected="<%= index === 0 %>" tabindex="<%= index === 0 ? 0 : -1 %>" data-cv4-tab="<%= reason.id %>"><i data-lucide="<%= reason.icon %>"></i><span><b><%= reason.label %></b><small><%= reason.short %></small></span></button>
         <% }) %>
-        <button type="button" role="tab" id="cv4-tab-ai" aria-controls="cv4-panel" aria-selected="false" tabindex="-1" data-cv4-ai><i data-lucide="sparkles"></i><span><b>AI-консультант</b><small>Швидкі відповіді цілодобово</small></span></button>
       </div>
       <div class="cv4__panel" id="cv4-panel" role="tabpanel" aria-labelledby="cv4-tab-<%= contactReasons[0].id %>" data-cv4-panel>
         <%# AI assistant placeholder (owner request 2026-10-18): navigation item only; the assistant is wired up in a later task. %>
