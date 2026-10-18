@@ -105,7 +105,7 @@
 .hero-control-index>span { font-size: 10px; color: var(--muted); margin-left: 5px; font-weight: 400; }
 .hero-control-caption { font-size: 9px; color: var(--muted); }
 .hero-tabs { display: flex; align-items: center; gap: 19px; }
-.hero-tabs button { display: flex; align-items: center; gap: 7px; padding: 10px 0; font-size: 9px; color: #7b8377; white-space: nowrap; }
+.hero-tabs button { display: flex; align-items: center; gap: 7px; padding: 10px 0; font-size: 9px; color: var(--muted); white-space: nowrap; }
 .hero-tab-dot { width: 5px; height: 5px; background: #b7beb3; border-radius: 50%; flex-shrink: 0; }
 .hero-tabs button[aria-current="true"] { color: var(--navy); }
 .hero-tabs button[aria-current="true"] .hero-tab-dot { background: var(--coral); width: 16px; border-radius: 5px; }
@@ -267,7 +267,7 @@
   .spotlight-caption>a { width: 32px; height: 32px; }
   .hero-controls { gap: 7px; padding: 12px 13px; }
   .hero-tabs { gap: 5px; }
-  .hero-tabs button { padding: 12px 4px; min-width: 18px; }
+  .hero-tabs button { padding: 12px 4px; min-width: 24px; justify-content: center; }
   .hero-tabs button>span:last-child { display: none; }
   .hero-control-index { font-size: 11px; }
   .hero-control-index>span { font-size: 9px; margin-left: 2px; }
