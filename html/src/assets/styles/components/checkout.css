@@ -382,6 +382,33 @@
   height: 14px;
 }
 
+/* Warning notice (e.g. courier delivery is paid to Nova Poshta). Amber as in account order statuses, darker text for contrast. */
+.checkout-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #f1d3a8;
+  border-left: 4px solid #b86a12;
+  border-radius: 12px;
+  background: #fdf0dc;
+  color: #6b3f08;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.checkout-notice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #b86a12;
+}
+.checkout-notice strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
 /* Delivery / payment method radio cards */
 .delivery-methods,
 .payment-methods {
@@ -540,6 +567,8 @@
   flex: 1;
 }
 .payment-review-item small {
+  display: block;
+  margin-bottom: 2px;
   font-size: 9px;
   color: var(--muted);
 }
