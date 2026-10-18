@@ -112,7 +112,9 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
-            <p className="checkout-panel-hint"><Icon name={courier ? 'truck' : 'map-pin'} /> {courier ? 'Кур’єрську доставку оплачуєте Новій пошті під час отримання за її тарифами; вартість залежить від ваги та габаритів.' : 'Відділення та поштомати Нової пошти у вибраному місті.'}</p>
+            {courier
+              ? <div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Кур’єрська доставка — платна</strong>Її оплачуєте Новій пошті під час отримання за тарифами перевізника; вартість залежить від ваги та габаритів.</div></div>
+              : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
