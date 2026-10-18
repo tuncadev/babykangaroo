@@ -86,7 +86,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   const courierFee = cart?.courierFee ? `${cart.courierFee.toLocaleString('uk-UA')} грн` : '200 грн';
   const method = (value: 'branch' | 'courier', title: string, price: string) => <label className={`delivery-method${details.delivery === value ? ' is-selected' : ''}`}>
     <input type="radio" name="delivery" value={value} checked={details.delivery === value} onChange={() => set('delivery', value)} /><span className="delivery-method-radio" />
-    <img className="delivery-method-logo" src="/icons/nova-poshta.png" alt="Нова пошта" width={38} height={38} />
+    <img className="delivery-method-logo" src="/icons/nova-poshta.png" alt="Нова пошта" width={19} height={19} />
     <span className="delivery-method-copy"><strong>{title}</strong><small>Нова пошта · 1–3 робочі дні</small></span><strong>{price}</strong>
   </label>;
   return <section className="section delivery-content container">
