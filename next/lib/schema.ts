@@ -35,7 +35,7 @@ export function siteSchema(business: Business | null) {
   return [{
     '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': ORG_ID(),
     name: site.name, description: `${site.name} — ${site.tagline} ${site.brand}.`, url: absoluteUrl('/'),
-    image: absoluteUrl('/opengraph-image.jpg'), areaServed: { '@type': 'Country', name: 'Україна' }, currenciesAccepted: site.currency,
+    image: absoluteUrl('/opengraph-image.jpg'), logo: absoluteUrl('/icons/icon-512.png'), areaServed: { '@type': 'Country', name: 'Україна' }, currenciesAccepted: site.currency,
     ...contact,
   }, {
     '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_ID(),
