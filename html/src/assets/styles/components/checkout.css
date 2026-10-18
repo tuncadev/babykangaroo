@@ -567,6 +567,8 @@
   flex: 1;
 }
 .payment-review-item small {
+  display: block;
+  margin-bottom: 2px;
   font-size: 9px;
   color: var(--muted);
 }
