@@ -7,6 +7,12 @@ function count(quantity: number) {
   const last = quantity % 10, lastTwo = quantity % 100;
   return `${quantity} ${last === 1 && lastTwo !== 11 ? 'товар' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'товари' : 'товарів'}`;
 }
+/** «3 місця · 80 кг» for the shipping boxes. */
+export function packages(boxes: number, weight: number) {
+  const last = boxes % 10, lastTwo = boxes % 100;
+  const word = last === 1 && lastTwo !== 11 ? 'місце' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'місця' : 'місць';
+  return `${boxes} ${word} · ${weight.toLocaleString('uk-UA', { maximumFractionDigits: 1 })} кг`;
+}
 /** Order aside of the delivery and payment steps, from the live WooCommerce cart. Courier delivery adds Nova Poshta's surcharge, paid on receipt. */
 export default function CheckoutSummary({ eyebrow, className = '', courier = false, children }: { eyebrow: string; className?: string; courier?: boolean; children?: ReactNode }) {
   const { cart } = useCommerce();
@@ -22,6 +28,7 @@ export default function CheckoutSummary({ eyebrow, className = '', courier = fal
     <dl className="checkout-summary-totals">
       <div><dt>Меблі</dt><dd>{cart ? money(cart.subtotal) : '—'}</dd></div>
       {cart && Number(cart.discount) > 0 && <div><dt>Знижка</dt><dd>−{money(cart.discount)}</dd></div>}
+      {cart?.parcel && <div><dt>Посилка</dt><dd>{packages(cart.parcel.boxes, cart.parcel.weight)}</dd></div>}
       <div><dt>Доставка</dt><dd>{shipping}</dd></div>
       <div><dt>До сплати</dt><dd>{cart ? money(cart.total) : '—'}</dd></div>
     </dl>
