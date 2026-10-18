@@ -22,10 +22,10 @@ function fromAddress(account: CheckoutAccount, address: AccountAddress | undefin
   return { ...current, email: current.email || account.email, delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment };
 }
 /** Which Nova Poshta points the cart's parcel allows (shown above the branch list and in the order summary). */
-function ParcelNotice({ parcel, title }: { parcel: CartParcel; title?: string }) {
+function ParcelNotice({ parcel }: { parcel: CartParcel }) {
   const kg = (value: number) => value.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
   return <div className="checkout-notice checkout-notice--info" role="note"><Icon name="package" /><div>
-    <strong>{title ?? `Посилка: ${packages(parcel.boxes, parcel.weight)}`}</strong>
+    <strong>Посилка: {packages(parcel.boxes, parcel.weight)}</strong>
     Найважче місце {kg(parcel.place)} кг — показуємо лише відділення, які приймають таку посилку{parcel.locker ? '.' : '; поштомати не підходять.'}
   </div></div>;
 }
@@ -138,7 +138,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
       </form>
       <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ" courier={courier}>
         <div className="checkout-summary-promise"><span><Icon name="map-pin" /></span><div><strong>{courier ? 'Кур’єрська доставка' : 'Відділення Нової пошти'}</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
-        {parcel && !courier && <ParcelNotice parcel={parcel} title="Які відділення підходять" />}
+        {parcel && !courier && <ParcelNotice parcel={parcel} />}
         <p className="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
       </CheckoutSummary>
     </div>

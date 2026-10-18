@@ -26,9 +26,8 @@ export default function CheckoutSummary({ eyebrow, className = '', courier = fal
       <strong>{money(item.lineTotal)}</strong>
     </article>)}</div>
     <dl className="checkout-summary-totals">
-      <div><dt>Меблі</dt><dd>{cart ? money(cart.subtotal) : '—'}</dd></div>
+      <div><dt>Разом</dt><dd>{cart ? money(cart.subtotal) : '—'}</dd></div>
       {cart && Number(cart.discount) > 0 && <div><dt>Знижка</dt><dd>−{money(cart.discount)}</dd></div>}
-      {cart?.parcel && <div><dt>Посилка</dt><dd>{packages(cart.parcel.boxes, cart.parcel.weight)}</dd></div>}
       <div><dt>Доставка</dt><dd>{shipping}</dd></div>
       <div><dt>До сплати</dt><dd>{cart ? money(cart.total) : '—'}</dd></div>
     </dl>
