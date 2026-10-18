@@ -1,0 +1,42 @@
+<%# One logo example: header lockup, reversed lockup, icon sizes and a browser-tab preview. %>
+<% const small = logo.id === 5 ? 'lx-mark-5-small' : `lx-mark-${logo.id}`; %>
+<article class="lx-example" id="logo-<%= logo.id %>">
+  <header class="lx-example__head">
+    <span class="lx-example__number"><%= logo.id %></span>
+    <div>
+      <h2><%= logo.name %></h2>
+      <p><%= logo.idea %></p>
+    </div>
+  </header>
+
+  <div class="lx-stage lx-stage--dawn">
+    <span class="lx-stage__label">Шапка сайту</span>
+    <span class="lx-lockup<%= logo.id === 2 ? ' lx-lockup--hop' : '' %>">
+      <svg class="lx-mark"><use href="#lx-mark-<%= logo.id %>" /></svg>
+      <span class="lx-text">
+        <span class="lx-word">Baby<span>Kangaroo</span></span>
+        <span class="lx-sub">магазин дитячих меблів</span>
+      </span>
+    </span>
+  </div>
+
+  <div class="lx-stage lx-stage--navy">
+    <span class="lx-stage__label">На темному тлі</span>
+    <span class="lx-lockup lx-lockup--reverse<%= logo.id === 2 ? ' lx-lockup--hop' : '' %>">
+      <svg class="lx-mark"><use href="#lx-mark-<%= logo.id %>" /></svg>
+      <span class="lx-text">
+        <span class="lx-word">Baby<span>Kangaroo</span></span>
+        <span class="lx-sub">магазин дитячих меблів</span>
+      </span>
+    </span>
+  </div>
+
+  <div class="lx-icons">
+    <figure><svg class="lx-icon lx-icon--180"><use href="#lx-mark-<%= logo.id %>" /></svg><figcaption>Іконка телефона, 180</figcaption></figure>
+    <figure><svg class="lx-icon lx-icon--64"><use href="#lx-mark-<%= logo.id %>" /></svg><figcaption>64</figcaption></figure>
+    <figure><svg class="lx-icon lx-icon--32"><use href="#<%= small %>" /></svg><figcaption>32</figcaption></figure>
+    <figure><svg class="lx-icon lx-icon--16"><use href="#<%= small %>" /></svg><figcaption>16</figcaption></figure>
+    <figure class="lx-tab"><span><svg class="lx-icon lx-icon--16"><use href="#<%= small %>" /></svg>BabyKangaroo — дитячі меблі</span><figcaption>Вкладка браузера</figcaption></figure>
+    <figure class="lx-avatar"><svg class="lx-icon lx-icon--avatar"><use href="#lx-mark-<%= logo.id %>" /></svg><figcaption>Аватар Instagram</figcaption></figure>
+  </div>
+</article>

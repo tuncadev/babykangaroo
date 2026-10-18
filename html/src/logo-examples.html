@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eaf5fc" />
+    <meta name="robots" content="noindex" />
+    <title>Приклади логотипа — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/logo-examples.js"></script>
+  </head>
+  <body class="lx-page">
+    <%- include('components/logo-examples/marks.ejs') %>
+    <main class="lx-main">
+      <header class="lx-intro">
+        <p class="lx-intro__eyebrow">Тільки для вибору</p>
+        <h1>П’ять прикладів логотипа</h1>
+        <p>Текстовий логотип лишається як є: «Baby» темно-синім, «Kangaroo» червоним і підпис «магазин дитячих меблів». Кожен приклад додає знак для іконки телефона, вкладки браузера й аватара Instagram. Оберіть номер.</p>
+        <nav class="lx-jump" aria-label="Приклади">
+          <% logoExamples.forEach((logo) => { %><a href="#logo-<%= logo.id %>"><b><%= logo.id %></b> <%= logo.name %></a><% }) %>
+        </nav>
+      </header>
+      <% logoExamples.forEach((logo) => { %>
+      <%- include('components/logo-examples/example.ejs', { logo }) %>
+      <% }) %>
+    </main>
+  </body>
+</html>
