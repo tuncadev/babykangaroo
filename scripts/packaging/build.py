@@ -32,8 +32,11 @@ OVERRIDES = {
         'Rows 37–38 together: 5 boxes for both sizes; box 3 is written «1 8 кг» (read as 18 kg).'),
     'product:stil-pismovij-chester': ('ready', [box(30, 133, 58, 11), box(30, 155, 35, 13)], 'Box 2/2 on the next row (K29).'),
     'product:stil-london': ('ready', [box(28, 183, 34, 10), box(30, 153, 58, 7)], 'Box 2/2 on the next row (K32).'),
-    'product:krislo-princess': ('check', [box(30, 31, 96, 86), box(20, 103, 68, 9)], 'Box 2/2 on the mattress-cover row (N28), size written «103-68*9».'),
-    'product:krislo-lizhkoboy': ('missing', [], 'The BOY row has no packaging.'),
+    # Owner 2026-10-18: the «Boy та Princess» packaging (N27–N28) is for both chairs.
+    'product:krislo-princess': ('ready', [box(30, 31, 96, 86), box(20, 103, 68, 9)], 'Owner: N27–N28 apply to Boy and Princess.'),
+    'product:krislo-lizhkoboy': ('ready', [box(30, 31, 96, 86), box(20, 103, 68, 9)], 'Owner: N27–N28 apply to Boy and Princess.'),
+    # Owner 2026-10-18: the ELIT mattress cover is really 1 kg 10×10×10 (as on the ЕЛІТ, ТОКІО, КІНДЕР-КУЛ sheets).
+    'product:namatracnik-vodoneproneknij-elit': ('ready', [box(1, 10, 10, 10)], 'Owner: 1 kg 10×10×10.'),
     'product:lizhko-bantik': ('missing', [], 'The BANTIK row has no packaging.'),
     'product:shafa-kupe-2h-dverna': ('ready', [box(25, 200, 40, 10), box(25, 200, 40, 10), box(20, 200, 40, 10)], 'ШАФИ КУПЕ!J5 «2х та 3х дверні».'),
     'product:shafa-kupe-3h-dverna': ('ready', [box(25, 200, 40, 10), box(25, 200, 40, 10), box(20, 200, 40, 10)], 'ШАФИ КУПЕ!J5 «2х та 3х дверні».'),
@@ -41,6 +44,19 @@ OVERRIDES = {
     'product:lizhko-odnospalne-bedroom3': ('check', [box(30, 192, 92, 8)],
         'Listed twice: TEENAGER!K37 «30 кг 192*92*8» (price row, used) and БЕД-РУМ!K6 «22 кг 100*67*12 + 18 кг 193х24х14».'),
 }
+
+
+# Owner 2026-10-18: every mattress weighs 8 kg; its box is the mattress size × thickness.
+MATTRESS_THICKNESS_CM = {'product:matrac-sonya-2-70mm': 7, 'product:matrac-sonya-2plus': 11, 'product:matrac-polskij': 12}
+MATTRESS_KG = 8
+# Owner 2026-10-18: the LED add-on is 1 kg 10×10×10 everywhere (the ЕЛІТ sheet's LED row has no note).
+CELL_OVERRIDES = {'ЕЛІТ!75': ('ready', [box(1, 10, 10, 10)], 'Owner: LED 1 kg 10×10×10.')}
+
+
+def mattress_box(size_text, thickness_cm):
+    """'1900*800мм' -> 8 kg 190×80×thickness."""
+    m = re.search(r'(\d{3,4})\s*[*хx×]\s*(\d{3,4})', size_text)
+    return box(MATTRESS_KG, int(m.group(1)) / 10, int(m.group(2)) / 10, thickness_cm) if m else None
 
 
 def parse(text):
@@ -104,7 +120,15 @@ def main(pack_dir, out):
     for sheet, rows in sheets.items():
         for row in rows:
             text = packaging_text(rows, row)
-            if text:
+            name = ' '.join(rows[row].get(c, '') for c in ('A', 'B'))
+            if f'{sheet}!{row}' in CELL_OVERRIDES:
+                status, boxes, note = CELL_OVERRIDES[f'{sheet}!{row}']
+                cells[f'{sheet}!{row}'] = {'status': status, 'boxes': boxes, 'text': text, 'note': note}
+            elif 'матрацу' in text.lower() and (thick := re.search(r'(\d{2,3})\s*мм', name)) and mattress_box(name, 0):
+                # Mattress add-on row «Матрац … 110мм 1900*800 | Габарит (згідно розміру матрацу)».
+                cells[f'{sheet}!{row}'] = {'status': 'ready', 'boxes': [mattress_box(name, int(thick.group(1)) / 10)], 'text': text,
+                                           'note': f'Owner: mattress {MATTRESS_KG} kg, box = size × thickness.'}
+            elif text:
                 status, boxes, note = parse(text)
                 if status != 'missing' or 'кг' in text or 'матрацу' in text.lower():  # skip column headings
                     cells[f'{sheet}!{row}'] = {'status': status, 'boxes': boxes, 'text': text, 'note': note}
@@ -119,6 +143,9 @@ def main(pack_dir, out):
             if override:
                 status, boxes, note = override
                 text = ''
+            elif key in MATTRESS_THICKNESS_CM and mattress_box(' '.join(base['when'].values()), 0):
+                status, boxes, text = 'ready', [mattress_box(' '.join(base['when'].values()), MATTRESS_THICKNESS_CM[key])], ''
+                note = f'Owner: mattress {MATTRESS_KG} kg, box = size × thickness.'
             else:
                 text = packaging_text(sheets[sheet], row)
                 status, boxes, note = parse(text) if text else ('missing', [], 'No packaging in the price row.')
