@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import Icon from '@/components/storefront/Icon';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import { CYRILLIC_NAME, emptyDetails, invalidFields, type CheckoutDetails } from '@/lib/checkout-types';
-import CheckoutSummary from './CheckoutSummary';
+import CheckoutSummary, { packages } from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
 import NovaPoshtaField from './NovaPoshtaField';
 import PhoneField from './PhoneField';
 import { searchBranches as branchLookup, searchCities } from '@/lib/nova-poshta';
+import type { CartParcel } from '@/lib/commerce-types';
 import type { AccountAddress } from '@/lib/account-types';
 type Field = keyof CheckoutDetails;
 /** The signed-in customer's profile and saved addresses (account step 6). */
@@ -19,6 +20,14 @@ function fromAddress(account: CheckoutAccount, address: AccountAddress | undefin
   if (!address) return { ...current, email: current.email || account.email, firstName: current.firstName || account.firstName, lastName: current.lastName || account.lastName, phone: current.phone || account.phone };
   const { delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment } = address;
   return { ...current, email: current.email || account.email, delivery, firstName, lastName, phone, city, cityRef, branch, branchRef, street, building, apartment };
+}
+/** Which Nova Poshta points the cart's parcel allows (shown above the branch list and in the order summary). */
+function ParcelNotice({ parcel, title }: { parcel: CartParcel; title?: string }) {
+  const kg = (value: number) => value.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
+  return <div className="checkout-notice checkout-notice--info" role="note"><Icon name="package" /><div>
+    <strong>{title ?? `Посилка: ${packages(parcel.boxes, parcel.weight)}`}</strong>
+    Найважче місце {kg(parcel.place)} кг — показуємо лише відділення, які приймають таку посилку{parcel.locker ? '.' : '; поштомати не підходять.'}
+  </div></div>;
 }
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
 const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
@@ -117,9 +126,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
             </div>
             {courier
               ? <div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доплата за кур’єрську доставку</strong>Доставку оплачуємо ми. За доставку кур’єром до дверей Нова пошта бере доплату за своїми тарифами — її сплачуєте під час отримання.</div></div>
-              : <p className="checkout-panel-hint"><Icon name="map-pin" /> {parcel
-                ? `Замовлення ≈ ${parcel.weight.toLocaleString('uk-UA')} кг (місць: ${parcel.boxes}, найважче ${parcel.place.toLocaleString('uk-UA')} кг) — показуємо лише відділення, які приймають таку посилку${parcel.locker ? '' : '; поштомати не підходять'}.`
-                : 'Відділення та поштомати Нової пошти у вибраному місті.'}</p>}
+              : parcel ? <ParcelNotice parcel={parcel} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
@@ -131,6 +138,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
       </form>
       <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ" courier={courier}>
         <div className="checkout-summary-promise"><span><Icon name="map-pin" /></span><div><strong>{courier ? 'Кур’єрська доставка' : 'Відділення Нової пошти'}</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
+        {parcel && !courier && <ParcelNotice parcel={parcel} title="Які відділення підходять" />}
         <p className="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
       </CheckoutSummary>
     </div>
