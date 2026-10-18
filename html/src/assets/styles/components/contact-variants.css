@@ -509,6 +509,31 @@
 .cv4__panel .button-primary {
   justify-self: start;
 }
+.cv4__ai {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 8px 0;
+}
+.cv4__ai-icon svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--dawn);
+  color: var(--navy);
+}
+.cv4__ai .cv4__title:focus {
+  outline: none;
+}
+.cv4__ai p {
+  max-width: 520px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.cv4__help.is-ai > [data-reason-panel] {
+  display: none !important;
+}
 .cv4__help {
   position: sticky;
   top: 24px;

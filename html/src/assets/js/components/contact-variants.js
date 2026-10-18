@@ -109,13 +109,19 @@ export class ContactChat {
   }
 }
 
-/** Example 4: vertical tabs with roving focus (arrows, Home, End); a tab sets the hidden reason input. */
+/**
+ * Example 4: vertical tabs with roving focus (arrows, Home, End); a reason tab sets the hidden reason input.
+ * The last tab, «AI-консультант», is a placeholder: it swaps the form for a «coming soon» panel and leaves the reason alone.
+ */
 export class ContactTabs {
   constructor(form) {
     this.form = form;
     this.root = form.root;
-    this.tabs = [...this.root.querySelectorAll("[data-cv4-tab]")];
+    this.tabs = [...this.root.querySelectorAll("[data-cv4-tab], [data-cv4-ai]")];
     this.panel = this.root.querySelector("[data-cv4-panel]");
+    this.formArea = this.root.querySelector("[data-cv4-form-area]");
+    this.aiPanel = this.root.querySelector("[data-cv4-ai-panel]");
+    this.help = this.root.querySelector(".cv4__help");
   }
 
   init() {
@@ -132,13 +138,20 @@ export class ContactTabs {
   }
 
   select(index, focus = false) {
-    this.form.setReason(this.tabs[index].dataset.cv4Tab);
-    if (focus) this.tabs[index].focus();
+    const tab = this.tabs[index];
+    const ai = tab.hasAttribute("data-cv4-ai");
+    this.formArea.hidden = ai;
+    this.aiPanel.hidden = !ai;
+    this.help.classList.toggle("is-ai", ai);
+    if (ai) this.mark(null, tab);
+    else if (tab.dataset.cv4Tab === this.form.reason) this.mark(this.form.reason);
+    else this.form.setReason(tab.dataset.cv4Tab);
+    if (focus) tab.focus();
   }
 
-  mark(id) {
+  mark(id, chosen = null) {
     this.tabs.forEach((tab) => {
-      const selected = tab.dataset.cv4Tab === id;
+      const selected = chosen ? tab === chosen : tab.dataset.cv4Tab === id;
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
       if (selected) this.panel.setAttribute("aria-labelledby", tab.id);

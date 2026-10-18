@@ -69,6 +69,7 @@
 .cf-field > legend,
 .cf-attach__label {
   padding: 0;
+  padding-left: 20px;
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
