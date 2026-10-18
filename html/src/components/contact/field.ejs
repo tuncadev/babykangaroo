@@ -1,0 +1,31 @@
+<%#
+  One reason-specific field. Errors are filled in by contact-form.js; ids are unique per reason (cf-<reason>-<name>).
+  data-error-* attributes carry the Ukrainian messages so the script holds no copy.
+%>
+<% const id = `cf-${reason}-${field.name}`; const described = [field.hint ? `${id}-hint` : '', `${id}-error`].filter(Boolean).join(' '); const errors = `data-error-required="${field.errorRequired || 'Заповніть це поле.'}"${field.errorPattern ? ` data-error-pattern="${field.errorPattern}"` : ''}${field.errorMax ? ` data-error-max="${field.errorMax}"` : ''}`; %>
+<% if (field.type === 'radio' || field.type === 'chips') { %>
+<fieldset class="cf-field cf-field--group cf-field--wide" data-cf-group<%= field.required ? ' data-required' : '' %> <%- errors %> aria-describedby="<%= described %>">
+  <legend><%= field.label %><% if (field.required) { %> <span class="cf-req" aria-hidden="true">*</span><% } %></legend>
+  <div class="cf-options cf-options--<%= field.type %>">
+    <% field.options.forEach((option, index) => { %>
+    <label class="cf-option"><input type="<%= field.type === 'radio' ? 'radio' : 'checkbox' %>" name="<%= field.name %>" value="<%= option %>" /><span><%= option %></span></label>
+    <% }) %>
+  </div>
+  <% if (field.hint) { %><small class="cf-hint" id="<%= id %>-hint"><%= field.hint %></small><% } %>
+  <p class="cf-error" id="<%= id %>-error" hidden></p>
+</fieldset>
+<% } else { %>
+<div class="cf-field<%= field.wide ? ' cf-field--wide' : '' %>">
+  <label for="<%= id %>"><%= field.label %><% if (field.required) { %> <span class="cf-req" aria-hidden="true">*</span><% } %></label>
+  <% if (field.type === 'select') { %>
+  <select id="<%= id %>" name="<%= field.name %>"<%= field.required ? ' required' : '' %> aria-describedby="<%= described %>" <%- errors %>>
+    <option value="">Оберіть…</option>
+    <% field.options.forEach((option) => { %><option><%= option %></option><% }) %>
+  </select>
+  <% } else { %>
+  <input id="<%= id %>" name="<%= field.name %>" type="<%= field.type %>"<%= field.required ? ' required' : '' %><% if (field.pattern) { %> data-pattern="<%= field.pattern %>"<% } %><% if (field.inputmode) { %> inputmode="<%= field.inputmode %>"<% } %><% if (field.autocomplete) { %> autocomplete="<%= field.autocomplete %>"<% } %><% if (field.placeholder) { %> placeholder="<%= field.placeholder %>"<% } %><% if (field.max) { %> data-max="<%= field.max %>"<% } %> aria-describedby="<%= described %>" <%- errors %> />
+  <% } %>
+  <% if (field.hint) { %><small class="cf-hint" id="<%= id %>-hint"><%= field.hint %></small><% } %>
+  <p class="cf-error" id="<%= id %>-error" hidden></p>
+</div>
+<% } %>

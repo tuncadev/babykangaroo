@@ -1,0 +1,15 @@
+<%#
+  All reasons' fields are rendered once; contact-form.js shows the chosen reason and disables the others,
+  so hidden fields are neither validated nor sent. The message and attachment settings travel as data attributes.
+%>
+<% contactReasons.forEach((reason) => { %>
+<fieldset class="cf-reason-fields" data-reason-fields="<%= reason.id %>" disabled hidden
+  data-label="<%= reason.label %>" data-hint="<%= reason.hint %>"
+  data-message-label="<%= reason.message.label %>" data-message-placeholder="<%= reason.message.placeholder %>"<%= reason.message.optional ? ' data-message-optional' : '' %>
+  data-attach-max="<%= reason.attachments.max %>" data-attach-min="<%= reason.attachments.min || 0 %>" data-attach-accept="<%= reason.attachments.accept || '' %>" data-attach-mb="<%= reason.attachments.maxMb || 0 %>" data-attach-label="<%= reason.attachments.label || '' %>" data-attach-hint="<%= reason.attachments.hint || '' %>"<%= reason.requireEmail ? ' data-require-email' : '' %>>
+  <legend class="sr-only"><%= reason.label %></legend>
+  <div class="cf-grid">
+    <% reason.fields.forEach((field) => { %><%- include('field.ejs', { field, reason: reason.id }) %><% }) %>
+  </div>
+</fieldset>
+<% }) %>

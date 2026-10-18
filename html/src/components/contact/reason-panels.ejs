@@ -1,0 +1,11 @@
+<%# «Що підготувати» for the chosen reason; panels are toggled by contact-form.js (data-reason-panel). %>
+<div class="cf-prepare">
+  <p class="cf-prepare__empty" data-reason-panel="none">Оберіть тему — підкажемо, що підготувати.</p>
+  <% contactReasons.forEach((reason) => { %>
+  <div data-reason-panel="<%= reason.id %>" hidden>
+    <h3>Що підготувати</h3>
+    <ul><% reason.prepare.forEach((item) => { %><li><i data-lucide="check"></i><%= item %></li><% }) %></ul>
+    <% if (reason.links) { %><p class="cf-prepare__links"><% reason.links.forEach((link) => { %><a class="text-link" href="<%= link.href %>"><%= link.label %> <i data-lucide="arrow-up-right"></i></a><% }) %></p><% } %>
+  </div>
+  <% }) %>
+</div>

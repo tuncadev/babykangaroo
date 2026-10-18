@@ -14,6 +14,7 @@ import { heroSlides } from "./src/assets/data/hero.js";
 import { account } from "./src/assets/data/account.js";
 import { menuCategories, menuVariants, products as productCount } from "./src/assets/data/menu.js";
 import { logoExamples } from "./src/assets/data/logos.js";
+import { contactReasons, contactChannels, contactVariants, shopContacts } from "./src/assets/data/contact.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -87,7 +88,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts },
             { filename: `${root}/index.html` },
           );
         },
@@ -131,6 +132,11 @@ export default defineConfig({
         menu4: `${root}/menu-4.html`,
         menu5: `${root}/menu-5.html`,
         logoExamples: `${root}/logo-examples.html`,
+        contact1: `${root}/contact-1.html`,
+        contact2: `${root}/contact-2.html`,
+        contact3: `${root}/contact-3.html`,
+        contact4: `${root}/contact-4.html`,
+        contact5: `${root}/contact-5.html`,
         notFound: `${root}/404.html`,
         accountLogin: `${root}/account-login.html`,
         account: `${root}/account.html`,

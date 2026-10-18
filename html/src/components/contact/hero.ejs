@@ -1,0 +1,6 @@
+<%# Page heading shared by the examples. %>
+<div class="cf-hero<%= locals.modifier ? ` cf-hero--${modifier}` : '' %>">
+  <nav class="cf-crumbs" aria-label="Навігаційний ланцюжок"><a href="/">Головна</a><span aria-hidden="true">/</span><span aria-current="page">Звʼяжіться з нами</span></nav>
+  <h1><%= locals.title || 'Звʼяжіться з нами' %></h1>
+  <p><%= locals.intro || 'Оберіть тему — форма підкаже, які дані потрібні, щоб ми відповіли з першого разу.' %></p>
+</div>

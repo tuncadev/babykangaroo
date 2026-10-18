@@ -1,0 +1,12 @@
+<%# File picker with drag and drop; limits come from the chosen reason. The list announces additions and removals. %>
+<div class="cf-field cf-field--wide cf-attach" data-cf-attach hidden>
+  <span class="cf-attach__label" id="cf-files-label"><span data-cf-attach-label>Файли</span> <span class="cf-req" aria-hidden="true" data-cf-attach-req hidden>*</span></span>
+  <label class="cf-drop" data-cf-drop>
+    <i data-lucide="paperclip"></i>
+    <span><b>Додати файли</b> або перетягніть сюди</span>
+    <input type="file" name="files" multiple aria-labelledby="cf-files-label" aria-describedby="cf-files-hint cf-files-error" data-cf-files />
+  </label>
+  <small class="cf-hint" id="cf-files-hint" data-cf-attach-hint></small>
+  <ul class="cf-files" data-cf-file-list aria-label="Додані файли"></ul>
+  <p class="cf-error" id="cf-files-error" hidden></p>
+</div>

@@ -57,6 +57,12 @@ import {
   MessageCircle,
   Clock,
   Smartphone,
+  Building2,
+  CircleHelp,
+  Paperclip,
+  FileText,
+  Send,
+  ChevronLeft,
 } from "lucide";
 const icons = {
   Search,
@@ -116,6 +122,12 @@ const icons = {
   MessageCircle,
   Clock,
   Smartphone,
+  Building2,
+  CircleHelp,
+  Paperclip,
+  FileText,
+  Send,
+  ChevronLeft,
 };
 export const refreshIcons = () => createIcons({ icons });
 export const escapeHtml = (value) =>
