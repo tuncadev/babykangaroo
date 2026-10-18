@@ -1,6 +1,7 @@
 // Five logo examples for the owner to choose from (2026-10-18). Every example keeps the approved
 // text wordmark (navy «Baby», red «Kangaroo», «магазин дитячих меблів») and adds a mark for the
 // app icon, favicon and social avatar. Marks are SVG symbols in components/logo-examples/marks.ejs.
+// Owner chose example 4 «Ліжечко» (2026-10-18); its mark is the storefront icon (next/app/icon.svg, apple-icon.png).
 export const logoExamples = [
   {
     id: 1,
