@@ -6,6 +6,7 @@ import MegaMenu from '@/components/storefront/MegaMenu';
 import { FavoritesCount } from "@/components/storefront/Storefront";
 import Icon from "@/components/storefront/Icon";
 import HeaderSearch from "@/components/storefront/HeaderSearch";
+import { BrandMark } from "@/components/storefront/BrandMark";
 import { OPEN_MOBILE_MENU } from "@/components/storefront/MobileBottomNav";
 import type { Copy, Category } from "@/lib/homepage-types";
 
@@ -25,7 +26,7 @@ export default function Header({ c, categories }: { c: Copy; categories: Categor
 <div className="announcement"><span>{c["header.1"]}</span><span className="announcement-end">{c["header.2"]}<Icon name="sparkles" /></span></div>
 <header className="site-header">
 <div className="header-main container">
-<a href="/" className="brand"><div id="logo">{c["header.3"]}<span>{c["header.4"]}</span></div><span id="sublogo">{c["header.5"]}</span></a>
+<a href="/" className="brand brand--mark"><BrandMark /><span className="brand-text"><div id="logo">{c["header.3"]}<span>{c["header.4"]}</span></div><span id="sublogo">{c["header.5"]}</span></span></a>
 <HeaderSearch placeholder={c["header.6"]} />
 <div className="header-actions">{signedIn
   ? <Link className="header-action is-signed-in" href="/account" aria-label="Особистий кабінет (ви увійшли)"><span className="action-icon"><Icon name="user-round-check" /></span><span>Кабінет</span></Link>
