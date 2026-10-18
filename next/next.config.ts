@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     // The three catalogue design variants became one /catalog (owner choice 2026-10-16); query filters carry over.
     { source: '/catalog-:variant(1|2|3){.html}?', destination: '/catalog', permanent: true },
     ...['product', 'about', 'contacts', 'faq', 'delivery-and-returns', 'payment-info', 'product-section-templates-responsive', 'cta-templates', '404'].map((page) => ({ source: `/${page}.html`, destination: `/${page}`, permanent: true })),
+    // «Зв'яжіться з нами» lives at /contacts (approved design html/contact-4.html, 2026-10-18).
+    { source: '/:page(contact|contact-us|contact-4|kontakty|zvorotnii-zviazok){.html}?', destination: '/contacts', permanent: true },
     // The seven legal documents became tabs of one /legal page (owner choice 2026-10-17).
     ...['public-offer', 'payment-delivery', 'returns-exchanges', 'warranty', 'privacy-policy', 'cookies-policy', 'seller-contacts'].map((slug) => ({ source: `/${slug}{.html}?`, destination: `/legal#${slug}`, permanent: true })),
   ],
