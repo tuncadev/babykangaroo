@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
     localPatterns: [{ pathname: '/media/**', search: '' }, { pathname: '/images/**', search: '' }],
     deviceSizes: [640, 828, 1080, 1200, 1920],
-    imageSizes: [96, 160, 256, 384],
+    imageSizes: [96, 160, 256, 320, 384],
     qualities: [75],
     minimumCacheTTL: 2592000,
   },
