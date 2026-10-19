@@ -83,11 +83,11 @@ final class Orders
             $variation = [];
             if ($available && $product->is_type('variation')) {
                 $values = wc_get_product_variation_attributes($product->get_id());
-                foreach ($parent->get_attributes() as $attribute) {
+                // Stored keys, not sanitize_title() of the name (it changed with the transliteration plugin).
+                foreach ($parent->get_attributes() as $key => $attribute) {
                     if (!$attribute->get_variation()) {
                         continue;
                     }
-                    $key = sanitize_title($attribute->get_name());
                     // An empty value is an "any" attribute: take the shopper's choice from the order line.
                     $value = (string) ($values['attribute_' . $key] ?? '') ?: (string) $item->get_meta($key);
                     $variation[] = ['attribute' => $attribute->get_name(), 'value' => $value];

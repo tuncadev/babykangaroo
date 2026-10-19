@@ -28,7 +28,9 @@ final class Module implements ModuleInterface
         }
         $attributes=[]; $variations=[];
         if ($product->is_type('variable')) {
-            foreach ($product->get_attributes() as $attribute) {
+            // Use the stored attribute key: sanitize_title() of the name changed with the transliteration plugin (2026-10-16),
+            // so recomputing it no longer matches the keys saved on older variations.
+            foreach ($product->get_attributes() as $key => $attribute) {
                 if (!$attribute->get_variation()) { continue; }
                 $options=[];
                 if ($attribute->is_taxonomy()) {
@@ -36,7 +38,7 @@ final class Module implements ModuleInterface
                 } else {
                     foreach ($attribute->get_options() as $value) { $options[]=['value'=>(string)$value,'label'=>(string)$value]; }
                 }
-                $attributes[]=['key'=>sanitize_title($attribute->get_name()),'name'=>$attribute->get_name(),'label'=>wc_attribute_label($attribute->get_name()),'options'=>$options];
+                $attributes[]=['key'=>(string)$key,'name'=>$attribute->get_name(),'label'=>wc_attribute_label($attribute->get_name()),'options'=>$options];
             }
             foreach ($product->get_children() as $id) {
                 $variation=wc_get_product($id);

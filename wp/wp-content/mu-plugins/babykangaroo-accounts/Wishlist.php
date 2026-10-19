@@ -51,9 +51,9 @@ final class Wishlist
                 $line['available'] = $variation->is_purchasable() && $variation->is_in_stock();
                 $values = wc_get_product_variation_attributes($variation->get_id());
                 $defaults = $product->get_default_attributes();
-                foreach ($product->get_attributes() as $attribute) {
+                // Stored keys, not sanitize_title() of the name (it changed with the transliteration plugin).
+                foreach ($product->get_attributes() as $key => $attribute) {
                     if ($attribute->get_variation()) {
-                        $key = sanitize_title($attribute->get_name());
                         $line['variation'][] = ['attribute' => $attribute->get_name(), 'value' => (string) ($values['attribute_' . $key] ?: ($defaults[$key] ?? ''))];
                     }
                 }
