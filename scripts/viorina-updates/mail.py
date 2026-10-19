@@ -1,8 +1,10 @@
 """Collect new Viorina Deko emails over IMAP (read-only) into private inbox folders.
 
-Credentials: GMAIL_APP_PASSWORD (a Google app password) and optional GMAIL_IMAP_USER (default
-tunca.development@gmail.com) in the project's wp/.env (or /home/strangedenial/.codex/.env). babykangaroomebel@gmail.com
-forwards Viorina mail to that mailbox. Messages are fetched with BODY.PEEK, so nothing is
+Mailboxes: GMAIL_IMAP_USER + GMAIL_APP_PASSWORD (a Google app password; shop@babykangaroo.shop since
+2026-10-19) and optionally GMAIL_IMAP_USER_2 + GMAIL_APP_PASSWORD_2, in the project's wp/.env (or
+/home/strangedenial/.codex/.env). Every mailbox with a password is searched; the same message in two mailboxes
+(same Message-ID) is collected once. babykangaroomebel@gmail.com forwards Viorina mail to
+tunca.development@gmail.com. Messages are fetched with BODY.PEEK, so nothing is
 marked as read. Each new message becomes .agents/artifacts/viorina-updates/inbox/<date>_<id>/
 with message.eml, body.txt, attachments/ and linked price lists.
 """
@@ -26,7 +28,8 @@ QUERY = ('newer_than:{days}d (from:(' + ' OR '.join(SENDERS) + f') OR (from:{FOR
 SPREADSHEET = re.compile(r'\.(xlsx|xlsm)$', re.I)
 
 
-def credentials():
+def accounts():
+    """Configured mailboxes as (user, password); password is '' when it is missing."""
     values = {}
     for env_file in reversed(ENV_FILES):  # The project file wins.
         if env_file.exists():
@@ -34,10 +37,14 @@ def credentials():
                 key, sep, value = line.partition('=')
                 if sep and value.strip():
                     values[key.strip()] = value.strip().strip('"\'')
-    password = values.get('GMAIL_APP_PASSWORD', '').replace(' ', '')
-    if not password:
+    found = []
+    for suffix in ('', '_2'):
+        user = values.get('GMAIL_IMAP_USER' + suffix, 'shop@babykangaroo.shop' if not suffix else '')
+        if user:
+            found.append((user, values.get('GMAIL_APP_PASSWORD' + suffix, '').replace(' ', '')))
+    if not any(password for _, password in found):
         raise SystemExit('GMAIL_APP_PASSWORD is missing in wp/.env (create a Google app password).')
-    return values.get('GMAIL_IMAP_USER', 'tunca.development@gmail.com'), password
+    return found
 
 
 def text(value):
@@ -67,10 +74,20 @@ def safe_name(name):
 
 
 def collect(days=14, only=None):
-    """Collect unprocessed Viorina mail; `only` re-collects one Gmail message ID even if processed."""
-    user, password = credentials()
+    """Collect unprocessed Viorina mail from every mailbox; `only` re-collects one Gmail message ID even if processed."""
     state = load_state()
     processed = state.setdefault('processed_messages', {})
+    seen = set(state.setdefault('processed_message_ids', []))
+    found = []
+    for user, password in accounts():
+        if password:
+            found += collect_mailbox(user, password, days, only, processed, seen)
+    state['processed_message_ids'] = sorted(seen)
+    save_state(state)
+    return found
+
+
+def collect_mailbox(user, password, days, only, processed, seen):
     found = []
     with imaplib.IMAP4_SSL('imap.gmail.com') as imap:
         imap.login(user, password)
@@ -85,6 +102,10 @@ def collect(days=14, only=None):
             if (only and gmail_id != only) or (not only and gmail_id in processed):
                 continue
             message = email.message_from_bytes(raw)
+            message_id = (message['Message-ID'] or '').strip()
+            if message_id and message_id in seen and not only:  # Already collected from another mailbox.
+                processed[gmail_id] = {'duplicate_of': message_id, 'mailbox': user}
+                continue
             sent = parsedate_to_datetime(message['Date']) if message['Date'] else datetime.now(timezone.utc)
             folder = BASE / 'inbox' / f'{sent:%Y-%m-%d}_{gmail_id}'
             (folder / 'attachments').mkdir(parents=True, exist_ok=True)
@@ -108,11 +129,13 @@ def collect(days=14, only=None):
                 target = folder / f'linked-{index + 1}.xlsx'
                 target.write_bytes(content)
                 linked.append({'link': link, 'path': str(target), 'source': source})
-            entry = {'id': gmail_id, 'folder': str(folder), 'date': sent.isoformat(), 'from': text(message['From']),
+            entry = {'id': gmail_id, 'mailbox': user, 'folder': str(folder), 'date': sent.isoformat(), 'from': text(message['From']),
                      'subject': text(message['Subject']), 'attachments': files, 'linked': linked,
                      'spreadsheets': [f for f in files if SPREADSHEET.search(f)] + [l['path'] for l in linked if 'path' in l]}
             (folder / 'meta.json').write_text(json.dumps(entry, ensure_ascii=False, indent=1))
-            processed[gmail_id] = {'folder': str(folder), 'collected_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+            processed[gmail_id] = {'folder': str(folder), 'mailbox': user,
+                                   'collected_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+            if message_id:
+                seen.add(message_id)
             found.append(entry)
-    save_state(state)
     return found
