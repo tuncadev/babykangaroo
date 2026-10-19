@@ -16,6 +16,10 @@ export async function storeFetch(route: string, token?: string, method = 'GET', 
   if (!response.ok) throw new CartError(response.status, plain(data.message ?? 'Не вдалося оновити кошик.'), data.code ?? '');
   return { data, token: response.headers.get('Cart-Token') || token };
 }
+/** WordPress product permalink → storefront product page (variation query and WordPress host dropped). */
+function productPath(permalink: unknown) {
+  try { const slug = new URL(String(permalink)).pathname.match(/\/product\/([^/]+)\/?$/)?.[1]; return slug ? `/product/${slug}` : ''; } catch { return ''; }
+}
 // Only cart presentation data crosses the server boundary. Session tokens and addresses do not.
 export function cartView(data: Record<string, any>): Cart {
   const totals = data.totals;
@@ -24,6 +28,7 @@ export function cartView(data: Record<string, any>): Cart {
     items: data.items.map((item: Record<string, any>) => ({
       key: item.key, id: item.id, name: plain(item.name), quantity: item.quantity,
       image: publicMedia(item.images?.[0]?.thumbnail || item.images?.[0]?.src || ''),
+      href: productPath(item.permalink),
       variation: (item.variation ?? []).map((attribute: { attribute: string; value: string }) => ({ attribute: plain(attribute.attribute), value: plain(attribute.value) })),
       details: (item.item_data ?? []).map((detail: { key?: string; name?: string; value: string; display?: string }) => ({ key: plain(detail.key ?? detail.name ?? ''), value: plain(detail.display || detail.value || '') })),
       minimum: item.quantity_limits?.minimum ?? 1, maximum: item.quantity_limits?.maximum ?? 9999,
