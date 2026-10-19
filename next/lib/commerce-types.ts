@@ -1,5 +1,7 @@
 export type CartItem = {
   key: string; id: number; name: string; quantity: number; image: string;
+  /** Storefront product page (`/product/<slug>`), or '' when WordPress gave no product link. */
+  href: string;
   variation: { attribute: string; value: string }[];
   /** Add-ons and other per-line details from WooCommerce (e.g. «Додатково: Подушка (+455 ₴)»). */
   details: { key: string; value: string }[];
