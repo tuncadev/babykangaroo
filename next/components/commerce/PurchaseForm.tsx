@@ -13,6 +13,9 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
   const [addons, setAddons] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  // Pulse the fields still empty after a choice: the photo and price change only once every option is chosen.
+  const [hint, setHint] = useState(0);
+  useEffect(() => { if (!hint) return; const timer = setTimeout(() => setHint(0), 1600); return () => clearTimeout(timer); }, [hint]);
   useEffect(() => {
     if (product.draft) return;
     const controller = new AbortController();
@@ -42,7 +45,7 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     const variation = data.attributes.map((attribute) => ({ attribute: attribute.name, value: selection[attribute.key] }));
     if (await mutate({ action:'add', id:choice.id, quantity, variation, addons })) { onAdded(); openCart(); }
   }}>
-    {data.attributes.map((attribute) => <div className="bk-purchase__field" key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => setSelection({ ...selection, [attribute.key]: value })} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
+    {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { const next = { ...selection, [attribute.key]: value }; setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
       const possible = data.variations.some((variation) => (!variation.attributes[attribute.key] || variation.attributes[attribute.key] === option.value) && data.attributes.every((other) => other.key === attribute.key || !selection[other.key] || !variation.attributes[other.key] || variation.attributes[other.key] === selection[other.key]));
       return { value: option.value, label: `${option.label}${possible ? '' : ' — немає поєднання'}`, disabled: !possible };
     })]} /></div>)}
