@@ -5,9 +5,11 @@ import { getImageProps } from 'next/image';
 // while the approved <img> markup and classes stay exactly as in html/.
 const OPTIMIZABLE = /^\/(media|images)\/[^?#]+\.(jpe?g|png|webp)$/i;
 
-/** Common `sizes` hints for the storefront layouts. */
+/** Common `sizes` hints for the storefront layouts: the drawn photo width, not the card box
+ * (product photos sit inside 8% padding with object-fit: contain, category photos inside 14 px). */
 export const SIZES = {
-  card: '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 320px',
+  card: '(max-width: 800px) 38vw, (max-width: 1100px) 21vw, 200px',
+  category: '(max-width: 760px) 38vw, (max-width: 1100px) 18vw, 215px',
   thumb: '96px',
   half: '(max-width: 768px) 100vw, 50vw',
   full: '100vw',

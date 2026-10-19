@@ -2,9 +2,9 @@
   <h1 class="sr-only">BabyKangaroo — меблі для щасливого дитинства</h1>
   <div class="hero-stage" data-slide-scene>
     <% heroSlides.forEach((slide, index) => { %>
-      <article class="hero-panel hero-panel--<%= slide.id %><%= index === 0 ? ' is-active' : '' %>" data-hero-slide data-slide-name="<%= slide.name %>" role="group" aria-roledescription="слайд" aria-label="<%= index + 1 %> з <%= heroSlides.length %>: <%= slide.name %>" aria-hidden="<%= index !== 0 %>" <%- index !== 0 ? 'inert' : '' %>>
+      <div class="hero-panel hero-panel--<%= slide.id %><%= index === 0 ? ' is-active' : '' %>" data-hero-slide data-slide-name="<%= slide.name %>" role="group" aria-roledescription="слайд" aria-label="<%= index + 1 %> з <%= heroSlides.length %>: <%= slide.name %>" aria-hidden="<%= index !== 0 %>" <%- index !== 0 ? 'inert' : '' %>>
         <%- include('heroes/' + slide.id + '.ejs') %>
-      </article>
+      </div>
     <% }) %>
   </div>
   <div class="hero-progress" data-slide-progress aria-hidden="true"><span></span></div>
