@@ -75,10 +75,12 @@ def cmd_ai_pack(args):
 
 
 def cmd_mail(args):
-    from mail import collect
+    from mail import accounts, collect
     entries = collect(args.days, args.message)
+    mailboxes = {'checked': [user for user, password in accounts() if password],
+                 'not_checked': [user for user, password in accounts() if not password]}
     if not entries:
-        print(json.dumps({'new_messages': 0}))
+        print(json.dumps({'new_messages': 0, 'mailboxes': mailboxes}))
         return
     for entry in entries:
         entry['plans'] = []
@@ -95,7 +97,7 @@ def cmd_mail(args):
                 entry['plans'].append({'workbook': workbook, 'error': str(error)})
         # Without a spreadsheet the agent reads body.txt and writes changes.json (see the skill).
         entry['needs_text_extraction'] = not entry['spreadsheets']
-    print(json.dumps({'new_messages': len(entries), 'messages': entries}, ensure_ascii=False, indent=1))
+    print(json.dumps({'new_messages': len(entries), 'mailboxes': mailboxes, 'messages': entries}, ensure_ascii=False, indent=1))
 
 
 def cmd_catalog(args):
