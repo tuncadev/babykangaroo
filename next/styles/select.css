@@ -16,10 +16,15 @@
 .bk-select__label { flex: 1; }
 .bk-select__hint { flex-shrink: 0; color: var(--muted); }
 .bk-purchase__field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 12px; }
+/* Fields still to choose blink after a choice (two names restart the animation on every new choice). */
+.bk-purchase__field--hint-0 .bk-select__trigger { animation: bk-option-hint-0 .5s ease-in-out 3; }
+.bk-purchase__field--hint-1 .bk-select__trigger { animation: bk-option-hint-1 .5s ease-in-out 3; }
+@keyframes bk-option-hint-0 { 50% { border-color: var(--red); box-shadow: 0 0 0 3px #dc262633; } }
+@keyframes bk-option-hint-1 { 50% { border-color: var(--red); box-shadow: 0 0 0 3px #dc262633; } }
 .collection-category-rows { min-width: 0; flex: 1 1 580px; display: grid; gap: 10px; }
 .collection-sort { flex: 0 0 190px; align-self: start; margin-top: 4px; }
 .filter-tabs--children { border-top: 1px solid var(--line); padding-top: 14px; }
 .filter-tabs--children button { background: var(--paper); }
 .filter-tabs--children button.active { background: var(--ice); color: var(--navy); border-color: #a8c8d7; }
 @media(max-width:600px) { .collection-category-rows { flex-basis: 100%; } .collection-sort { flex: 1 1 100%; } .catalog-sticky-bar > .bk-select { flex: 1 1 170px; min-width: 0; } }
-@media(prefers-reduced-motion:reduce) { .bk-select__trigger, .bk-select__trigger > svg { transition: none; } }
+@media(prefers-reduced-motion:reduce) { .bk-select__trigger, .bk-select__trigger > svg { transition: none; } .bk-purchase__field[class*=--hint-] .bk-select__trigger { animation: none; border-color: var(--red); } }
