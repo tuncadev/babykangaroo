@@ -32,10 +32,11 @@ function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pa
 
 /** The catalogue (design variant 1, owner choice 2026-10-16): sidebar filters, /catalog and /catalog/<category slug>. */
 export default function CatalogPage({ products, categories, unavailable, category, label }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category; label?: string }) {
-  const [filters, setFilters] = useState<State>(emptyState);
+  const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
+  // The server renders the page category's own selection (chip and filtered grid), so hydration does not move the grid (layout shift, audit 7.2).
+  const [filters, setFilters] = useState<State>(() => ({ ...emptyState(), ...(category ? categorySelection([category.slug], taxonomy) : {}) }));
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
   const indexed = useMemo(() => products.map((product) => ({ product, traits: traitsOf(product) })), [products]);
   const choices = useMemo(() => availableChoices(indexed), [indexed]);
   const known = useMemo<Record<FilterKey, Set<string>>>(() => ({
