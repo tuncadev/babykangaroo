@@ -6,7 +6,7 @@ import ProductDetail from '@/components/product/ProductDetail';
 import ProductViewTracker from '@/components/product/ProductViewTracker';
 import { pageMetadata } from '@/lib/seo';
 import { productUrl } from '@/lib/product-url';
-import { money } from '@/lib/homepage-types';
+import { productDescription, productTitle } from '@/lib/product-seo';
 import { getVariants } from '@/lib/variants';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, productSchema } from '@/lib/schema';
@@ -19,10 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await requireCatalog();
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) return { title: 'Товар не знайдено — BabyKangaroo', robots: { index: false, follow: false } };
-  const price = product.price === null ? '' : ` Ціна ${product.variable && product.priceMax !== product.price ? 'від ' : ''}${money(product.price)}.`;
-  const description = product.excerpt || product.description || `${product.name} — дитячі меблі ${product.categoryLabel ? `(${product.categoryLabel}) ` : ''}Viorina Deko в BabyKangaroo.${price}`;
   // Drafts only appear in previews; neither is ever indexed.
-  return pageMetadata({ title: `${product.name} — BabyKangaroo`, description, path: productUrl(product), image: product.image, noindex: data.preview || product.draft });
+  return pageMetadata({ title: productTitle(product), description: productDescription(product), path: productUrl(product), image: product.image, noindex: data.preview || product.draft });
 }
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
