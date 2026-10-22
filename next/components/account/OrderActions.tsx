@@ -36,7 +36,12 @@ export function ReorderButton({ number, variant }: { number: string; variant: 'c
       if (!response.ok) throw new Error(data.error || 'Не вдалося додати товари до кошика.');
       await refresh();
       if (data.added) openCart();
-      show(data.skipped?.length ? `${data.added ? 'Додали до кошика. ' : ''}Зараз недоступно: ${data.skipped.join(', ')}` : 'Товари замовлення додано до кошика');
+      const notes = [
+        data.added ? 'Товари замовлення додано до кошика.' : '',
+        data.needsChoice?.length ? `Оберіть варіант на сторінці товару: ${data.needsChoice.join(', ')}.` : '',
+        data.skipped?.length ? `Зараз недоступно: ${data.skipped.join(', ')}.` : '',
+      ].filter(Boolean);
+      show(notes.join(' ') || 'Немає товарів, які можна додати.');
     } catch (error) {
       show(error instanceof Error ? error.message : 'Не вдалося додати товари до кошика.');
     } finally {

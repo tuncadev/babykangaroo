@@ -10,7 +10,7 @@ add_action('plugins_loaded', static function (): void {
     if (!class_exists('WooCommerce')) {
         return;
     }
-    foreach (['RequestSignature', 'RateLimiter', 'Sessions', 'Customers', 'Orders', 'Wishlist', 'Addresses', 'PasswordReset', 'RestController'] as $class) {
+    foreach (['RequestSignature', 'RateLimiter', 'Sessions', 'Customers', 'ReorderChoices', 'Orders', 'Wishlist', 'Addresses', 'PasswordReset', 'RestController'] as $class) {
         require_once __DIR__ . "/babykangaroo-accounts/{$class}.php";
     }
     $sessions = new \BabyKangaroo\Accounts\Sessions();

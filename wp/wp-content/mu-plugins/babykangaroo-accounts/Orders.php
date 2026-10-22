@@ -81,17 +81,9 @@ final class Orders
             $parent = $product && $product->get_parent_id() ? wc_get_product($product->get_parent_id()) : $product;
             $available = $product && $parent && $parent->get_status() === 'publish' && $product->is_purchasable() && $product->is_in_stock();
             $variation = [];
+            $needsChoice = false;
             if ($available && $product->is_type('variation')) {
-                $values = wc_get_product_variation_attributes($product->get_id());
-                // Stored keys, not sanitize_title() of the name (it changed with the transliteration plugin).
-                foreach ($parent->get_attributes() as $key => $attribute) {
-                    if (!$attribute->get_variation()) {
-                        continue;
-                    }
-                    // An empty value is an "any" attribute: take the shopper's choice from the order line.
-                    $value = (string) ($values['attribute_' . $key] ?? '') ?: (string) $item->get_meta($key);
-                    $variation[] = ['attribute' => $attribute->get_name(), 'value' => $value];
-                }
+                ['variation' => $variation, 'needsChoice' => $needsChoice] = (new ReorderChoices())->resolve($product, $parent, $item);
             }
             $lines[] = [
                 'id' => $product ? $product->get_id() : 0,
@@ -100,6 +92,7 @@ final class Orders
                 'variation' => $variation,
                 'addons' => array_values(array_map('strval', (array) $item->get_meta('_bk_addons'))),
                 'available' => $available,
+                'needsChoice' => $needsChoice,
             ];
         }
         return $lines;
