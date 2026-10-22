@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies, draftMode } from 'next/headers';
 import { getHomepage } from './homepage';
+import { isBuildPhase } from './build-phase';
 import type { Product, ProductSummary } from './homepage-types';
 import { PREVIEW_COOKIE, validPreview } from './preview';
 
@@ -24,3 +25,14 @@ export const getStorefrontData = cache(async () => {
   const data = await getHomepage(token);
   return { ...data, summaries: data.products.map(summary), preview: !!token };
 });
+
+/**
+ * Storefront data for pages that are useless without the catalog (product, category, /catalog). A WordPress outage
+ * throws instead of rendering a page: ISR keeps serving the last good page, and a cold cache gets app/error.tsx with
+ * status 500 (temporary for crawlers), never a cached 200 or 404. The build (no data by design) still renders its shell.
+ */
+export async function requireCatalog() {
+  const data = await getStorefrontData();
+  if (data.unavailable && !isBuildPhase()) throw new Error('Catalog unavailable');
+  return data;
+}
