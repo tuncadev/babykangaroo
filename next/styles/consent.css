@@ -23,6 +23,22 @@
   .consent-banner__actions { display: grid; justify-content: stretch; }
   .consent-dialog { padding: 26px 20px; }
 }
+/* Phones (item 6.6, owner approval 2026-10-22): sit 8 px above the 65 px mobile bottom nav (integration.css,
+   ≤767 px) instead of under it. This rule lives here because consent.css loads after integration.css. */
+@media (max-width: 767px) {
+  .consent-banner { bottom: calc(65px + 8px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 65px - 28px - env(safe-area-inset-bottom)); }
+}
+/* Compact banner below 600 px: heading kept only as the region's accessible name, accept and reject side by side
+   with equal width and identical style (equal prominence), settings as a text-style button underneath. */
+@media (max-width: 599px) {
+  .consent-banner { right: 12px; left: 12px; gap: 10px; padding: 12px 14px 6px; border-radius: 16px; }
+  .consent-banner strong { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .consent-banner p { line-height: 1.45; }
+  .consent-banner__actions { grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .consent-banner__actions button { padding: 6px 10px; line-height: 1.25; }
+  .consent-banner__actions button:nth-child(2) { color: #fff; background: var(--navy); }
+  .consent-banner__actions button:last-child { grid-column: 1 / -1; justify-self: center; min-height: 28px; padding: 4px 12px; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; background: transparent; }
+}
 
 /* Tap areas (item 6.4, owner approval 2026-10-22): small text controls get a taller invisible hit area from an
    absolutely positioned ::after, so layout, underline and focus ring stay exactly as before. */
