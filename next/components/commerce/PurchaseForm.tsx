@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ProductSummary } from '@/lib/homepage-types';
 import type { ProductOptions } from '@/lib/commerce-types';
+import { fetchWithRetry } from '@/lib/fetch-retry';
 import { useCommerce } from './CommerceProvider';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
@@ -20,7 +21,7 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     if (product.draft) return;
     const controller = new AbortController();
     setData(null); setSelection({}); setError(''); setQuantity(1);
-    fetch(`/api/products/${product.id}/options`, { signal: controller.signal, cache:'no-store' }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error); return result as ProductOptions; }).then((result) => {
+    fetchWithRetry(`/api/products/${product.id}/options`, { signal: controller.signal, cache:'no-store' }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error); return result as ProductOptions; }).then((result) => {
       setData(result);
       const onlyChoices = Object.fromEntries(result.attributes.filter((attribute) => attribute.options.length === 1).map((attribute) => [attribute.key, attribute.options[0].value]));
       setSelection(onlyChoices);

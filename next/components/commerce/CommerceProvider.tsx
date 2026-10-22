@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Cart, CartAction } from '@/lib/commerce-types';
 import { visitSource } from '@/lib/tracking';
+import { fetchWithRetry } from '@/lib/fetch-retry';
 import CartDrawer from './CartDrawer';
 import { useConsent } from '@/components/consent/ConsentProvider';
 type Commerce = {
@@ -43,7 +44,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
       try {
         // An add-to-cart carries the tab's visit source, so the order can show where the shopper came from.
         const body = action?.action === 'add' ? { ...action, source: visitSource() ?? undefined } : action;
-        const response = await fetch('/api/cart', { method: action ? 'POST' : 'GET', headers: action ? { 'Content-Type':'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
+        const response = await fetchWithRetry('/api/cart', { method: action ? 'POST' : 'GET', headers: action ? { 'Content-Type':'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не вдалося оновити кошик.');
         setCart(data); setCartReady(true);
