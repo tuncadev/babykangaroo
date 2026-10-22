@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { Category, ProductSummary } from '@/lib/homepage-types';
 import ProductCard from '@/components/storefront/ProductCard';
 import Select from '@/components/storefront/Select';
@@ -33,6 +34,7 @@ function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pa
 /** The catalogue (design variant 1, owner choice 2026-10-16): sidebar filters, /catalog and /catalog/<category slug>. */
 export default function CatalogPage({ products, categories, unavailable, category, label }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category; label?: string }) {
   const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
+  const series = category && taxonomy.collections.find((item) => item.slugs.includes(category.slug));
   // The server renders the page category's own selection (chip and filtered grid), so hydration does not move the grid (layout shift, audit 7.2).
   const [filters, setFilters] = useState<State>(() => ({ ...emptyState(), ...(category ? categorySelection([category.slug], taxonomy) : {}) }));
   const [ready, setReady] = useState(false);
@@ -89,6 +91,7 @@ export default function CatalogPage({ products, categories, unavailable, categor
           {count}{sort}
         </div>
         <label className="catalog-search"><span className="sr-only">Пошук меблів</span><input type="search" placeholder="Пошук меблів…" value={filters.q} onChange={(e) => patch({ q: e.target.value })} /></label>
+        {series && <Link className="text-link" href={`/catalog?collection=${encodeURIComponent(series.id)}`}>Усі меблі серії {series.label} <Icon name="arrow-right" /></Link>}
         <div className="active-filters">{FILTER_KEYS.flatMap((key) => filters[key].map((value) => <button key={`${key}-${value}`} className="filter-chip" onClick={() => toggle(key, value)}>{labelFor(key, value, taxonomy)}<Icon name="x" /></button>))}{(activeCount > 0 || filters.q) && <button className="filter-chip filter-chip--clear" onClick={clearAll}>Очистити все</button>}</div>
         <h2 className="sr-only">Товари ({matching.length})</h2>
         <div className="product-grid">{matching.slice((page - 1) * 24, page * 24).map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)}</div>

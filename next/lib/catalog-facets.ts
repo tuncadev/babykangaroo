@@ -102,7 +102,13 @@ export function fromCategoryParam(slug: string, taxonomy: Taxonomy): { category?
   const children = taxonomy.childrenOf.get(slug);
   if (children) return { category: children };
   const collection = taxonomy.collectionBySlug.get(slug);
-  if (collection && !taxonomy.tree.some(({ children: list }) => list.some((child) => child.slug === slug))) return { collection };
+  if (collection && !taxonomy.tree.some(({ children: list }) => list.some((child) => child.slug === slug))) {
+    // A series category such as «Комоди Drive» means its furniture type AND the series.
+    // The collection facet alone remains the way to browse every furniture type in Drive.
+    const type = taxonomy.tree.flatMap(({ parent, children }) => children.length ? children : [parent])
+      .find((category) => category.children.some((leaf) => leaf.slug === slug));
+    return { category: type ? [type.slug] : undefined, collection };
+  }
   return { category: [slug] };
 }
 
@@ -119,6 +125,13 @@ export function categorySelection(slugs: string[], taxonomy: Taxonomy): Pick<Sel
     if (collection && collections.has(collection)) selection.collection.push(collection);
   }
   return { category: [...new Set(selection.category)], collection: [...new Set(selection.collection)] };
+}
+
+/** The same initial category selection for the grid, metadata, structured data and share cards. */
+export function categoryProducts<T extends ProductSummary>(products: T[], categories: Category[], category?: Category): T[] {
+  const taxonomy = buildTaxonomy(categories);
+  const selection = { ...emptySelection(), ...(category ? categorySelection([category.slug], taxonomy) : {}) };
+  return products.filter((product) => !product.draft && matches({ product, traits: traitsOf(product) }, selection, taxonomy));
 }
 
 /* ---------- matching and live counts ---------- */
