@@ -28,3 +28,18 @@
   .product-detail__notes small { font-size: var(--fs-small); }
   .product-detail__notes strong { font-size: var(--fs-body-s); }
 }
+
+/* Phone buy bar (ProductBuyBar, item 6.3): fixed above the bottom navigation (65 px) while the price and the
+   purchase form are off screen; it slides in unless reduced motion is requested (base.css drops transitions). */
+.product-buy-bar{display:none}
+@media(max-width:600px){
+  body:has(.product-buy-bar){padding-bottom:calc(65px + 64px + env(safe-area-inset-bottom))}
+  .product-buy-bar{position:fixed;z-index:50;left:0;right:0;bottom:calc(65px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 18px;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgb(2 35 53 / 8%);visibility:hidden;transform:translateY(calc(100% + 65px));transition:transform .2s ease-out,visibility 0s linear .2s}
+  .product-buy-bar.is-visible{visibility:visible;transform:none;transition:transform .2s ease-out}
+  .product-buy-bar__price{margin:0;font-size:var(--fs-body-s);color:var(--muted);white-space:nowrap}
+  .product-buy-bar__price strong{font-size:20px;color:var(--navy)}
+  .product-buy-bar__button{flex-shrink:0;min-height:44px;padding-inline:20px}
+  .product-detail__price{scroll-margin-top:12px}
+  /* Never over the cookie banner, a dialog (cart, favourites) or the catalogue menu. */
+  body:has(.consent-banner,dialog[open],.bk-menu__nav.is-mobile-open) .product-buy-bar{display:none}
+}
