@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import CatalogRoute, { catalogCategory, categoryFacts } from '@/components/catalog/CatalogRoute';
 import { pageMetadata } from '@/lib/seo';
 import { plural } from '@/lib/account-types';
+import { categoryShareImage } from '@/lib/share-cards';
 
 type Props = { params: Promise<{ slug: string }> };
 // None at build time (the build has no production data); each page is rendered on first visit, then cached (ISR).
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = await catalogCategory((await params).slug);
   if (!category) return { title: 'Категорію не знайдено — BabyKangaroo', robots: { index: false, follow: false } };
   const { label, count } = await categoryFacts(category);
-  return pageMetadata({ title: categoryTitle(label), description: category.description || categoryDescription(label, count), path: category.url, image: category.image });
+  return pageMetadata({ title: categoryTitle(label), description: category.description || categoryDescription(label, count), path: category.url, image: categoryShareImage(category, label) });
 }
 
 /** «Комоди Drive — дитячі меблі Viorina Deko | BabyKangaroo»; without the brand when that runs past a search-result title. */

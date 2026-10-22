@@ -12,6 +12,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, productBreadcrumbs, productSchema } from '@/lib/schema';
 import { flatCategories } from '@/lib/homepage-types';
 import { getBusiness } from '@/lib/business';
+import { productShareImage } from '@/lib/share-cards';
 type Props = { params: Promise<{ slug: string }> };
 // None at build time (the build has no production data); each page is rendered on first visit, then cached (ISR).
 export async function generateStaticParams() { return []; }
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await requireCatalog();
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) return { title: 'Товар не знайдено — BabyKangaroo', robots: { index: false, follow: false } };
-  // Drafts only appear in previews; neither is ever indexed.
-  return pageMetadata({ title: productTitle(product), description: productDescription(product), path: productUrl(product), image: product.image, noindex: data.preview || product.draft });
+  // Drafts only appear in previews; neither is ever indexed, and drafts share the default image (no card route for them).
+  return pageMetadata({ title: productTitle(product), description: productDescription(product), path: productUrl(product), image: product.draft ? undefined : productShareImage(product), noindex: data.preview || product.draft });
 }
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;

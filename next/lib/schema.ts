@@ -101,7 +101,11 @@ function offer(price: number, status: string, url: string, policy: ReturnPolicy)
   };
 }
 
-/** Product, or ProductGroup with its variations when they are known. */
+/**
+ * Product, or ProductGroup with its variations when they are known. Each variant's offer links to the product page
+ * with ?v=<variation id>, which preselects that variation's options (components/commerce/PurchaseForm.tsx);
+ * the canonical URL stays the clean product URL.
+ */
 export function productSchema(product: Product, variants: Variant[], business: Business | null) {
   const policy = business ? returnPolicy(business) : undefined;
   const url = absoluteUrl(productUrl(product));
@@ -128,7 +132,7 @@ export function productSchema(product: Product, variants: Variant[], business: B
           '@type': 'Product', name: [product.name, ...variant.attributes.map((attribute) => attribute.value)].join(' — '),
           ...(variant.sku ? { sku: variant.sku } : {}), image: variant.image ? absoluteUrl(variant.image) : images[0],
           brand: { '@type': 'Brand', name: site.brand }, ...properties,
-          offers: offer(variant.price, variant.stockStatus, url, policy),
+          offers: offer(variant.price, variant.stockStatus, `${url}?v=${variant.id}`, policy),
         };
       }),
     };

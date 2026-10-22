@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
     { source: '/icons/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
   ],
   output: "standalone",
+  // Share cards (lib/share-image.tsx) read their TTF fonts from disk; the standalone build must carry them.
+  outputFileTracingIncludes: { "/og/**": ["./assets/og/*.ttf"] },
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,

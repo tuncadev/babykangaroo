@@ -6,6 +6,20 @@ import { fetchWithRetry } from '@/lib/fetch-retry';
 import { useCommerce } from './CommerceProvider';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
+/**
+ * Options of the variation a link names with ?v=<variation id> (the variant offers' URLs in the product's structured
+ * data, lib/schema.ts). Read in the browser after the options load, so the cached page stays the same for every URL.
+ */
+function linkedChoices(options: ProductOptions): Record<string, string> {
+  const id = Number(new URLSearchParams(window.location.search).get('v'));
+  const variation = id ? options.variations.find((item) => item.id === id) : undefined;
+  if (!variation) return {};
+  return Object.fromEntries(options.attributes.flatMap((attribute) => {
+    const value = variation.attributes[attribute.key];
+    return value && attribute.options.some((option) => option.value === value) ? [[attribute.key, value]] : [];
+  }));
+}
+
 export default function PurchaseForm({ product, onAdded, onImage }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void }) {
   const { mutate, busy, error: cartError, openCart } = useCommerce();
   const [data, setData] = useState<ProductOptions | null>(null);
@@ -24,7 +38,7 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     fetchWithRetry(`/api/products/${product.id}/options`, { signal: controller.signal, cache:'no-store' }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error); return result as ProductOptions; }).then((result) => {
       setData(result);
       const onlyChoices = Object.fromEntries(result.attributes.filter((attribute) => attribute.options.length === 1).map((attribute) => [attribute.key, attribute.options[0].value]));
-      setSelection(onlyChoices);
+      setSelection({ ...onlyChoices, ...linkedChoices(result) });
     }).catch((reason) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити варіанти.'); });
     return () => controller.abort();
   }, [product.id, product.draft, attempt]);
