@@ -504,6 +504,14 @@
   gap: 8px;
 }
 
+/* 16px on phones (see base): this rule outranks the shared field rule. */
+@media (max-width: 800px) {
+  .cf-field input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+  .cf-field select,
+  .cf-field textarea {
+    font-size: 16px;
+  }
+}
 @media (max-width: 760px) {
   .cf-contacts--compact {
     grid-template-columns: 1fr;

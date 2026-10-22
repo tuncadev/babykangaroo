@@ -293,3 +293,11 @@ h2 {
     transition: none !important;
   }
 }
+/* Phones: iOS Safari zooms in on a focused field under 16px and stays zoomed.
+   :is() gives select/textarea the input selector's specificity, so this beats
+   component rules such as `.checkout-field select` without !important. */
+@media (max-width: 800px) {
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}

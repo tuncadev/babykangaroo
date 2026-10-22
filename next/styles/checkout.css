@@ -884,6 +884,12 @@
   flex: 1;
   min-width: 0;
 }
+/* The field is 16px on phones (no iOS focus zoom); a smaller hint keeps the number whole at 320px. */
+@media (max-width: 360px) {
+  .phone-field input::placeholder {
+    font-size: 14px;
+  }
+}
 .phone-field__country {
   flex: 0 0 116px;
   min-width: 0;

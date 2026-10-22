@@ -105,6 +105,12 @@
 .search input::placeholder {
   color: var(--slate);
 }
+/* The field is 16px on phones (no iOS focus zoom); a smaller hint keeps it whole at 320px. */
+@media (max-width: 360px) {
+  .search input::placeholder {
+    font-size: 14px;
+  }
+}
 .search > svg {
   width: 17px;
 }
