@@ -493,3 +493,13 @@
   .filter-panel-heading button { font-size: var(--fs-body-s); }
   .product-card-description { font-size: var(--fs-body-s); }
 }
+
+/* Tap areas (item 6.4, owner approval 2026-10-22): small text controls get a taller invisible hit area from an
+   absolutely positioned ::after, so layout, underline and focus ring stay exactly as before. */
+.filter-panel-heading button,
+.filter-group-toggle,
+.filter-group-reset { position: relative; }
+.filter-panel-heading button::after { content: ''; position: absolute; inset: -10px 0; }
+.filter-group-toggle::after { content: ''; position: absolute; inset: -12px 0; }
+/* Only 11 px above (the last filter row is a target too), 14 px of group padding below. */
+.filter-group-reset::after { content: ''; position: absolute; inset: -8px 0 -12px; }
