@@ -8,12 +8,25 @@ import PurchaseForm from '@/components/commerce/PurchaseForm';
 import ProductCard from '@/components/storefront/ProductCard';
 import Icon from '@/components/storefront/Icon';
 import { responsive, SIZES } from '@/lib/image';
-export default function ProductDetail({ product, related }: { product: Product; related: ProductSummary[] }) {
+type Crumb = { name: string; path: string };
+/**
+ * Головна / Каталог / categories / product. At ≤ 600 px only Головна, the closest parent and the product show
+ * (`breadcrumbs__middle` is hidden); the JSON-LD keeps the full trail.
+ */
+function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const current = items[items.length - 1];
+  const links = items.slice(0, -1);
+  return <nav className="breadcrumbs breadcrumbs--product container" aria-label="Навігаційний ланцюжок">
+    {links.map((item, i) => <span key={item.path} className={i > 0 && i < links.length - 1 ? 'breadcrumbs__item breadcrumbs__middle' : 'breadcrumbs__item'}><Link href={item.path}>{item.name}</Link><span aria-hidden="true">/</span></span>)}
+    <span className="breadcrumbs__item" aria-current="page">{current.name}</span>
+  </nav>;
+}
+export default function ProductDetail({ product, related, breadcrumbs }: { product: Product; related: ProductSummary[]; breadcrumbs: Crumb[] }) {
   const { favorites, toggleFavorite } = useCommerce();
   const [image, setImage] = useState(product.image);
   const gallery = [...new Set([product.image, ...product.gallery].filter(Boolean))];
   return <main id="main">
-    <nav className="breadcrumbs container" aria-label="Навігаційний ланцюжок"><Link href="/">Головна</Link><span>/</span><Link href="/catalog">Каталог</Link><span>/</span><span>{product.name}</span></nav>
+    <Breadcrumbs items={breadcrumbs} />
     <section className="product-detail container">
       <div className="product-detail__media"><div className="product-detail__image-wrap"><span className="product-detail__badge">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span>{image && <img {...responsive(image, SIZES.half)} alt={photoAlt(image, gallery, product.imageAlt)} width="700" height="700" fetchPriority="high" />}<button className="product-detail__favorite" onClick={() => toggleFavorite(product.id)} aria-label="Зберегти в обране" aria-pressed={favorites.includes(product.id)}><Icon name="heart" /></button></div>
         {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} onClick={() => setImage(src)} aria-label={`Фото ${i + 1}`} aria-pressed={image === src}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}

@@ -69,6 +69,22 @@ export function categoryLabel(category: Category, all: Category[]): string {
   return parent && !/\p{Script=Cyrillic}/u.test(category.name) ? `${parent.name} ${category.name}` : category.name;
 }
 
+/**
+ * A product's breadcrumb crumbs: Головна / Каталог / its deepest category chain / the product.
+ * The deepest of the product's categories wins, preferring those under its main top-level group (`product.category`);
+ * on a tie the first in `categoryIds`. Category crumbs carry categoryLabel() names, like the category pages' headings.
+ */
+export function productBreadcrumbs(product: Product, all: Category[]): { name: string; path: string }[] {
+  const trails = product.categoryIds.map((id) => all.find((item) => item.id === id)).filter((item): item is Category => !!item).map((item) => categoryTrail(item, all));
+  const main = trails.filter((trail) => trail[0]?.slug === product.category);
+  const trail = (main.length ? main : trails).reduce<Category[]>((best, item) => (item.length > best.length ? item : best), []);
+  return [
+    { name: 'Головна', path: '/' }, { name: 'Каталог', path: '/catalog' },
+    ...trail.map((item) => ({ name: categoryLabel(item, all), path: item.url })),
+    { name: product.name, path: productUrl(product) },
+  ];
+}
+
 /** Ukrainian attribute names mapped to schema.org properties for variant differences. */
 function variantProperty(name: string): 'color' | 'size' | 'material' | undefined {
   const label = name.toLowerCase();

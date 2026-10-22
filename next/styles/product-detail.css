@@ -11,3 +11,6 @@
 .product-prose .table-scroll:focus-visible{outline:3px solid #ef9f37;outline-offset:2px}
 @media(max-width:800px){.product-detail__description-side{position:static}.product-prose .table-scroll{overflow-x:auto}}
 .product-prose a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}.product-prose .product-links{display:flex;flex-wrap:wrap;gap:10px}.product-prose .product-links a{display:inline-flex;align-items:center;padding:11px 18px;border:1px solid var(--navy);border-radius:999px;font-size:12px;font-weight:600;text-decoration:none}.product-prose .product-links a:hover{background:var(--navy);color:#fff}
+/* Product breadcrumb: category trail that wraps instead of overflowing; middle crumbs hidden on phones. */
+.breadcrumbs--product{flex-wrap:wrap;gap:6px 10px;line-height:1.5}.breadcrumbs--product .breadcrumbs__item{display:inline-flex;gap:10px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.breadcrumbs--product .breadcrumbs__middle{display:none}}
