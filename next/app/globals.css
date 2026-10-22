@@ -10,11 +10,10 @@
 @import '../styles/integration.css';
 @import '../styles/mega-menu.css';
 @import '../styles/commerce.css';
-/* account, checkout, catalog-page, contact and legal load in their route layouts. */
+/* account, checkout, catalog-page, contact, legal and cta-templates load in their routes. */
 @import '../styles/product-detail.css';
 @import '../styles/info-pages.css';
 @import '../styles/error-page.css';
-@import '../styles/cta-templates.css';
 @import '../styles/footer.css';
 @import '../styles/consent.css';
 @import '../styles/select.css';
