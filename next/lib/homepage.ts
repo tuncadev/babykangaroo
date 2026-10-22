@@ -6,6 +6,7 @@ import { validPreview } from './preview';
 import { wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
 import { isBuildPhase } from './build-phase';
+import { logFailure } from './error-log';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
@@ -34,7 +35,7 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
     const data = result.data.babyKangarooHomepage;
     return publicMedia({ categories: categoryTree(data.categories), copy: { ...defaults, ...JSON.parse(data.copy) }, products: data.products, selections: JSON.parse(data.selections), unavailable: false });
   } catch (error) {
-    console.error('BabyKangaroo homepage:', error instanceof Error ? error.message : 'Request failed');
+    logFailure('homepage', error);
     // Editorial content remains available, but no invented catalog or prices.
     return { categories: [], copy: defaults, products: [], selections: {}, unavailable: true };
   }

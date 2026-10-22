@@ -1,5 +1,5 @@
 import 'server-only';
-import { wordpressHeaders, wordpressRestUrl } from './wordpress';
+import { wordpressHeaders, wordpressResponse, wordpressRestUrl } from './wordpress';
 import type { Cart } from './commerce-types';
 import { plain } from './commerce-types';
 import { publicMedia } from './media';
@@ -11,7 +11,7 @@ export async function storeRequest(path: string, token?: string, method = 'GET',
 /** Any WooCommerce Store API route (`/cart…`, `/checkout`) with the visitor's Cart Token. */
 export async function storeFetch(route: string, token?: string, method = 'GET', body?: unknown) {
   const url = wordpressRestUrl(`/wc/store/v1${route}`);
-  const response = await fetch(url, { method, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(token ? { 'Cart-Token': token } : {}) }), ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
+  const response = await wordpressResponse(url, { method, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(token ? { 'Cart-Token': token } : {}) }), ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: 'no-store', signal: AbortSignal.timeout(20000) });
   const data = await response.json();
   if (!response.ok) throw new CartError(response.status, plain(data.message ?? 'Не вдалося оновити кошик.'), data.code ?? '');
   return { data, token: response.headers.get('Cart-Token') || token };
