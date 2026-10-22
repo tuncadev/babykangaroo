@@ -366,6 +366,20 @@
   color: var(--red-strong);
   min-height: 18px;
 }
+/* Field hints (format, document name): muted, always shown, so an error below never moves them. */
+.checkout-field .checkout-field-hint,
+.checkout-field-hint {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  min-height: 0;
+  margin: 0;
+}
+/* A hint for a pair of fields spans the grid and sits close to the error lines above it. */
+.checkout-fields-hint {
+  grid-column: 1 / -1;
+  margin-top: -10px;
+}
 .checkout-panel {
   margin-top: 18px;
   padding-top: 18px;

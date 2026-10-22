@@ -32,6 +32,9 @@ function ParcelNotice({ parcel, courier }: { parcel: CartParcel; courier: boolea
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
 /** Visible field labels without the asterisk; also used to name missing fields in the status summary. */
 const labels: Partial<Record<Field, string>> = { firstName: 'Ім’я', lastName: 'Прізвище', phone: 'Телефон', email: 'Email', delivery: 'Спосіб доставки', city: 'Місто', branch: 'Відділення або поштомат', street: 'Вулиця', building: 'Будинок', apartment: 'Квартира', note: 'Коментар до замовлення' };
+/** Hints shown under a field (instead of example placeholders, which read as already filled); the names share one hint under the pair. */
+const hints: Partial<Record<Field, string>> = { building: 'Номер будинку, корпус' };
+const hintIds: Partial<Record<Field, string>> = { firstName: 'name-hint', lastName: 'name-hint', building: 'building-hint' };
 const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
 export default function DeliveryForm({ account }: { account: CheckoutAccount | null }) {
@@ -65,10 +68,12 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   const field = (name: Field, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
     const required = props.required === true;
-    // The message is linked to the input while it is shown, so screen readers announce it with the field (WCAG 3.3.1).
+    // The message is linked to the input while it is shown, so screen readers announce it with the field (WCAG 3.3.1); a hint stays linked.
+    const describedBy = [invalid && `${name}-error`, hintIds[name]].filter(Boolean).join(' ') || undefined;
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>
       <span>{labels[name]}{required ? ' *' : ''}</span>
-      <input name={name} value={details[name]} onChange={(event) => set(name, event.target.value)} aria-invalid={invalid} aria-required={required || undefined} aria-describedby={invalid ? `${name}-error` : undefined} {...props} />
+      <input name={name} value={details[name]} onChange={(event) => set(name, event.target.value)} aria-invalid={invalid} aria-required={required || undefined} aria-describedby={describedBy} {...props} />
+      {hints[name] && <small className="checkout-field-hint" id={`${name}-hint`}>{hints[name]}</small>}
       <small id={`${name}-error`} data-field-error>{invalid ? (details[name].trim() && messages[name]) || 'Заповніть це поле' : ''}</small>
     </label>;
   };
@@ -103,10 +108,11 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
         <section className="checkout-card">
           <div className="checkout-card-heading"><span>01</span><div><small>Контактні дані</small><h2>Хто отримує замовлення?</h2></div></div>
           <div className="checkout-fields">
-            {field('firstName', { autoComplete: 'given-name', placeholder: 'Олена', required: true })}
-            {field('lastName', { autoComplete: 'family-name', placeholder: 'Коваль', required: true })}
+            {field('firstName', { autoComplete: 'given-name', required: true })}
+            {field('lastName', { autoComplete: 'family-name', required: true })}
+            <p className="checkout-field-hint checkout-fields-hint" id="name-hint">Ім’я та прізвище — як у документі, для отримання на пошті</p>
             <PhoneField name="phone" label={`${labels.phone} *`} value={details.phone} invalid={errors.includes('phone')} error={details.phone ? messages.phone! : 'Заповніть це поле'} onChange={(phone) => set('phone', phone)} />
-            {field('email', { type: 'email', autoComplete: 'email', placeholder: 'name@email.com', required: true })}
+            {field('email', { type: 'email', autoComplete: 'email', required: true })}
           </div>
         </section>
         <section className="checkout-card">
@@ -120,14 +126,14 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
-              <NovaPoshtaField name="city" label={`${labels.city} *`} placeholder="Почніть вводити назву, наприклад Київ" minChars={2} value={details.city} selected={!!details.cityRef}
+              <NovaPoshtaField name="city" label={`${labels.city} *`} placeholder="Почніть вводити місто" minChars={2} value={details.city} selected={!!details.cityRef}
                 invalid={errors.includes('city')} error={messages.city!} search={searchCities}
                 onType={(text) => update({ city: text, cityRef: '', branch: '', branchRef: '' }, 'city')}
                 onSelect={(entry) => update({ city: entry.name, cityRef: entry.ref, branch: '', branchRef: '' }, 'city')} />
               {courier ? <>
-                {field('street', { autoComplete: 'address-line1', placeholder: 'Назва вулиці', required: true }, true)}
-                {field('building', { placeholder: '12А', required: true })}
-                {field('apartment', { placeholder: '24' })}
+                {field('street', { autoComplete: 'address-line1', required: true }, true)}
+                {field('building', { required: true })}
+                {field('apartment')}
               </> : <NovaPoshtaField name="branch" label={`${labels.branch} *`} placeholder={details.cityRef ? 'Номер або адреса відділення' : 'Спочатку оберіть місто'} minChars={0}
                 disabled={!details.cityRef} value={details.branch} selected={!!details.branchRef} invalid={errors.includes('branch')} error={messages.branch!} search={searchBranches}
                 onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}

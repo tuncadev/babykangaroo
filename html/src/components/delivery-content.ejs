@@ -4,10 +4,11 @@
       <section class="checkout-card">
         <div class="checkout-card-heading"><span>01</span><div><small>Контактні дані</small><h2>Хто отримує замовлення?</h2></div></div>
         <div class="checkout-fields">
-          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" placeholder="Олена" required /><small id="firstName-error" data-field-error></small></label>
-          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" placeholder="Коваль" required /><small id="lastName-error" data-field-error></small></label>
-          <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" required /><small id="phone-error" data-field-error></small></label>
-          <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small id="email-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" required aria-describedby="name-hint" data-hint="name-hint" /><small id="firstName-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" required aria-describedby="name-hint" data-hint="name-hint" /><small id="lastName-error" data-field-error></small></label>
+          <p class="checkout-field-hint checkout-fields-hint" id="name-hint">Ім’я та прізвище — як у документі, для отримання на пошті</p>
+          <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-hint" data-hint="phone-hint" /><small class="checkout-field-hint" id="phone-hint">Формат: +380 67 123 45 67</small><small id="phone-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" required /><small id="email-error" data-field-error></small></label>
         </div>
       </section>
       <section class="checkout-card">
@@ -26,10 +27,10 @@
         </div>
         <div class="checkout-panel" data-delivery-panel="courier" hidden>
           <div class="checkout-fields">
-            <label class="checkout-field checkout-field--wide"><span>Місто *</span><input name="courierCity" autocomplete="address-level2" placeholder="Київ" /><small id="courierCity-error" data-field-error></small></label>
-            <label class="checkout-field checkout-field--wide"><span>Вулиця *</span><input name="street" autocomplete="street-address" placeholder="Назва вулиці" /><small id="street-error" data-field-error></small></label>
-            <label class="checkout-field"><span>Будинок *</span><input name="building" placeholder="12А" /><small id="building-error" data-field-error></small></label>
-            <label class="checkout-field"><span>Квартира</span><input name="apartment" placeholder="24" /></label>
+            <label class="checkout-field checkout-field--wide"><span>Місто *</span><input name="courierCity" autocomplete="address-level2" placeholder="Почніть вводити місто" /><small id="courierCity-error" data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Вулиця *</span><input name="street" autocomplete="street-address" /><small id="street-error" data-field-error></small></label>
+            <label class="checkout-field"><span>Будинок *</span><input name="building" aria-describedby="building-hint" data-hint="building-hint" /><small class="checkout-field-hint" id="building-hint">Номер будинку, корпус</small><small id="building-error" data-field-error></small></label>
+            <label class="checkout-field"><span>Квартира</span><input name="apartment" /></label>
           </div>
           <div class="checkout-notice" role="note"><i data-lucide="circle-alert"></i><div><strong>Доставка кур’єром до дверей — 200 грн</strong>Додаємо до суми замовлення: тариф Нової пошти за вагою посилки. Доставка у відділення — безкоштовна.</div></div>
           <div class="checkout-notice checkout-notice--info" role="note"><i data-lucide="package"></i><div><strong>Посилка: 3 місця · 80 кг</strong>Найважче місце 40 кг — кур’єр Нової пошти привезе всі місця до дверей.</div></div>
