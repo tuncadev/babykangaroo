@@ -1,11 +1,14 @@
-import { redirect, notFound } from 'next/navigation';
-import { getStorefrontData } from '@/lib/storefront-data';
+import { permanentRedirect, notFound } from 'next/navigation';
+import { requireCatalog } from '@/lib/storefront-data';
 import { productUrl } from '@/lib/product-url';
-export default async function ProductEntry({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
-  const { id } = await searchParams;
-  const { products, unavailable } = await getStorefrontData();
-  if (unavailable) throw new Error('Каталог тимчасово недоступний. Спробуйте пізніше.');
-  const product = id ? products.find((item) => String(item.id) === id || item.slug === id) : products[0];
+// Legacy `product.html?id=` links (next.config.ts redirects /product.html here with the query kept).
+// No id → the catalog, without touching WordPress; a known id or slug → its canonical page; anything else → 404.
+export default async function ProductEntry({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
+  const { id: raw } = await searchParams;
+  const id = Array.isArray(raw) ? raw[0] : raw;
+  if (!id) permanentRedirect('/catalog');
+  const { products } = await requireCatalog();
+  const product = products.find((item) => String(item.id) === id || item.slug === id);
   if (!product) notFound();
-  redirect(productUrl(product));
+  permanentRedirect(productUrl(product));
 }

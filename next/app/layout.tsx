@@ -11,6 +11,7 @@ import { site, siteOrigin } from "@/lib/site";
 import JsonLd from "@/components/seo/JsonLd";
 import { siteSchema } from "@/lib/schema";
 import { getBusiness } from "@/lib/business";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
 
 // Storefront pages are static (ISR), regenerated when WordPress reports a catalog change (/api/revalidate) and
 // otherwise at most every 10 minutes (CATALOG_REVALIDATE in lib/wordpress.ts; must stay a literal here).
@@ -27,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   applicationName: site.name,
   title: "BabyKangaroo — магазин дитячих меблів",
   description: "Дитячі меблі Viorina Deko від BabyKangaroo.",
-  openGraph: { type: "website", siteName: site.name, locale: site.locale, images: ["/opengraph-image.jpg"] },
-  twitter: { card: "summary_large_image" },
+  openGraph: { type: "website", siteName: site.name, locale: site.locale, images: [DEFAULT_SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE] },
   // Previews never, and the whole shop not until indexing is switched on (lib/indexing.ts).
   ...(preview || !indexingAllowed() ? { robots: { index: false, follow: false } } : {}),
   ...(isBuildPhase() ? { other: { 'bk-build': 'shell' } } : {}),

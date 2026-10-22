@@ -9,8 +9,11 @@ import info from '@/lib/content/info.json';
 export const dynamic = 'force-dynamic';
 
 /**
- * One sitemap: published products (with photos), categories and content pages. Drafts never appear: the data is
- * read without a preview token. Cart, checkout, account, wishlist and design templates are left out on purpose.
+ * One sitemap: published products (with photos), categories and content pages (info pages, contacts, legal). Drafts
+ * never appear: the data is read without a preview token. Cart, checkout, account, wishlist and design templates are
+ * left out on purpose (noindex and disallowed in robots.ts), as are /product (a redirect to the canonical product URL),
+ * /404 and the non-HTML routes (API, feeds, llms.txt, media). Next always writes <image:image> before <lastmod>; Google
+ * accepts that order and the serializer has no option to change it.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { products, categories, unavailable } = await getHomepage();
@@ -29,7 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(productUrl(product)), lastModified: date(product.modified), changeFrequency: 'weekly' as const, priority: 0.7,
       images: [...new Set([product.image, ...product.gallery].filter(Boolean))].map(absoluteUrl),
     })),
-    ...[...Object.keys(info), 'legal'].map((slug) => ({
+    // Contacts share the info pages' monthly/0.4: all content pages rank equally below the catalogue.
+    ...[...Object.keys(info), 'contacts', 'legal'].map((slug) => ({
       url: absoluteUrl(`/${slug}`), changeFrequency: 'monthly' as const, priority: 0.4,
     })),
   ];

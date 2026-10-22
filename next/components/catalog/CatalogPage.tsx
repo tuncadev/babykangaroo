@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { Category, ProductSummary } from '@/lib/homepage-types';
 import ProductCard from '@/components/storefront/ProductCard';
 import Select from '@/components/storefront/Select';
@@ -7,7 +8,7 @@ import Icon from '@/components/storefront/Icon';
 import CatalogFilters from './CatalogFilters';
 import { matchesQuery, searchTerms } from '@/lib/product-search';
 import { markSearchPick } from '@/lib/tracking';
-import { FILTER_KEYS, PRICE_BUCKETS, availableChoices, buildTaxonomy, countChoice, emptySelection, fromCategoryParam, labelFor, matches, traitsOf, type FilterKey, type Selection, type Taxonomy } from '@/lib/catalog-facets';
+import { FILTER_KEYS, PRICE_BUCKETS, availableChoices, buildTaxonomy, categorySelection, countChoice, emptySelection, labelFor, matches, selectableCategories, traitsOf, type FilterKey, type Selection, type Taxonomy } from '@/lib/catalog-facets';
 
 const heading = 'Меблі з фільтрами під рукою';
 const subtitle = 'Обирайте категорію, розмір, колір і ціну одночасно — та знайдіть меблі для своєї дитячої.';
@@ -21,11 +22,8 @@ function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pa
   const state = emptyState();
   for (const key of FILTER_KEYS) if (key !== 'category') state[key] = params.getAll(key).filter((id) => known[key].has(id));
   const slugs = params.getAll('category').filter((value) => value !== 'all');
-  for (const slug of slugs.length || !pageCategory ? slugs : [pageCategory]) {
-    const { category, collection } = fromCategoryParam(slug, taxonomy);
-    if (category) state.category.push(...category.filter((id) => known.category.has(id)));
-    if (collection && known.collection.has(collection)) state.collection.push(collection);
-  }
+  const { category, collection } = categorySelection(slugs.length || !pageCategory ? slugs : [pageCategory], taxonomy);
+  state.category.push(...category); state.collection.push(...collection);
   for (const key of FILTER_KEYS) state[key] = [...new Set(state[key])];
   state.q = params.get('q') || '';
   state.sort = params.get('sort') || 'featured';
@@ -34,15 +32,17 @@ function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pa
 }
 
 /** The catalogue (design variant 1, owner choice 2026-10-16): sidebar filters, /catalog and /catalog/<category slug>. */
-export default function CatalogPage({ products, categories, unavailable, category }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category }) {
-  const [filters, setFilters] = useState<State>(emptyState);
+export default function CatalogPage({ products, categories, unavailable, category, label }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category; label?: string }) {
+  const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
+  const series = category && taxonomy.collections.find((item) => item.slugs.includes(category.slug));
+  // The server renders the page category's own selection (chip and filtered grid), so hydration does not move the grid (layout shift, audit 7.2).
+  const [filters, setFilters] = useState<State>(() => ({ ...emptyState(), ...(category ? categorySelection([category.slug], taxonomy) : {}) }));
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
   const indexed = useMemo(() => products.map((product) => ({ product, traits: traitsOf(product) })), [products]);
   const choices = useMemo(() => availableChoices(indexed), [indexed]);
   const known = useMemo<Record<FilterKey, Set<string>>>(() => ({
-    category: new Set(taxonomy.tree.flatMap(({ parent, children }) => children.length ? children.map((child) => child.slug) : [parent.slug])),
+    category: selectableCategories(taxonomy),
     collection: new Set(taxonomy.collections.map((item) => item.id)),
     size: new Set(choices.sizes.map((item) => item.id)),
     color: new Set(choices.colors.map((item) => item.id)),
@@ -82,7 +82,7 @@ export default function CatalogPage({ products, categories, unavailable, categor
   const sort = <Select label="Сортування" value={filters.sort} onChange={(sort) => patch({ sort })} options={[{ value: 'featured', label: 'Наша добірка' }, { value: 'price-asc', label: 'Від дешевших' }, { value: 'price-desc', label: 'Від дорожчих' }, { value: 'name', label: 'За назвою' }]} />;
   const groups = () => <CatalogFilters taxonomy={taxonomy} selection={filters} choices={choices} count={(key, id) => countChoice(indexed, filters, taxonomy, key, id, text)} onToggle={toggle} onClearGroup={clearGroup} onClearAll={clearAll} />;
   return <main id="main" className="catalog-page">
-    <section className="section catalog-hero container"><div className="catalog-hero-top"><span className="eyebrow">КАТАЛОГ МЕБЛІВ</span></div><h1>{category ? category.name : heading}<span className="red-dot">.</span></h1><p className="catalog-hero-subtitle">{category?.description || subtitle}</p></section>
+    <section className="section catalog-hero container"><div className="catalog-hero-top"><span className="eyebrow">КАТАЛОГ МЕБЛІВ</span></div><h1>{category ? label || category.name : heading}<span className="red-dot">.</span></h1><p className="catalog-hero-subtitle">{category?.description || subtitle}</p></section>
     <div className="section container catalog-layout">
       <aside className="catalog-filters catalog-desktop-filters" aria-label="Фільтри товарів">{groups()}</aside>
       <div className="catalog-results" onClickCapture={(event) => { const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/product/"]'); if (link && filters.q.trim()) markSearchPick(new URL(link.href).pathname); }}>
@@ -91,6 +91,7 @@ export default function CatalogPage({ products, categories, unavailable, categor
           {count}{sort}
         </div>
         <label className="catalog-search"><span className="sr-only">Пошук меблів</span><input type="search" placeholder="Пошук меблів…" value={filters.q} onChange={(e) => patch({ q: e.target.value })} /></label>
+        {series && <Link className="text-link" href={`/catalog?collection=${encodeURIComponent(series.id)}`}>Усі меблі серії {series.label} <Icon name="arrow-right" /></Link>}
         <div className="active-filters">{FILTER_KEYS.flatMap((key) => filters[key].map((value) => <button key={`${key}-${value}`} className="filter-chip" onClick={() => toggle(key, value)}>{labelFor(key, value, taxonomy)}<Icon name="x" /></button>))}{(activeCount > 0 || filters.q) && <button className="filter-chip filter-chip--clear" onClick={clearAll}>Очистити все</button>}</div>
         <h2 className="sr-only">Товари ({matching.length})</h2>
         <div className="product-grid">{matching.slice((page - 1) * 24, page * 24).map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)}</div>

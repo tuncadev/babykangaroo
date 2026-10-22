@@ -103,7 +103,7 @@
   object-fit: cover;
 }
 .cart-item-category {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
 }
 .cart-item-details h3 {
@@ -266,7 +266,7 @@
 }
 .checkout-summary-item span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
 }
 .checkout-summary-item strong {
   display: block;
@@ -324,7 +324,7 @@
   flex-shrink: 0;
 }
 .checkout-card-heading small {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   letter-spacing: 0.5px;
 }
@@ -365,6 +365,20 @@
   line-height: 1.35;
   color: var(--red-strong);
   min-height: 18px;
+}
+/* Field hints (format, document name): muted, always shown, so an error below never moves them. */
+.checkout-field .checkout-field-hint,
+.checkout-field-hint {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  min-height: 0;
+  margin: 0;
+}
+/* A hint for a pair of fields spans the grid and sits close to the error lines above it. */
+.checkout-fields-hint {
+  grid-column: 1 / -1;
+  margin-top: -10px;
 }
 .checkout-panel {
   margin-top: 18px;
@@ -517,7 +531,7 @@
   font-size: 10px;
 }
 .payment-method-tag {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   padding: 5px 9px;
   border-radius: 50px;
@@ -590,7 +604,7 @@
 .payment-review-item small {
   display: block;
   margin-bottom: 2px;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
 }
 .payment-review-item p {
@@ -722,7 +736,7 @@
   margin-bottom: 20px;
 }
 .bank-details-card-head > span {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
 }
 .bank-details {
@@ -868,7 +882,7 @@
   border-bottom: 1px solid var(--line);
 }
 .checkout-result-meta dt {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
 }
 .checkout-result-meta dd {
@@ -950,4 +964,41 @@
     flex-wrap: wrap;
     gap: 18px;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .checkout-steps span { font-size: var(--fs-micro); }
+  .checkout-card-heading > span { font-size: var(--fs-micro); }
+  .payment-method-tag { font-size: var(--fs-micro); }
+  .bank-details-card-head > span { font-size: var(--fs-micro); }
+  .checkout-result-meta dt { font-size: var(--fs-micro); }
+  .breadcrumbs { font-size: var(--fs-small); }
+  .checkout-steps li { font-size: var(--fs-small); }
+  .cart-main-count { font-size: var(--fs-small); }
+  .cart-item-category { font-size: var(--fs-small); }
+  .cart-item-color { font-size: var(--fs-small); }
+  .promo-form label { font-size: var(--fs-small); }
+  .promo-form p { font-size: var(--fs-small); }
+  .order-summary-notice, .checkout-summary-note { font-size: var(--fs-small); }
+  .checkout-summary-item span { font-size: var(--fs-small); }
+  .checkout-summary-promise, .checkout-summary-secure { font-size: var(--fs-small); }
+  .checkout-card-heading small { font-size: var(--fs-small); }
+  .checkout-panel-hint { font-size: var(--fs-small); }
+  .delivery-method-copy small, .payment-method-copy small { font-size: var(--fs-small); }
+  .payment-review-item small { font-size: var(--fs-small); }
+  .payment-consent { font-size: var(--fs-small); }
+  .payment-demo-link { font-size: var(--fs-small); }
+  .bank-details-notice { font-size: var(--fs-small); }
+  .bank-order-card p { font-size: var(--fs-small); }
+  .promo-form button { font-size: var(--fs-body-s); }
+  .checkout-summary-heading a { font-size: var(--fs-body-s); }
+  .checkout-summary-item { font-size: var(--fs-body-s); }
+  .checkout-field { font-size: var(--fs-body-s); }
+  .payment-review-item p { font-size: var(--fs-body-s); }
+  .payment-review-item > a { font-size: var(--fs-body-s); }
+  .checkout-form-status { font-size: var(--fs-body-s); }
+  .bank-order-card dl div { font-size: var(--fs-body-s); }
+  .bank-order-back { font-size: var(--fs-body-s); }
 }

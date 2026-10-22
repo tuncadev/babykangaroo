@@ -81,7 +81,14 @@ class DeliveryPage {
     const message = wrapper?.querySelector("[data-field-error]");
     if (message) message.textContent = "";
     field.removeAttribute("aria-invalid");
-    field.removeAttribute("aria-describedby");
+    this.describe(field, null);
+  }
+
+  // A field's hint (data-hint) stays linked; the error id is added while the message is shown.
+  describe(field, errorId) {
+    const ids = [errorId, field.dataset.hint].filter(Boolean).join(" ");
+    if (ids) field.setAttribute("aria-describedby", ids);
+    else field.removeAttribute("aria-describedby");
   }
 
   validateField(field) {
@@ -93,8 +100,7 @@ class DeliveryPage {
     if (message) message.textContent = isValid ? "" : "Заповни це поле";
     // Link the message to the field while it is shown (WCAG 3.3.1).
     field.setAttribute("aria-invalid", String(!isValid));
-    if (!isValid && message?.id) field.setAttribute("aria-describedby", message.id);
-    else field.removeAttribute("aria-describedby");
+    this.describe(field, !isValid && message?.id ? message.id : null);
     return isValid;
   }
 

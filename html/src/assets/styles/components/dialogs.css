@@ -47,7 +47,7 @@ dialog::backdrop {
   padding: 52px 32px 32px;
 }
 .quickview-details > .eyebrow {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 1px;
 }
 .quickview-details h2 {
@@ -66,7 +66,7 @@ dialog::backdrop {
   margin-block: 24px 6px;
 }
 .quickview-details small {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   display: block;
   line-height: 1.6;
@@ -169,7 +169,7 @@ dialog::backdrop {
   padding: 0 4px;
 }
 .remove-button {
-  font-size: 9px;
+  font-size: 10px;
   text-decoration: underline;
   color: var(--muted);
 }
@@ -187,7 +187,7 @@ dialog::backdrop {
   padding: 18px 0;
 }
 .panel-item .button {
-  font-size: 9px;
+  font-size: 10px;
   padding: 6px 10px;
   min-height: 30px;
   gap: 10px;
@@ -210,4 +210,16 @@ dialog::backdrop {
     padding: 24px;
     border-radius: 0;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .quickview-details > .eyebrow { font-size: var(--fs-micro); }
+  .quickview-details small { font-size: var(--fs-small); }
+  .quickview-details .color-note { font-size: var(--fs-small); }
+  .remove-button { font-size: var(--fs-small); }
+  .panel-note { font-size: var(--fs-small); }
+  .quantity-control span { font-size: var(--fs-body-s); }
+  .panel-item .button { font-size: var(--fs-body-s); }
 }

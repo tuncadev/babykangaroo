@@ -39,7 +39,7 @@
   font-weight: 650;
 }
 .category-caption p {
-  font-size: 9px;
+  font-size: 10px;
   color: #5b6861;
   margin-top: 6px;
 }
@@ -196,7 +196,7 @@
   top: 14px;
   background: #f9f8efed;
   padding: 5px 7px;
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.8px;
 }
 .product-info {
@@ -209,7 +209,7 @@
   gap: 5px;
 }
 .product-meta > span {
-  font-size: 8px;
+  font-size: 10px;
   color: var(--muted);
 }
 .swatches {
@@ -245,7 +245,7 @@
 }
 .product-price small {
   font-weight: 400;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0;
 }
 .add-button {
@@ -266,7 +266,7 @@
   height: 16px;
 }
 .demo-note {
-  font-size: 9px;
+  font-size: 10px;
   color: #677268;
   margin-top: 28px;
   text-align: center;
@@ -324,7 +324,7 @@
     font-size: 14px;
   }
   .category-caption p {
-    font-size: 8px;
+    font-size: 10px;
   }
   .category-caption .circle-link {
     width: 28px;
@@ -337,7 +337,7 @@
     gap: 17px;
   }
   .product-meta > span {
-    font-size: 7px;
+    font-size: 10px;
   }
   .product-info h3 {
     font-size: 12px;
@@ -360,7 +360,7 @@
     font-size: 16px;
   }
   .category-caption p {
-    font-size: 10px;
+    font-size: var(--fs-small);
   }
   .category-caption .circle-link {
     width: 34px;
@@ -371,7 +371,7 @@
     gap: 30px 20px;
   }
   .product-meta > span {
-    font-size: 9px;
+    font-size: var(--fs-micro);
   }
   .product-info h3 {
     font-size: 15px;
@@ -411,7 +411,7 @@
     letter-spacing: -0.2px;
   }
   .category-caption p {
-    font-size: 8px;
+    font-size: var(--fs-small);
     line-height: 1.5;
     max-width: 110px;
   }
@@ -452,7 +452,7 @@
     gap: 6px;
   }
   .filter-tabs button {
-    font-size: 9px;
+    font-size: var(--fs-body-s);
     padding: 10px 13px;
   }
   .product-media {
@@ -466,24 +466,26 @@
     top: 7px;
   }
   .product-badge {
-    font-size: 6px;
+    font-size: var(--fs-micro);
     left: 7px;
     top: 11px;
-    padding: 4px 5px;
+    padding: 3px 5px;
+    letter-spacing: 0.3px;
   }
   .product-info {
     padding-top: 12px;
   }
   .product-info h3 {
-    font-size: 12px;
-    line-height: 1.5;
+    /* Above the 12 px category trail so the name stays the first thing read. */
+    font-size: var(--fs-body-s);
+    line-height: 1.4;
   }
   .product-meta {
     flex-wrap: wrap;
     gap: 8px;
   }
   .product-meta > span {
-    font-size: 7px;
+    font-size: var(--fs-micro);
   }
   .swatches span {
     width: 8px;
@@ -493,7 +495,7 @@
     font-size: 14px;
   }
   .product-price small {
-    font-size: 8px;
+    font-size: var(--fs-micro);
   }
   .product-bottom {
     margin-top: 9px;
@@ -503,7 +505,7 @@
     height: 28px;
   }
   .demo-note {
-    font-size: 8px;
+    font-size: var(--fs-small);
     margin-top: 24px;
     text-align: left;
   }
@@ -580,4 +582,17 @@
   .fan-grid .product-card:hover {
     transform: none;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .product-badge { font-size: var(--fs-micro); }
+  .category-caption p { font-size: var(--fs-small); }
+  .collection-count { font-size: var(--fs-small); }
+  .product-meta > span { font-size: var(--fs-micro); }
+  .product-price small { font-size: var(--fs-micro); }
+  .demo-note { font-size: var(--fs-small); }
+  .filter-tabs button { font-size: var(--fs-body-s); }
+  .search-state button { font-size: var(--fs-body-s); }
 }

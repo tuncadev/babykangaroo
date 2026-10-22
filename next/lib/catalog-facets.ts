@@ -102,8 +102,36 @@ export function fromCategoryParam(slug: string, taxonomy: Taxonomy): { category?
   const children = taxonomy.childrenOf.get(slug);
   if (children) return { category: children };
   const collection = taxonomy.collectionBySlug.get(slug);
-  if (collection && !taxonomy.tree.some(({ children: list }) => list.some((child) => child.slug === slug))) return { collection };
+  if (collection && !taxonomy.tree.some(({ children: list }) => list.some((child) => child.slug === slug))) {
+    // A series category such as «Комоди Drive» means its furniture type AND the series.
+    // The collection facet alone remains the way to browse every furniture type in Drive.
+    const type = taxonomy.tree.flatMap(({ parent, children }) => children.length ? children : [parent])
+      .find((category) => category.children.some((leaf) => leaf.slug === slug));
+    return { category: type ? [type.slug] : undefined, collection };
+  }
   return { category: [slug] };
+}
+
+/** Category slugs the filter can select: sub-types, or a type without sub-types. */
+export const selectableCategories = (taxonomy: Taxonomy) => new Set(taxonomy.tree.flatMap(({ parent, children }) => children.length ? children.map((child) => child.slug) : [parent.slug]));
+
+/** Category and collection filters for ?category= values (or a category page's own slug), limited to what the catalogue offers. */
+export function categorySelection(slugs: string[], taxonomy: Taxonomy): Pick<Selection, 'category' | 'collection'> {
+  const categories = selectableCategories(taxonomy), collections = new Set(taxonomy.collections.map((item) => item.id));
+  const selection: Pick<Selection, 'category' | 'collection'> = { category: [], collection: [] };
+  for (const slug of slugs) {
+    const { category, collection } = fromCategoryParam(slug, taxonomy);
+    if (category) selection.category.push(...category.filter((id) => categories.has(id)));
+    if (collection && collections.has(collection)) selection.collection.push(collection);
+  }
+  return { category: [...new Set(selection.category)], collection: [...new Set(selection.collection)] };
+}
+
+/** The same initial category selection for the grid, metadata, structured data and share cards. */
+export function categoryProducts<T extends ProductSummary>(products: T[], categories: Category[], category?: Category): T[] {
+  const taxonomy = buildTaxonomy(categories);
+  const selection = { ...emptySelection(), ...(category ? categorySelection([category.slug], taxonomy) : {}) };
+  return products.filter((product) => !product.draft && matches({ product, traits: traitsOf(product) }, selection, taxonomy));
 }
 
 /* ---------- matching and live counts ---------- */

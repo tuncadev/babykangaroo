@@ -277,3 +277,12 @@
     border-radius: 32px;
   }
 }
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .lx-intro__eyebrow { font-size: var(--fs-micro); }
+  .lx-stage__label { font-size: var(--fs-micro); }
+  .lx-sub { font-size: var(--fs-small); }
+  .lx-icons figcaption { font-size: var(--fs-small); }
+}

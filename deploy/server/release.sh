@@ -68,6 +68,9 @@ install_launcher() { # Managed Node.js runs `npm start` in www/; the launcher fo
     done
     touch "$WEB_ROOT/.babykangaroo-launcher"
   fi
+  # Canonical host: a request for www.<apex> is redirected to the canonical origin (SITE_URL, as in
+  # next/lib/site.ts) before anything else, so /_next, /media and /api are covered too: 301 for GET/HEAD,
+  # 308 otherwise so a request body survives. The apex, 127.0.0.1 (smoke test) and other hosts pass through.
   # Password gate: while shared/storefront-auth.sha256 exists, every request (except payment-provider
   # callbacks, which WordPress verifies by signature) needs HTTP Basic
   # credentials, checked here before Next.js handles it. Delete the file to open the site.
@@ -82,32 +85,63 @@ let expected = null;
 try {
   expected = Buffer.from(fs.readFileSync(path.join(__dirname, "..", "shared", "storefront-auth.sha256"), "utf8").trim(), "hex");
 } catch {}
+const gated = Boolean(expected && expected.length === 32);
 
-if (expected && expected.length === 32) {
-  const createServer = http.createServer;
-  http.createServer = function gatedCreateServer(...args) {
-    const index = args.findIndex((arg) => typeof arg === "function");
-    if (index >= 0) {
-      const next = args[index];
-      args[index] = (request, response) => {
-        // Payment providers cannot log in; their callbacks are signature-checked by WordPress.
-        if (request.method === "POST" && /^\/api\/payments\/[a-z]{2,20}\/callback(\?|$)/.test(request.url || "")) return next(request, response);
-        const header = request.headers.authorization || "";
-        const given = crypto.createHash("sha256")
-          .update(header.startsWith("Basic ") ? Buffer.from(header.slice(6), "base64").toString("utf8") : "")
-          .digest();
-        if (crypto.timingSafeEqual(given, expected)) return next(request, response);
-        response.writeHead(401, {
-          "WWW-Authenticate": 'Basic realm="BabyKangaroo", charset="UTF-8"',
-          "Content-Type": "text/plain; charset=utf-8",
-          "Cache-Control": "no-store",
-        });
-        response.end("Authentication required");
-      };
-    }
-    return createServer.apply(this, args);
-  };
+// Read per request: Next.js loads .env.production (SITE_URL) only after this file starts it.
+function canonicalOrigin() {
+  try {
+    const url = new URL(process.env.SITE_URL || "https://babykangaroo.shop");
+    return url.hostname.startsWith("www.") ? null : url.origin;
+  } catch {
+    return null;
+  }
 }
+
+function redirectToCanonical(request, response) {
+  const origin = canonicalOrigin();
+  if (!origin) return false;
+  const host = String(request.headers.host || "").trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  if (host !== "www." + new URL(origin).hostname) return false;
+  const target = (request.url || "/").startsWith("/") ? request.url : "/";
+  const keepsMethod = request.method !== "GET" && request.method !== "HEAD";
+  response.writeHead(keepsMethod ? 308 : 301, {
+    Location: origin + target,
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=86400",
+  });
+  response.end("Moved");
+  return true;
+}
+
+function allowed(request) {
+  if (!gated) return true;
+  // Payment providers cannot log in; their callbacks are signature-checked by WordPress.
+  if (request.method === "POST" && /^\/api\/payments\/[a-z]{2,20}\/callback(\?|$)/.test(request.url || "")) return true;
+  const header = request.headers.authorization || "";
+  const given = crypto.createHash("sha256")
+    .update(header.startsWith("Basic ") ? Buffer.from(header.slice(6), "base64").toString("utf8") : "")
+    .digest();
+  return crypto.timingSafeEqual(given, expected);
+}
+
+const createServer = http.createServer;
+http.createServer = function launcherCreateServer(...args) {
+  const index = args.findIndex((arg) => typeof arg === "function");
+  if (index >= 0) {
+    const next = args[index];
+    args[index] = (request, response) => {
+      if (redirectToCanonical(request, response)) return;
+      if (allowed(request)) return next(request, response);
+      response.writeHead(401, {
+        "WWW-Authenticate": 'Basic realm="BabyKangaroo", charset="UTF-8"',
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      response.end("Authentication required");
+    };
+  }
+  return createServer.apply(this, args);
+};
 
 process.chdir(releaseRoot);
 require(path.join(releaseRoot, "server.js"));

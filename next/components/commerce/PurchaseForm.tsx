@@ -6,6 +6,20 @@ import { fetchWithRetry } from '@/lib/fetch-retry';
 import { useCommerce } from './CommerceProvider';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
+/**
+ * Options of the variation a link names with ?v=<variation id> (the variant offers' URLs in the product's structured
+ * data, lib/schema.ts). Read in the browser after the options load, so the cached page stays the same for every URL.
+ */
+function linkedChoices(options: ProductOptions): Record<string, string> {
+  const id = Number(new URLSearchParams(window.location.search).get('v'));
+  const variation = id ? options.variations.find((item) => item.id === id) : undefined;
+  if (!variation) return {};
+  return Object.fromEntries(options.attributes.flatMap((attribute) => {
+    const value = variation.attributes[attribute.key];
+    return value && attribute.options.some((option) => option.value === value) ? [[attribute.key, value]] : [];
+  }));
+}
+
 export default function PurchaseForm({ product, onAdded, onImage }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void }) {
   const { mutate, busy, error: cartError, openCart } = useCommerce();
   const [data, setData] = useState<ProductOptions | null>(null);
@@ -24,7 +38,7 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     fetchWithRetry(`/api/products/${product.id}/options`, { signal: controller.signal, cache:'no-store' }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error); return result as ProductOptions; }).then((result) => {
       setData(result);
       const onlyChoices = Object.fromEntries(result.attributes.filter((attribute) => attribute.options.length === 1).map((attribute) => [attribute.key, attribute.options[0].value]));
-      setSelection(onlyChoices);
+      setSelection({ ...onlyChoices, ...linkedChoices(result) });
     }).catch((reason) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити варіанти.'); });
     return () => controller.abort();
   }, [product.id, product.draft, attempt]);
@@ -48,7 +62,7 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     const opener = (event.nativeEvent as SubmitEvent).submitter ?? document.activeElement;
     if (await mutate({ action:'add', id:choice.id, quantity, variation, addons })) { onAdded(); openCart(opener); }
   }}>
-    {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { const next = { ...selection, [attribute.key]: value }; setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
+    {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} data-filled={selection[attribute.key] ? '' : undefined} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { const next = { ...selection, [attribute.key]: value }; setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
       const possible = data.variations.some((variation) => (!variation.attributes[attribute.key] || variation.attributes[attribute.key] === option.value) && data.attributes.every((other) => other.key === attribute.key || !selection[other.key] || !variation.attributes[other.key] || variation.attributes[other.key] === selection[other.key]));
       return { value: option.value, label: `${option.label}${possible ? '' : ' — немає поєднання'}`, disabled: !possible };
     })]} /></div>)}

@@ -498,6 +498,14 @@
   gap: 8px;
 }
 
+/* 16px on phones (see base): this rule outranks the shared field rule. */
+@media (max-width: 800px) {
+  .cf-field input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+  .cf-field select,
+  .cf-field textarea {
+    font-size: 16px;
+  }
+}
 @media (max-width: 760px) {
   .cf-contacts--compact {
     grid-template-columns: 1fr;
@@ -528,4 +536,11 @@
   .cf-review dd + dt {
     margin-top: 8px;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .cf-files small { font-size: var(--fs-small); }
+  .cf-contacts small { font-size: var(--fs-small); }
 }

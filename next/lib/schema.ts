@@ -59,6 +59,32 @@ export function categoryTrail(category: Category, all: Category[]): Category[] {
   return trail;
 }
 
+/**
+ * The name a category page shows and is titled by. A series subcategory named only in Latin («Drive», «Elit»)
+ * gets its parent in front («Комоди Drive», «Ліжка-машинки Elit»), so pages of the same series differ.
+ * A Cyrillic name already says what the furniture is («Комоди», «Стіл BED-ROOM») and stays as it is.
+ */
+export function categoryLabel(category: Category, all: Category[]): string {
+  const parent = all.find((item) => item.id === category.parent);
+  return parent && !/\p{Script=Cyrillic}/u.test(category.name) ? `${parent.name} ${category.name}` : category.name;
+}
+
+/**
+ * A product's breadcrumb crumbs: Головна / Каталог / its deepest category chain / the product.
+ * The deepest of the product's categories wins, preferring those under its main top-level group (`product.category`);
+ * on a tie the first in `categoryIds`. Category crumbs carry categoryLabel() names, like the category pages' headings.
+ */
+export function productBreadcrumbs(product: Product, all: Category[]): { name: string; path: string }[] {
+  const trails = product.categoryIds.map((id) => all.find((item) => item.id === id)).filter((item): item is Category => !!item).map((item) => categoryTrail(item, all));
+  const main = trails.filter((trail) => trail[0]?.slug === product.category);
+  const trail = (main.length ? main : trails).reduce<Category[]>((best, item) => (item.length > best.length ? item : best), []);
+  return [
+    { name: 'Головна', path: '/' }, { name: 'Каталог', path: '/catalog' },
+    ...trail.map((item) => ({ name: categoryLabel(item, all), path: item.url })),
+    { name: product.name, path: productUrl(product) },
+  ];
+}
+
 /** Ukrainian attribute names mapped to schema.org properties for variant differences. */
 function variantProperty(name: string): 'color' | 'size' | 'material' | undefined {
   const label = name.toLowerCase();
@@ -75,7 +101,11 @@ function offer(price: number, status: string, url: string, policy: ReturnPolicy)
   };
 }
 
-/** Product, or ProductGroup with its variations when they are known. */
+/**
+ * Product, or ProductGroup with its variations when they are known. Each variant's offer links to the product page
+ * with ?v=<variation id>, which preselects that variation's options (components/commerce/PurchaseForm.tsx);
+ * the canonical URL stays the clean product URL.
+ */
 export function productSchema(product: Product, variants: Variant[], business: Business | null) {
   const policy = business ? returnPolicy(business) : undefined;
   const url = absoluteUrl(productUrl(product));
@@ -102,7 +132,7 @@ export function productSchema(product: Product, variants: Variant[], business: B
           '@type': 'Product', name: [product.name, ...variant.attributes.map((attribute) => attribute.value)].join(' — '),
           ...(variant.sku ? { sku: variant.sku } : {}), image: variant.image ? absoluteUrl(variant.image) : images[0],
           brand: { '@type': 'Brand', name: site.brand }, ...properties,
-          offers: offer(variant.price, variant.stockStatus, url, policy),
+          offers: offer(variant.price, variant.stockStatus, `${url}?v=${variant.id}`, policy),
         };
       }),
     };

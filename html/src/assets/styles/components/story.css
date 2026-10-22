@@ -69,7 +69,7 @@
   padding: 28px 34px 32px;
 }
 .manufacturer > .eyebrow {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 1.4px;
   color: #5c7065;
 }
@@ -188,7 +188,7 @@
   align-items: center;
   gap: 24px;
   border-top: 1px solid #17405e26;
-  font-size: 8px;
+  font-size: 10px;
   padding-block: 22px;
   color: #3f5b70;
 }
@@ -231,7 +231,7 @@
     font-size: 35px;
   }
   .inspiration-copy p {
-    font-size: 11px;
+    font-size: var(--fs-body-s);
   }
   .story-sparkle {
     width: 28px;
@@ -243,11 +243,11 @@
     border-top-left-radius: 80px;
   }
   .photo-note {
-    font-size: 9px;
+    font-size: var(--fs-small);
     padding: 12px;
   }
   .manufacturer p {
-    font-size: 10px;
+    font-size: var(--fs-body-s);
   }
   .manufacturer h2 {
     font-size: 26px;
@@ -265,7 +265,7 @@
     font-size: 23px;
   }
   .footer-main .brand .sublogo {
-    font-size: 9px;
+    font-size: var(--fs-micro);
   }
   .footer-bottom > span:last-child {
     display: none;
@@ -317,14 +317,14 @@
   .manufacturer p {
     order: 3;
     flex-basis: 100%;
-    font-size: 10px;
+    font-size: var(--fs-body-s);
   }
   .manufacturer .circle-link {
     width: 33px;
     height: 33px;
   }
   .manufacturer > .eyebrow {
-    font-size: 7px;
+    font-size: var(--fs-micro);
   }
   .closing-note {
     padding-block: 49px 54px;
@@ -350,7 +350,7 @@
     order: 2;
   }
   .footer-bottom {
-    font-size: 8px;
+    font-size: var(--fs-small);
     align-items: start;
     flex-direction: column;
     gap: 12px;
@@ -360,6 +360,20 @@
     font-size: 28px;
   }
   .footer-main .brand .sublogo {
-    font-size: 10px;
+    font-size: var(--fs-micro);
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .manufacturer > .eyebrow { font-size: var(--fs-micro); }
+  .footer-main .brand .sublogo { font-size: var(--fs-micro); }
+  .photo-note { font-size: var(--fs-small); }
+  .footer-bottom { font-size: var(--fs-small); }
+  .manufacturer p { font-size: var(--fs-body-s); }
+  .footer-main > div:first-child > p { font-size: var(--fs-body-s); }
+  .footer-links h3 { font-size: var(--fs-body-s); }
+  .footer-links a, .footer-links button { font-size: var(--fs-body-s); }
+  .inspiration-copy p { font-size: var(--fs-body-s); }
 }

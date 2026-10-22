@@ -52,7 +52,7 @@
 }
 .legal-hero__summary-label {
   color: var(--slate);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -103,7 +103,7 @@
 }
 .legal-tabs__tab span {
   color: var(--red-strong);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.08em;
 }
 .legal-tabs__tab:hover { border-color: var(--dawn-line); color: var(--navy); }
@@ -148,7 +148,7 @@
   line-height: 1.35;
 }
 .legal-document__nav a:hover, .legal-document__nav a:focus-visible { color: var(--navy); }
-.legal-document__nav a span { color: var(--red-strong); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+.legal-document__nav a span { color: var(--red-strong); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
 .legal-document__switcher {
   display: grid;
   gap: 8px;
@@ -159,7 +159,7 @@
 }
 .legal-document__switcher > span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -184,7 +184,7 @@
   padding-bottom: 16px;
   border-bottom: 1px solid var(--navy);
   color: var(--slate);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -265,7 +265,7 @@
   border-radius: 16px;
   background: var(--dawn-soft);
 }
-.legal-seller dt { color: var(--slate); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+.legal-seller dt { color: var(--slate); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .legal-seller dd { margin: 3px 0 0; color: var(--ink); font-size: 13px; font-weight: 600; }
 .legal-document__end {
   display: flex;
@@ -327,3 +327,24 @@
   .legal-section { break-inside: avoid; padding: 18px 0; }
   .legal-section__body { padding-left: 0; }
 }
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .legal-hero__summary-label { font-size: var(--fs-micro); }
+  .legal-tabs__tab span { font-size: var(--fs-micro); }
+  .legal-document__nav a span { font-size: var(--fs-micro); }
+  .legal-document__switcher > span { font-size: var(--fs-micro); }
+  .legal-document__content-header { font-size: var(--fs-micro); }
+  .legal-section__heading > span { font-size: var(--fs-micro); }
+  .legal-table th { font-size: var(--fs-micro); }
+  .legal-seller dt { font-size: var(--fs-micro); }
+  .legal-document__end { font-size: var(--fs-micro); }
+  .legal-document__nav a { font-size: var(--fs-body-s); }
+}
+
+/* Tap areas (item 6.4, owner approval 2026-10-22): small text controls get a taller invisible hit area from an
+   absolutely positioned ::after, so layout, underline and focus ring stay exactly as before. */
+/* «Наступний документ» link: the hit area fills the card's side and bottom padding and the 8 px gap above. */
+.legal-document__switcher a { position: relative; }
+.legal-document__switcher a::after { content: ''; position: absolute; inset: -8px -18px -16px; }

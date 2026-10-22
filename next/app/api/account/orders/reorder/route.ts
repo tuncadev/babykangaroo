@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
     const number = typeof input?.number === 'string' && /^\d{1,12}$/.test(input.number) ? input.number : '';
     if (!number) throw new AccountError(400, 'Замовлення не знайдено.');
     const { lines } = await accountRequest<{ lines: CartLine[] }>('orders/reorder', { session, number });
-    const { token, added, skipped } = await addCartLines(request, lines);
-    const response = NextResponse.json({ added, skipped }, { headers });
+    const { token, added, skipped, needsChoice } = await addCartLines(request, lines);
+    const response = NextResponse.json({ added, skipped, needsChoice }, { headers });
     setCartCookie(request, response, token);
     return response;
   } catch (error) {

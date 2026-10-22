@@ -809,7 +809,7 @@
     padding: 20px 16px;
   }
   .cv2__progress li {
-    font-size: 10.5px;
+    font-size: var(--fs-small);
   }
   .cv2__step h2 {
     font-size: 21px;
@@ -852,4 +852,10 @@
   .cv5__cta .button {
     flex: 1 1 100%;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .cv2__progress li { font-size: var(--fs-small); }
 }

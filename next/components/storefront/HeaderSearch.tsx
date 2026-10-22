@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEventHandler, type FormEvent, type KeyboardEvent, type KeyboardEventHandler } from 'react';
 import { useRouter } from 'next/navigation';
 import { money } from '@/lib/homepage-types';
 import Icon from './Icon';
@@ -13,8 +13,11 @@ const MIN_QUERY = 2;
 const DELAY = 200;
 const catalogUrl = (query: string) => '/catalog?q=' + encodeURIComponent(query);
 
+type Props = { placeholder: string; id?: string; onKeyDown?: KeyboardEventHandler<HTMLFormElement>; onBlur?: FocusEventHandler<HTMLFormElement> };
+
 // Header search: suggests up to 5 products as the visitor types; Enter opens the full catalog results.
-export default function HeaderSearch({ placeholder }: { placeholder: string }) {
+// id, onKeyDown and onBlur let the header show and hide the field on phones (item 6.3).
+export default function HeaderSearch({ placeholder, id: formId, onKeyDown, onBlur }: Props) {
   const router = useRouter();
   const id = useId();
   const listId = `${id}-suggestions`;
@@ -80,7 +83,7 @@ export default function HeaderSearch({ placeholder }: { placeholder: string }) {
     setActive((current) => event.key === 'ArrowDown' ? (current + 1) % products.length : (current <= 0 ? products.length : current) - 1);
   }
 
-  return <form ref={form} className="search" role="search" onSubmit={submit}>
+  return <form ref={form} id={formId} className="search" role="search" onSubmit={submit} onKeyDown={onKeyDown} onBlur={onBlur}>
     <Icon name="search" />
     <input name="search" type="search" aria-label="Пошук меблів" placeholder={placeholder} autoComplete="off" value={query}
       role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={listId} aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
