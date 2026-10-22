@@ -30,6 +30,8 @@ function ParcelNotice({ parcel, courier }: { parcel: CartParcel; courier: boolea
   </div></div>;
 }
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
+/** Visible field labels without the asterisk; also used to name missing fields in the status summary. */
+const labels: Partial<Record<Field, string>> = { firstName: 'Ім’я', lastName: 'Прізвище', phone: 'Телефон', email: 'Email', delivery: 'Спосіб доставки', city: 'Місто', branch: 'Відділення або поштомат', street: 'Вулиця', building: 'Будинок', apartment: 'Квартира', note: 'Коментар до замовлення' };
 const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName: cyrillic, phone: 'Перевірте номер телефону: код країни та всі цифри', email: 'Перевірте адресу email', city: 'Оберіть місто зі списку', branch: 'Оберіть відділення або поштомат зі списку' };
 /** Step 2 (html/src/components/delivery-content.ejs): contact details and Nova Poshta delivery. */
 export default function DeliveryForm({ account }: { account: CheckoutAccount | null }) {
@@ -60,12 +62,14 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   const [weight, place, locker, boxes] = [parcel?.weight ?? 0, parcel?.place ?? 0, parcel?.locker ?? false, parcel?.boxes ?? 0];
   // Only branches and lockers that take the cart's parcel; plain values keep the search stable between cart refreshes.
   const searchBranches = useCallback((query: string, page: number) => branchLookup(cityRef, query, page, weight > 0 ? { weight, place, locker, boxes, complete: true } : null), [cityRef, weight, place, locker, boxes]);
-  const field = (name: Field, label: string, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
+  const field = (name: Field, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
+    const required = props.required === true;
+    // The message is linked to the input while it is shown, so screen readers announce it with the field (WCAG 3.3.1).
     return <label className={`checkout-field${wide ? ' checkout-field--wide' : ''}${invalid ? ' has-error' : ''}`}>
-      <span>{label}</span>
-      <input name={name} value={details[name]} onChange={(event) => set(name, event.target.value)} aria-invalid={invalid} {...props} />
-      <small data-field-error>{invalid ? (details[name].trim() && messages[name]) || 'Заповніть це поле' : ''}</small>
+      <span>{labels[name]}{required ? ' *' : ''}</span>
+      <input name={name} value={details[name]} onChange={(event) => set(name, event.target.value)} aria-invalid={invalid} aria-required={required || undefined} aria-describedby={invalid ? `${name}-error` : undefined} {...props} />
+      <small id={`${name}-error`} data-field-error>{invalid ? (details[name].trim() && messages[name]) || 'Заповніть це поле' : ''}</small>
     </label>;
   };
   const submit = (event: FormEvent) => {
@@ -73,8 +77,12 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
     const invalid = invalidFields(details);
     setErrors(invalid);
     if (invalid.length) {
-      setStatus({ tone: 'error', text: 'Перевірте обов’язкові поля перед переходом до оплати.' });
-      document.querySelector<HTMLInputElement>(`.delivery-content [name="${invalid[0]}"]`)?.focus();
+      // Name the fields: «Заповніть: …» when all are empty, «Перевірте поля: …» when some are filled incorrectly.
+      const ordered = (Object.keys(labels) as Field[]).filter((name) => invalid.includes(name));
+      const names = ordered.map((name) => labels[name]).join(', ');
+      const empty = invalid.every((name) => !details[name].trim());
+      setStatus({ tone: 'error', text: names ? `${empty ? 'Заповніть' : 'Перевірте поля'}: ${names}.` : 'Перевірте обов’язкові поля перед переходом до оплати.' });
+      document.querySelector<HTMLInputElement>(`.delivery-content [name="${ordered[0] ?? invalid[0]}"]`)?.focus();
       return;
     }
     saveDetails(details);
@@ -95,10 +103,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
         <section className="checkout-card">
           <div className="checkout-card-heading"><span>01</span><div><small>Контактні дані</small><h2>Хто отримує замовлення?</h2></div></div>
           <div className="checkout-fields">
-            {field('firstName', 'Ім’я *', { autoComplete: 'given-name', placeholder: 'Олена', required: true })}
-            {field('lastName', 'Прізвище *', { autoComplete: 'family-name', placeholder: 'Коваль', required: true })}
-            <PhoneField name="phone" label="Телефон *" value={details.phone} invalid={errors.includes('phone')} error={details.phone ? messages.phone! : 'Заповніть це поле'} onChange={(phone) => set('phone', phone)} />
-            {field('email', 'Email *', { type: 'email', autoComplete: 'email', placeholder: 'name@email.com', required: true })}
+            {field('firstName', { autoComplete: 'given-name', placeholder: 'Олена', required: true })}
+            {field('lastName', { autoComplete: 'family-name', placeholder: 'Коваль', required: true })}
+            <PhoneField name="phone" label={`${labels.phone} *`} value={details.phone} invalid={errors.includes('phone')} error={details.phone ? messages.phone! : 'Заповніть це поле'} onChange={(phone) => set('phone', phone)} />
+            {field('email', { type: 'email', autoComplete: 'email', placeholder: 'name@email.com', required: true })}
           </div>
         </section>
         <section className="checkout-card">
@@ -112,15 +120,15 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
           </div>
           <div className="checkout-panel">
             <div className="checkout-fields">
-              <NovaPoshtaField name="city" label="Місто *" placeholder="Почніть вводити назву, наприклад Київ" minChars={2} value={details.city} selected={!!details.cityRef}
+              <NovaPoshtaField name="city" label={`${labels.city} *`} placeholder="Почніть вводити назву, наприклад Київ" minChars={2} value={details.city} selected={!!details.cityRef}
                 invalid={errors.includes('city')} error={messages.city!} search={searchCities}
                 onType={(text) => update({ city: text, cityRef: '', branch: '', branchRef: '' }, 'city')}
                 onSelect={(entry) => update({ city: entry.name, cityRef: entry.ref, branch: '', branchRef: '' }, 'city')} />
               {courier ? <>
-                {field('street', 'Вулиця *', { autoComplete: 'address-line1', placeholder: 'Назва вулиці', required: true }, true)}
-                {field('building', 'Будинок *', { placeholder: '12А', required: true })}
-                {field('apartment', 'Квартира', { placeholder: '24' })}
-              </> : <NovaPoshtaField name="branch" label="Відділення або поштомат *" placeholder={details.cityRef ? 'Номер або адреса відділення' : 'Спочатку оберіть місто'} minChars={0}
+                {field('street', { autoComplete: 'address-line1', placeholder: 'Назва вулиці', required: true }, true)}
+                {field('building', { placeholder: '12А', required: true })}
+                {field('apartment', { placeholder: '24' })}
+              </> : <NovaPoshtaField name="branch" label={`${labels.branch} *`} placeholder={details.cityRef ? 'Номер або адреса відділення' : 'Спочатку оберіть місто'} minChars={0}
                 disabled={!details.cityRef} value={details.branch} selected={!!details.branchRef} invalid={errors.includes('branch')} error={messages.branch!} search={searchBranches}
                 onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}

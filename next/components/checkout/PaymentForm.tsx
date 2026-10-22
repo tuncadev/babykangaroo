@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
@@ -23,6 +23,8 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const statusId = useId();
+  const consentError = !!status && !terms;
   useEffect(() => { setDetails(loadDetails()); setLoaded(true); }, []);
   const method = methods.find((item) => item.id === selected);
   const ready = !!details && !invalidFields(details).length;
@@ -30,7 +32,7 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
   const total = cart ? currency(String(Number(cart.total) + fee), cart.currency, cart.minorUnit) : '';
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!terms) { setStatus('Підтвердьте згоду з умовами оформлення замовлення.'); return; }
+    if (!terms) { setStatus('Підтвердьте згоду з умовами оформлення замовлення.'); document.querySelector<HTMLInputElement>('.payment-content [name="terms"]')?.focus(); return; }
     if (!ready || !method) return;
     setBusy(true); setStatus('');
     try {
@@ -63,9 +65,9 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
             <article className="payment-review-item"><span><Icon name="map-pin" /></span><div><small>Доставка</small><strong>{deliveryLabel(details)}</strong><p>{deliveryAddress(details)}</p></div><Link href="/checkout" aria-label="Редагувати доставку">Редагувати</Link></article>
           </> : <p className="checkout-review-missing">Дані доставки не знайдено. <Link href="/checkout">Поверніться на крок доставки</Link>.</p>)}</div>
         </section>
-        <label className={`payment-consent${status && !terms ? ' has-error' : ''}`}><input type="checkbox" name="terms" checked={terms} onChange={(event) => { setTerms(event.target.checked); setStatus(''); }} /><span className="payment-consent-box" /><p>Підтверджую замовлення та погоджуюсь з <Link href="/legal#public-offer">публічною офертою</Link>.</p></label>
+        <label className={`payment-consent${consentError ? ' has-error' : ''}`}><input type="checkbox" name="terms" checked={terms} required aria-invalid={consentError} aria-describedby={consentError ? statusId : undefined} onChange={(event) => { setTerms(event.target.checked); setStatus(''); }} /><span className="payment-consent-box" /><p>Підтверджую замовлення та погоджуюсь з <Link href="/legal#public-offer">публічною офертою</Link>.</p></label>
         <div className="checkout-form-actions"><Link href="/checkout">← Повернутися до доставки</Link><button className="button button-dark" type="submit" disabled={busy || !ready || !method}><span>{busy ? 'Зачекайте…' : method?.kind === 'online' ? `Сплатити ${total}` : 'Підтвердити замовлення'}</span> <Icon name="lock" /></button></div>
-        <p className={`checkout-form-status${status ? ' is-error' : ''}`} aria-live="polite">{status}</p>
+        <p id={statusId} className={`checkout-form-status${status ? ' is-error' : ''}`} aria-live="polite">{status}</p>
       </form>
       <CheckoutSummary eyebrow="ФІНАЛЬНА ПЕРЕВІРКА" className="payment-summary" courier={details?.delivery === 'courier'}>
         <div className="checkout-summary-secure"><span><Icon name="shield-check" /></span><div><strong>Безпечне оформлення</strong><small>Дані захищені під час передавання</small></div></div>

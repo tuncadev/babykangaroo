@@ -4,10 +4,10 @@
       <section class="checkout-card">
         <div class="checkout-card-heading"><span>01</span><div><small>Контактні дані</small><h2>Хто отримує замовлення?</h2></div></div>
         <div class="checkout-fields">
-          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" placeholder="Олена" required /><small data-field-error></small></label>
-          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" placeholder="Коваль" required /><small data-field-error></small></label>
-          <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" required /><small data-field-error></small></label>
-          <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
+          <label class="checkout-field"><span>Ім’я *</span><input name="firstName" autocomplete="given-name" placeholder="Олена" required /><small id="firstName-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Прізвище *</span><input name="lastName" autocomplete="family-name" placeholder="Коваль" required /><small id="lastName-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 67 000 00 00" required /><small id="phone-error" data-field-error></small></label>
+          <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small id="email-error" data-field-error></small></label>
         </div>
       </section>
       <section class="checkout-card">
@@ -18,17 +18,17 @@
         </div>
         <div class="checkout-panel" data-delivery-panel="branch">
           <div class="checkout-fields">
-            <label class="checkout-field checkout-field--wide"><span>Місто *</span><select name="branchCity" required><option value="">Оберіть населений пункт</option><option value="kyiv">Київ</option><option value="lviv">Львів</option><option value="odesa">Одеса</option><option value="dnipro">Дніпро</option><option value="kharkiv">Харків</option></select><small data-field-error></small></label>
-            <label class="checkout-field checkout-field--wide"><span>Відділення або поштомат *</span><select name="branchOffice" required><option value="">Спочатку оберіть місто</option></select><small data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Місто *</span><select name="branchCity" required><option value="">Оберіть населений пункт</option><option value="kyiv">Київ</option><option value="lviv">Львів</option><option value="odesa">Одеса</option><option value="dnipro">Дніпро</option><option value="kharkiv">Харків</option></select><small id="branchCity-error" data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Відділення або поштомат *</span><select name="branchOffice" required><option value="">Спочатку оберіть місто</option></select><small id="branchOffice-error" data-field-error></small></label>
           </div>
           <p class="checkout-panel-hint"><i data-lucide="map-pin"></i> У реальному магазині список завантажуватиметься з Nova Poshta API.</p>
           <div class="checkout-notice checkout-notice--info" role="note"><i data-lucide="package"></i><div><strong>Посилка: 3 місця · 80 кг</strong>Найважче місце 40 кг — показуємо лише відділення, які приймають таку посилку; поштомати не підходять.</div></div>
         </div>
         <div class="checkout-panel" data-delivery-panel="courier" hidden>
           <div class="checkout-fields">
-            <label class="checkout-field checkout-field--wide"><span>Місто *</span><input name="courierCity" autocomplete="address-level2" placeholder="Київ" /><small data-field-error></small></label>
-            <label class="checkout-field checkout-field--wide"><span>Вулиця *</span><input name="street" autocomplete="street-address" placeholder="Назва вулиці" /><small data-field-error></small></label>
-            <label class="checkout-field"><span>Будинок *</span><input name="building" placeholder="12А" /><small data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Місто *</span><input name="courierCity" autocomplete="address-level2" placeholder="Київ" /><small id="courierCity-error" data-field-error></small></label>
+            <label class="checkout-field checkout-field--wide"><span>Вулиця *</span><input name="street" autocomplete="street-address" placeholder="Назва вулиці" /><small id="street-error" data-field-error></small></label>
+            <label class="checkout-field"><span>Будинок *</span><input name="building" placeholder="12А" /><small id="building-error" data-field-error></small></label>
             <label class="checkout-field"><span>Квартира</span><input name="apartment" placeholder="24" /></label>
           </div>
           <div class="checkout-notice" role="note"><i data-lucide="circle-alert"></i><div><strong>Доставка кур’єром до дверей — 200 грн</strong>Додаємо до суми замовлення: тариф Нової пошти за вагою посилки. Доставка у відділення — безкоштовна.</div></div>
