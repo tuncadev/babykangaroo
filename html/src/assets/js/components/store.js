@@ -2,9 +2,8 @@ import { products, money } from "../../data/catalog.js";
 import { escapeHtml, refreshIcons, openDialog, toast } from "./ui.js";
 const storageKey = "babykangaroo-design-demo-v1";
 const knownIds = new Set(products.map((product) => product.id));
-/** «Кошик, 2 товари» */
+/** «Кошик, 2 товари»: starts with the visible label, then the visible badge digit (WCAG 2.5.3). */
 function countLabel(label, count) {
-  if (!count) return `${label}, порожньо`;
   const tens = count % 100, units = count % 10;
   const noun = tens >= 11 && tens <= 14 ? "товарів" : units === 1 ? "товар" : units >= 2 && units <= 4 ? "товари" : "товарів";
   return `${label}, ${count} ${noun}`;

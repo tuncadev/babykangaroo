@@ -19,7 +19,8 @@
         <button type="button" role="tab" id="tab-register" aria-controls="panel-register" aria-selected="false" tabindex="-1" data-auth-tab="register">Реєстрація</button>
       </div>
 
-      <form class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-auth-panel="login" novalidate>
+      <div id="panel-login" role="tabpanel" aria-labelledby="tab-login" data-auth-panel="login">
+      <form class="auth-panel" novalidate>
         <h2>З поверненням!</h2>
         <p class="auth-lead">Увійдіть, щоб побачити замовлення та обране.</p>
         <label class="checkout-field"><span>Email *</span><input name="email" type="email" autocomplete="email" placeholder="name@email.com" required /><small data-field-error></small></label>
@@ -28,8 +29,10 @@
         <button class="button button-dark auth-submit" type="submit">Увійти <i data-lucide="arrow-right"></i></button>
         <p class="auth-status" data-auth-status aria-live="polite"></p>
       </form>
+      </div>
 
-      <form class="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-auth-panel="register" hidden novalidate>
+      <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" data-auth-panel="register" hidden>
+      <form class="auth-panel" novalidate>
         <h2>Створімо кабінет</h2>
         <p class="auth-lead">Хвилина — і всі замовлення будуть під рукою.</p>
         <div class="checkout-fields">
@@ -44,6 +47,7 @@
         <button class="button button-dark auth-submit" type="submit">Створити кабінет <i data-lucide="arrow-right"></i></button>
         <p class="auth-status" data-auth-status aria-live="polite"></p>
       </form>
+      </div>
 
       <form class="auth-panel" data-auth-panel="reset" hidden novalidate>
         <button class="auth-link auth-back" type="button" data-auth-show="login"><i data-lucide="arrow-left"></i> До входу</button>

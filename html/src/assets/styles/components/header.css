@@ -131,6 +131,8 @@
 .action-icon {
   position: relative;
   display: flex;
+  /* Icon stays first on screen; the label comes first in the DOM so the name matches it (WCAG 2.5.3). */
+  order: -1;
 }
 .action-icon b {
   position: absolute;
@@ -197,7 +199,7 @@
   .header-actions {
     gap: 21px;
   }
-  .header-action > span:last-child {
+  .header-action > .action-label {
     display: none;
   }
   .nav-categories {
