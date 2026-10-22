@@ -5,6 +5,7 @@ import type { Copy, Product, Selections, Category } from './homepage-types';
 import { validPreview } from './preview';
 import { CATALOG_REVALIDATE, CATALOG_TAG, wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
+import { accessibleDescriptionHtml } from './description-html';
 import { isBuildPhase } from './build-phase';
 import { logFailure } from './error-log';
 
@@ -33,7 +34,7 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
     const result = await response.json();
     if (result.errors || !result.data?.babyKangarooHomepage) throw new Error('Homepage data unavailable');
     const data = result.data.babyKangarooHomepage;
-    return publicMedia({ categories: categoryTree(data.categories), copy: { ...defaults, ...JSON.parse(data.copy) }, products: data.products, selections: JSON.parse(data.selections), unavailable: false });
+    return publicMedia({ categories: categoryTree(data.categories), copy: { ...defaults, ...JSON.parse(data.copy) }, products: (data.products as Product[]).map((product) => ({ ...product, descriptionHtml: accessibleDescriptionHtml(product.descriptionHtml ?? '') })), selections: JSON.parse(data.selections), unavailable: false });
   } catch (error) {
     logFailure('homepage', error);
     // Editorial content remains available, but no invented catalog or prices.
