@@ -423,7 +423,7 @@
     font-size: 13px;
   }
   .catalog-variant-switch a {
-    font-size: 9px;
+    font-size: var(--fs-body-s);
     padding: 8px 12px;
   }
   .catalog-toolbar-right {
@@ -477,3 +477,19 @@
 .filter-group-reset { align-self: flex-start; margin-top: 2px; font-size: 11px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .filter-group-reset:hover { color: var(--red); }
 .catalog-filters { max-height: calc(100dvh - 48px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .filter-tree__parent { font-size: var(--fs-micro); }
+  .catalog-result-count { font-size: var(--fs-small); }
+  .filter-chip { font-size: var(--fs-small); }
+  .color-chip { font-size: var(--fs-small); }
+  .price-chip { font-size: var(--fs-small); }
+  .filter-count { font-size: var(--fs-small); }
+  .filter-group-reset { font-size: var(--fs-small); }
+  .catalog-variant-switch a { font-size: var(--fs-body-s); }
+  .mobile-filter-button { font-size: var(--fs-body-s); }
+  .filter-panel-heading button { font-size: var(--fs-body-s); }
+  .product-card-description { font-size: var(--fs-body-s); }
+}

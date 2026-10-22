@@ -1710,7 +1710,7 @@
     height: 26px;
   }
   .hop-tracker strong {
-    font-size: 10px;
+    font-size: var(--fs-micro);
   }
   .account-stats {
     gap: 10px;
@@ -1834,4 +1834,28 @@
   .auth-card .checkout-fields {
     grid-template-columns: 1fr;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .order-status { font-size: var(--fs-micro); }
+  .account-details dt { font-size: var(--fs-micro); }
+  .address-default-badge { font-size: var(--fs-micro); }
+  .address-card dt { font-size: var(--fs-micro); }
+  .hop-tracker strong { font-size: var(--fs-micro); }
+  .account-nav-profile small { font-size: var(--fs-small); }
+  .account-demo-note { font-size: var(--fs-small); }
+  .account-stats small { font-size: var(--fs-small); }
+  .account-recent small { font-size: var(--fs-small); }
+  .account-details-note { font-size: var(--fs-small); }
+  .order-card-head small { font-size: var(--fs-small); }
+  .order-card-items small { font-size: var(--fs-small); }
+  .order-card-total small { font-size: var(--fs-small); }
+  .order-card-note { font-size: var(--fs-small); }
+  .account-items small { font-size: var(--fs-small); }
+  .address-card header small { font-size: var(--fs-small); }
+  .address-add small { font-size: var(--fs-small); }
+  .password-meter small { font-size: var(--fs-small); }
+  .account-toggle-copy small { font-size: var(--fs-small); }
 }

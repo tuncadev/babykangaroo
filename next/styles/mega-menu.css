@@ -33,7 +33,7 @@
 .bk-menu__pane strong { margin-top: 6px; font-size: 15px; color: var(--ink); }
 .bk-menu__pane > span { font-size: 11px; color: var(--slate); }
 .bk-menu__series { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.bk-menu__series > span { flex-basis: 100%; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
+.bk-menu__series > span { flex-basis: 100%; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--slate); }
 .bk-menu__series a { padding: 4px 10px; border-radius: 999px; background: var(--dawn); font-size: 11px; color: var(--navy); }
 .bk-menu__series small { color: var(--slate); }
 .bk-menu__go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--red-strong); }
@@ -81,4 +81,13 @@
   .bk-menu__mobile-series a { padding: 5px 11px; border: 1px solid var(--dawn-line); border-radius: 999px; font-size: 12px; color: var(--slate); }
   .bk-menu__all { margin: 6px 0 0; font-size: 14px; }
   .bk-menu__overlay { display: block; position: fixed; z-index: 60; inset: 0; background: #02233570; width: 100%; height: 100%; }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .bk-menu__series > span { font-size: var(--fs-micro); }
+  .bk-menu__pane > span { font-size: var(--fs-small); }
+  .bk-menu__series a { font-size: var(--fs-small); }
+  .bk-category-grid .category-caption p { font-size: var(--fs-small); }
 }

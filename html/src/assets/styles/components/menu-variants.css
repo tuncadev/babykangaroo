@@ -56,7 +56,7 @@
 .mv2__pane strong { margin-top: 6px; font-size: 15px; color: var(--ink); }
 .mv2__pane > span { font-size: 11px; color: var(--slate); }
 .mv2__series { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.mv2__series > span { flex-basis: 100%; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); }
+.mv2__series > span { flex-basis: 100%; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); }
 .mv2__series a { padding: 4px 10px; border-radius: 999px; background: var(--dawn); font-size: 11px; color: var(--navy); }
 .mv2__series small { color: var(--slate); }
 .mv2__go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--red-strong); }
@@ -179,7 +179,7 @@
   box-shadow: 0 18px 50px rgba(2, 35, 53, 0.3);
   transform: translateX(-50%);
 }
-.mv-switcher__label { padding: 0 6px; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ice); }
+.mv-switcher__label { padding: 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ice); }
 .mv-switcher a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 12px; font-size: 12px; color: #fff; }
 .mv-switcher a b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); font-size: 11px; }
 .mv-switcher a:hover { background: rgba(255, 255, 255, 0.1); }
@@ -189,4 +189,23 @@
 @media (max-width: 760px) {
   .mv-switcher a span { display: none; }
   .mv-switcher__idea { display: none; }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .mv2__series > span { font-size: var(--fs-micro); }
+  .mv3__label { font-size: var(--fs-micro); }
+  .mv-switcher__label { font-size: var(--fs-micro); }
+  .mv__accent { font-size: var(--fs-small); }
+  .mv1__series a { font-size: var(--fs-small); }
+  .mv2__pane > span { font-size: var(--fs-small); }
+  .mv2__series a { font-size: var(--fs-small); }
+  .mv3__series a { font-size: var(--fs-small); }
+  .mv4__tile small { font-size: var(--fs-small); }
+  .mv4__all small { font-size: var(--fs-small); }
+  .mv5__group small, .mv5__single small { font-size: var(--fs-small); }
+  .mv5__series a { font-size: var(--fs-small); }
+  .mv-switcher__idea { font-size: var(--fs-small); }
+  .mv__link { font-size: var(--fs-body-s); }
 }

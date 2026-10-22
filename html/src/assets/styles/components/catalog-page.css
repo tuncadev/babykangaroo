@@ -423,7 +423,7 @@
     font-size: 13px;
   }
   .catalog-variant-switch a {
-    font-size: 9px;
+    font-size: var(--fs-body-s);
     padding: 8px 12px;
   }
   .catalog-toolbar-right {
@@ -443,4 +443,17 @@
   .product-grid--list .product-media {
     aspect-ratio: 4/3;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .catalog-result-count { font-size: var(--fs-small); }
+  .filter-chip { font-size: var(--fs-small); }
+  .color-chip { font-size: var(--fs-small); }
+  .price-chip { font-size: var(--fs-small); }
+  .catalog-variant-switch a { font-size: var(--fs-body-s); }
+  .mobile-filter-button { font-size: var(--fs-body-s); }
+  .filter-panel-heading button { font-size: var(--fs-body-s); }
+  .product-card-description { font-size: var(--fs-body-s); }
 }

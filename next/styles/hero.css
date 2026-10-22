@@ -3,7 +3,7 @@
 .hero-panel { grid-area: 1 / 1; height: 590px; position: relative; min-width: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(18px); transition: opacity .5s ease, transform .5s ease, visibility .5s; }
 .hero-panel.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); z-index: 1; }
 .hero-content { position: relative; z-index: 2; }
-.hero-content .eyebrow { font-size: 9px; letter-spacing: 1.8px; line-height: 1.6; }
+.hero-content .eyebrow { font-size: 10px; letter-spacing: 1.8px; line-height: 1.6; }
 .hero-content h2 { font-size: clamp(44px, 4.55vw, 69px); font-weight: 600; letter-spacing: -3px; line-height: 1.04; }
 .hero-content h2 em { font-style: normal; }
 .hero-content p { font-size: 13px; line-height: 1.9; }
@@ -18,12 +18,12 @@
 .panorama-copy h2 { margin-top: 28px; font-size: clamp(50px, 4.65vw, 68px); }
 .panorama-copy h2 em { color: #ab5149; }
 .panorama-copy p { margin-top: 23px; color: var(--muted); }
-.panorama-footnote { display: block; font-size: 9px; color: var(--muted); margin-top: 24px; }
+.panorama-footnote { display: block; font-size: 10px; color: var(--muted); margin-top: 24px; }
 .panorama-tag { position: absolute; right: 28px; top: 30px; display: flex; align-items: center; gap: 9px; background: #fff9ebef; color: var(--ink); border-radius: 30px; padding: 12px 19px; font-size: 10px; transform: rotate(4deg); }
 .panorama-tag svg { width: 17px; }
 .hero-product-pin { position: absolute; right: 33px; bottom: 34px; display: flex; align-items: center; gap: 17px; text-align: left; background: #fffdf3f2; color: var(--ink); border-radius: 8px; padding: 15px 20px; z-index: 2; }
 .hero-product-pin small, .hero-product-pin strong { display: block; }
-.hero-product-pin small { font-size: 9px; margin-bottom: 5px; color: var(--muted); }
+.hero-product-pin small { font-size: 10px; margin-bottom: 5px; color: var(--muted); }
 .hero-product-pin strong { font-size: 13px; }
 .pin-plus { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid #b8c5b8; border-radius: 50%; }
 .pin-plus svg { width: 16px; }
@@ -45,19 +45,19 @@
 /* 03 — two photo fragments framing a centered statement */
 .hero-panel--collage { background: #e4eadd; display: grid; grid-template-columns: 27% 46% 27%; align-items: center; }
 .collage-copy { text-align: center; padding: 30px 5px; }
-.collage-copy .eyebrow { font-size: 8px; }
+.collage-copy .eyebrow { font-size: 10px; }
 .collage-flower { width: 33px; height: 33px; color: #8b7650; margin-top: 25px; stroke-width: 1.3; }
 .collage-copy h2 { font-size: clamp(39px, 3.5vw, 54px); margin: 16px 0 24px; line-height: 1.12; letter-spacing: -2.4px; }
 .collage-copy h2 em { color: #55745b; }
 .collage-copy p { color: #5b6b5a; font-size: 12px; }
-.collage-bottom { display: block; font-size: 7px; letter-spacing: 1.5px; margin-top: 25px; color: #637661; }
+.collage-bottom { display: block; font-size: 10px; letter-spacing: 1.5px; margin-top: 25px; color: #637661; }
 .collage-photo { position: relative; height: 340px; }
 .collage-photo img { height: 100%; width: 100%; object-fit: cover; }
 .collage-photo--left { transform: rotate(-7deg); margin-left: -24px; margin-right: 4px; margin-top: 75px; }
 .collage-photo--left img { border-radius: 0 100px 8px 0; }
 .collage-photo--right { transform: rotate(7deg); margin-right: -24px; margin-left: 4px; margin-top: -83px; }
 .collage-photo--right img { border-radius: 8px 0 0 100px; object-position: 60%; }
-.collage-photo span { position: absolute; bottom: 21px; left: 50%; transform: translateX(-50%); background: #fffae9; padding: 10px 15px; font-size: 9px; white-space: nowrap; }
+.collage-photo span { position: absolute; bottom: 21px; left: 50%; transform: translateX(-50%); background: #fffae9; padding: 10px 15px; font-size: 10px; white-space: nowrap; }
 /* 04 — a quiet dusk reading nook */
 .hero-panel--night { background: var(--ice); color: var(--navy); display: grid; grid-template-columns: 46% 54%; }
 .night-copy { padding: 44px 0 30px 58px; }
@@ -70,7 +70,7 @@
 .night-art figure { position: absolute; left: 9%; top: 33px; right: 8%; bottom: 37px; background: #e5d8bc; border-radius: 190px 190px 10px 10px; overflow: hidden; }
 .night-art figure>img { width: 100%; height: calc(100% - 81px); object-fit: cover; object-position: 48% 50%; }
 .night-art figcaption { height: 81px; position: relative; padding: 18px 24px; color: var(--navy); }
-.night-art figcaption>span { display: block; font-size: 7px; letter-spacing: 1px; margin-bottom: 8px; }
+.night-art figcaption>span { display: block; font-size: 10px; letter-spacing: 1px; margin-bottom: 8px; }
 .night-art figcaption strong { font-size: 15px; font-weight: 650; }
 .night-art figcaption button { position: absolute; right: 20px; top: 23px; border: 1px solid #a49b84; width: 33px; height: 33px; border-radius: 50%; display: grid; place-items: center; }
 .night-orbit { position: absolute; inset: 12px -7px 17px; border: 1px solid #17333d3b; border-radius: 50%; transform: rotate(16deg); }
@@ -79,7 +79,7 @@
 /* 05 — oversized type and a sculptural product frame */
 .hero-panel--spotlight { background: #e8e2ef; }
 .spotlight-heading { padding: 33px 47px 0; display: flex; align-items: center; justify-content: space-between; }
-.spotlight-edition { font-size: 8px; letter-spacing: 1px; color: #6e647b; }
+.spotlight-edition { font-size: 10px; letter-spacing: 1px; color: #6e647b; }
 .spotlight-layout { display: grid; grid-template-columns: 42% 58%; height: calc(100% - 46px); }
 .spotlight-copy { padding: 43px 0 30px 48px; }
 .spotlight-copy h2 { font-size: clamp(43px, 4.5vw, 67px); }
@@ -91,7 +91,7 @@
 .spotlight-label { position: absolute; left: -12px; bottom: 109px; transform: rotate(-8deg); background: #f7f1d6; padding: 13px 16px; font-size: 10px; display: flex; align-items: center; gap: 9px; z-index: 2; }
 .spotlight-label svg { width: 16px; }
 .spotlight-caption { position: absolute; bottom: 0; left: 18%; right: 0; display: flex; justify-content: space-between; align-items: center; }
-.spotlight-caption>span { font-size: 8px; letter-spacing: 1.7px; line-height: 1.8; }
+.spotlight-caption>span { font-size: 10px; letter-spacing: 1.7px; line-height: 1.8; }
 .spotlight-caption>a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #a998b8; border-radius: 50%; }
 /* Thin bar showing time remaining until the next automatic slide. */
 .hero-progress { height: 3px; background: #e6e5dc; }
@@ -103,9 +103,9 @@
 .hero-control-intro { display: flex; gap: 18px; align-items: center; }
 .hero-control-index { font-size: 13px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hero-control-index>span { font-size: 10px; color: var(--muted); margin-left: 5px; font-weight: 400; }
-.hero-control-caption { font-size: 9px; color: var(--muted); }
+.hero-control-caption { font-size: 10px; color: var(--muted); }
 .hero-tabs { display: flex; align-items: center; gap: 19px; }
-.hero-tabs button { display: flex; align-items: center; gap: 7px; padding: 10px 0; font-size: 9px; color: var(--muted); white-space: nowrap; }
+.hero-tabs button { display: flex; align-items: center; gap: 7px; padding: 10px 0; font-size: 10px; color: var(--muted); white-space: nowrap; }
 .hero-tab-dot { width: 5px; height: 5px; background: #b7beb3; border-radius: 50%; flex-shrink: 0; }
 .hero-tabs button[aria-current="true"] { color: var(--navy); }
 .hero-tabs button[aria-current="true"] .hero-tab-dot { background: var(--coral); width: 16px; border-radius: 5px; }
@@ -126,7 +126,7 @@
   .scrapbook-photo { width: 88%; }
   .scrapbook-photo img { height: 324px; }
   .scrapbook-outline { width: 88%; height: 390px; }
-  .scrapbook-sticker { width: 87px; height: 87px; right: -13px; font-size: 8px; }
+  .scrapbook-sticker { width: 87px; height: 87px; right: -13px; font-size: 10px; }
   .scrapbook-copy { padding-right: 26px; padding-left: 21px; }
   .scrapbook-copy h2 { font-size: 47px; }
   .scrapbook-note { font-size: 11px; }
@@ -146,42 +146,42 @@
 }
 @media (max-width: 800px) and (min-width: 601px) {
   .hero-panel { height: 540px; }
-  .hero-content .eyebrow { font-size: 7px; letter-spacing: 1.2px; }
-  .hero-content p { font-size: 11px; }
+  .hero-content .eyebrow { font-size: var(--fs-micro); letter-spacing: 1.2px; }
+  .hero-content p { font-size: var(--fs-body-s); }
   .panorama-copy { padding: 43px 27px; width: 64%; }
   .panorama-copy h2, .night-copy h2 { font-size: 55px; }
-  .panorama-tag { font-size: 8px; right: 20px; padding: 10px 13px; }
+  .panorama-tag { font-size: var(--fs-small); right: 20px; padding: 10px 13px; }
   .hero-product-pin { right: 22px; bottom: 27px; gap: 12px; padding: 13px; }
-  .hero-product-pin strong { font-size: 11px; }
+  .hero-product-pin strong { font-size: var(--fs-body-s); }
   .scrapbook-copy h2 { font-size: 39px; letter-spacing: -1.8px; }
   .scrapbook-art { margin-left: 20px; margin-top: 72px; }
   .scrapbook-photo img { height: 290px; }
-  .scrapbook-photo figcaption { font-size: 8px; }
+  .scrapbook-photo figcaption { font-size: var(--fs-small); }
   .scrapbook-outline { height: 344px; }
-  .scrapbook-sticker { right: -17px; width: 74px; height: 74px; font-size: 7px; }
-  .scrapbook-note { right: -6px; font-size: 10px; bottom: 0; }
-  .scrapbook-secondary { font-size: 9px; }
+  .scrapbook-sticker { right: -17px; width: 74px; height: 74px; font-size: var(--fs-micro); }
+  .scrapbook-note { right: -6px; font-size: var(--fs-small); bottom: 0; }
+  .scrapbook-secondary { font-size: var(--fs-body-s); }
   .collage-copy h2 { font-size: 33px; letter-spacing: -1.6px; }
   .collage-photo { height: 300px; }
-  .collage-copy .button { font-size: 10px; gap: 15px; padding-inline: 14px; }
-  .collage-photo span { font-size: 7px; padding: 8px; }
-  .collage-bottom { font-size: 6px; letter-spacing: 1px; }
+  .collage-copy .button { font-size: var(--fs-body-s); gap: 15px; padding-inline: 14px; }
+  .collage-photo span { font-size: var(--fs-small); padding: 8px; }
+  .collage-bottom { font-size: var(--fs-small); letter-spacing: 1px; }
   .night-copy { padding-left: 28px; }
   .night-art { margin-right: 21px; margin-left: 8px; }
   .night-art figure { top: 57px; bottom: 51px; }
   .night-art figcaption { padding-inline: 16px; }
-  .night-art figcaption>span { font-size: 6px; letter-spacing: .6px; }
+  .night-art figcaption>span { font-size: var(--fs-micro); letter-spacing: .6px; }
   .night-art figcaption strong { font-size: 12px; }
   .night-art figcaption button { right: 13px; width: 28px; height: 28px; }
-  .night-note { font-size: 8px; bottom: 15px; }
+  .night-note { font-size: var(--fs-small); bottom: 15px; }
   .spotlight-copy { padding-left: 28px; }
   .spotlight-copy h2 { font-size: 42px; }
   .spotlight-art { margin-left: 12px; margin-right: 24px; }
   .spotlight-art>img { width: 93%; border-radius: 80px 6px 80px 6px; }
   .spotlight-word { font-size: 116px; letter-spacing: -8px; left: -8px; top: -13px; }
-  .spotlight-label { font-size: 8px; left: -28px; padding: 11px; }
+  .spotlight-label { font-size: var(--fs-micro); left: -28px; padding: 11px; }
   .hero-tabs { gap: 12px; }
-  .hero-tabs button { font-size: 8px; gap: 5px; }
+  .hero-tabs button { font-size: var(--fs-small); gap: 5px; }
   .hero-controls { padding-inline: 16px; gap: 12px; }
   .hero-arrows { gap: 3px; }
   .hero-arrows button { width: 29px; height: 29px; }
@@ -189,10 +189,10 @@
 @media (max-width: 600px) {
   .hero-gallery { margin-top: 16px; border-radius: 9px; }
   .hero-panel { height: 730px; transform: translateX(9px); }
-  .hero-content .eyebrow { font-size: 8px; letter-spacing: 1.3px; }
+  .hero-content .eyebrow { font-size: var(--fs-micro); letter-spacing: 1.3px; }
   .hero-content h2 { font-size: 47px; letter-spacing: -2.3px; }
-  .hero-content p { font-size: 11px; }
-  .hero-content .button { margin-top: 21px; font-size: 11px; }
+  .hero-content p { font-size: var(--fs-body-s); }
+  .hero-content .button { margin-top: 21px; font-size: var(--fs-body-s); }
   .panorama-image { width: 100%; height: 56%; top: auto; bottom: 0; object-position: 62% 50%; }
   .panorama-shade { background: linear-gradient(180deg, #f7f5ef 0%, #f7f5ef 32%, #f7f5efbb 45%, transparent 64%); }
   .panorama-copy { padding: 32px 25px; width: 100%; }
@@ -200,7 +200,7 @@
   .panorama-copy p { margin-top: 17px; }
   .panorama-copy .button { margin-top: 20px; }
   .panorama-footnote { display: none; }
-  .panorama-tag { top: auto; bottom: 119px; right: 14px; padding: 10px 13px; font-size: 8px; }
+  .panorama-tag { top: auto; bottom: 119px; right: 14px; padding: 10px 13px; font-size: var(--fs-small); }
   .hero-product-pin { left: 17px; right: 17px; bottom: 19px; padding: 13px; gap: 13px; }
   .hero-product-pin>svg { margin-left: auto; }
   .hero-product-pin strong { font-size: 12px; }
@@ -214,23 +214,23 @@
   .scrapbook-art { order: 2; height: 318px; margin: 22px 24px 0; flex-shrink: 0; }
   .scrapbook-photo { width: 78%; left: 5%; top: 0; padding: 8px 8px 0; }
   .scrapbook-photo img { height: 228px; }
-  .scrapbook-photo figcaption { padding: 12px 0; font-size: 8px; }
+  .scrapbook-photo figcaption { padding: 12px 0; font-size: var(--fs-small); }
   .scrapbook-outline { top: 3px; left: 15%; width: 74%; height: 270px; }
-  .scrapbook-sticker { top: -17px; right: -4px; width: 77px; height: 77px; font-size: 7px; gap: 3px; }
+  .scrapbook-sticker { top: -17px; right: -4px; width: 77px; height: 77px; font-size: var(--fs-micro); gap: 3px; }
   .scrapbook-sticker svg { width: 17px; height: 17px; }
-  .scrapbook-note { bottom: 7px; right: -3px; font-size: 10px; }
+  .scrapbook-note { bottom: 7px; right: -3px; font-size: var(--fs-small); }
   .hero-panel--collage { display: block; }
   .collage-copy { padding: 30px 20px 0; }
   .collage-flower { margin-top: 17px; width: 26px; height: 26px; }
   .collage-copy h2 { font-size: 39px; letter-spacing: -1.8px; margin: 13px 0 17px; }
-  .collage-copy p { font-size: 11px; }
+  .collage-copy p { font-size: var(--fs-body-s); }
   .collage-bottom { display: none; }
   .collage-photo { position: absolute; bottom: 35px; height: 235px; width: 47%; margin: 0; }
   .collage-photo--left { left: -5px; transform: rotate(-7deg); }
   .collage-photo--right { right: -5px; bottom: 22px; transform: rotate(7deg); }
   .collage-photo--left img { border-radius: 0 65px 6px 0; }
   .collage-photo--right img { border-radius: 6px 0 0 65px; }
-  .collage-photo span { font-size: 7px; padding: 8px; bottom: 19px; }
+  .collage-photo span { font-size: var(--fs-small); padding: 8px; bottom: 19px; }
   .hero-panel--night { display: block; }
   .night-copy { padding: 31px 26px 0; }
   .night-copy h2 { font-size: 53px; margin-top: 17px; }
@@ -242,14 +242,14 @@
   .night-art figure { top: 10px; bottom: 20px; left: 10%; right: 10%; border-radius: 140px 140px 8px 8px; }
   .night-art figure>img { height: calc(100% - 65px); }
   .night-art figcaption { height: 65px; padding: 13px 16px; }
-  .night-art figcaption>span { font-size: 5px; letter-spacing: .6px; margin-bottom: 6px; }
+  .night-art figcaption>span { font-size: var(--fs-micro); letter-spacing: .6px; margin-bottom: 6px; }
   .night-art figcaption strong { font-size: 12px; }
   .night-art figcaption button { right: 14px; top: 16px; width: 29px; height: 29px; }
   .night-moon { top: 0; right: -3px; width: 46px; height: 46px; }
-  .night-note { font-size: 7px; right: 16%; bottom: 0; }
+  .night-note { font-size: var(--fs-small); right: 16%; bottom: 0; }
   .night-orbit { inset: 0 3px 12px; }
   .spotlight-heading { padding: 28px 25px 0; }
-  .spotlight-heading .eyebrow { font-size: 8px; }
+  .spotlight-heading .eyebrow { font-size: var(--fs-micro); }
   .spotlight-edition { display: none; }
   .spotlight-layout { display: block; height: auto; }
   .spotlight-copy { padding: 24px 25px 0; }
@@ -260,19 +260,51 @@
   .spotlight-art { position: absolute; left: 16px; right: 18px; bottom: 26px; height: 310px; margin: 0; }
   .spotlight-word { font-size: 102px; letter-spacing: -6px; left: 4px; top: -5px; }
   .spotlight-art>img { width: 86%; height: 74%; right: 0; top: 41px; border-radius: 65px 6px 65px 6px; }
-  .spotlight-label { left: -2px; bottom: 61px; padding: 11px; font-size: 7px; gap: 6px; }
+  .spotlight-label { left: -2px; bottom: 61px; padding: 11px; font-size: var(--fs-micro); gap: 6px; }
   .spotlight-label svg { width: 13px; }
   .spotlight-caption { left: 16%; bottom: -3px; }
-  .spotlight-caption>span { font-size: 6px; letter-spacing: 1px; }
+  .spotlight-caption>span { font-size: var(--fs-small); letter-spacing: 1px; }
   .spotlight-caption>a { width: 32px; height: 32px; }
   .hero-controls { gap: 7px; padding: 12px 13px; }
   .hero-tabs { gap: 5px; }
   .hero-tabs button { padding: 12px 4px; min-width: 24px; justify-content: center; }
   .hero-tabs button>span:last-child { display: none; }
-  .hero-control-index { font-size: 11px; }
-  .hero-control-index>span { font-size: 9px; margin-left: 2px; }
+  .hero-control-index { font-size: var(--fs-small); }
+  .hero-control-index>span { font-size: var(--fs-micro); margin-left: 2px; }
   .hero-arrows { gap: 4px; }
   .hero-arrows button { width: 29px; height: 29px; }
   .hero-arrows [data-slide-autoplay] { width: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-panel { transition: none; transform: none; } .hero-progress { display: none; } }
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .hero-content .eyebrow { font-size: var(--fs-micro); }
+  .scrapbook-sticker { font-size: var(--fs-micro); }
+  .collage-copy .eyebrow { font-size: var(--fs-micro); }
+  .night-art figcaption>span { font-size: var(--fs-micro); }
+  .spotlight-edition { font-size: var(--fs-micro); }
+  .spotlight-label { font-size: var(--fs-micro); }
+  .hero-control-index>span { font-size: var(--fs-micro); }
+  .spotlight-heading .eyebrow { font-size: var(--fs-micro); }
+  .panorama-footnote { font-size: var(--fs-small); }
+  .panorama-tag { font-size: var(--fs-small); }
+  .hero-product-pin small { font-size: var(--fs-small); }
+  .scrapbook-photo figcaption { font-size: var(--fs-small); }
+  .collage-bottom { font-size: var(--fs-small); }
+  .collage-photo span { font-size: var(--fs-small); }
+  .night-note { font-size: var(--fs-small); }
+  .spotlight-caption>span { font-size: var(--fs-small); }
+  .hero-control-caption { font-size: var(--fs-small); }
+  .hero-tabs button { font-size: var(--fs-small); }
+  .scrapbook-note { font-size: var(--fs-small); }
+  .hero-control-index { font-size: var(--fs-small); }
+  .scrapbook-secondary { font-size: var(--fs-body-s); }
+  /* Tighter leading keeps the intro block at its 11 px height above the photo. */
+  .hero-content p { font-size: var(--fs-body-s); line-height: 1.55; }
+  .hero-product-pin strong { font-size: var(--fs-body-s); }
+  .collage-copy .button { font-size: var(--fs-body-s); }
+  .hero-content .button { font-size: var(--fs-body-s); }
+  .collage-copy p { font-size: var(--fs-body-s); }
+}

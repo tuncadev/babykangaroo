@@ -22,6 +22,14 @@
   /* 4.6:1 or more on every light section background (WCAG AA for small text). */
   --muted: #5a6765;
   --line: #dfdfd7;
+  /* Type scale (owner decision 2026-10-22). Phones (max-width: 800px) never show text below
+     --fs-micro: 12 px for uppercase eyebrows/badges with letter-spacing, 13 px captions and meta,
+     14 px secondary copy, 16 px body text and links. Each stylesheet applies the floor in its
+     closing "Mobile type floor" block; desktop keeps its sizes but nothing below 10 px. */
+  --fs-micro: 12px;
+  --fs-small: 13px;
+  --fs-body-s: 14px;
+  --fs-body: 16px;
   --font: "Manrope Variable", sans-serif;
   font-family: var(--font);
   color: var(--ink);
@@ -289,12 +297,12 @@ h2 {
     letter-spacing: -1px;
   }
   .section-heading .text-link {
-    font-size: 10px;
+    font-size: var(--fs-body-s);
     gap: 6px;
     margin-top: 25px;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: var(--fs-micro);
     letter-spacing: 1.6px;
   }
   .button {
@@ -324,4 +332,13 @@ h2 {
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
     font-size: max(16px, 1em);
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .eyebrow { font-size: var(--fs-micro); }
+  .section-heading .text-link { font-size: var(--fs-body-s); }
+  /* <small> without its own size uses the browser's `smaller`; keep it on the floor too. */
+  small { font-size: max(var(--fs-micro), 0.833em); }
 }

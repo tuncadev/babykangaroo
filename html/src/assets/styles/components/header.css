@@ -4,7 +4,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 6px 48px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.5px;
   background: var(--peach);
   color: var(--peach-ink);
@@ -131,7 +131,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 10px;
+  font-size: 12px;
   padding: 8px 0;
 }
 .action-icon {
@@ -241,7 +241,7 @@
     font-size: 24px;
   }
   .brand #sublogo {
-    font-size: 9px;
+    font-size: var(--fs-micro);
   }
   .brand-mark {
     width: 44px;
@@ -254,8 +254,10 @@
 @media (max-width: 600px) {
   .announcement {
     justify-content: center;
-    padding: 7px 16px;
-    font-size: 8px;
+    padding: 7px 12px;
+    font-size: var(--fs-micro);
+    /* Keeps the 12 px line on one row down to 320 px. */
+    letter-spacing: 0;
   }
   .announcement-end {
     display: none;
@@ -332,4 +334,15 @@
   .catalog-link {
     padding-top: 20px !important;
   }
+}
+
+/* Mobile type floor (item 6.1, owner decision 2026-10-22): no visible text under 12 px on phones.
+   Tokens --fs-* are defined in :root of the base stylesheet. Counter bubbles keep their small size. */
+@media (max-width: 800px) {
+  .brand #sublogo, .brand .sublogo { font-size: var(--fs-micro); }
+  .navigation { font-size: var(--fs-small); }
+}
+@media (max-width: 600px) {
+  /* The opened phone menu lists its links one per row. */
+  .navigation { font-size: var(--fs-body); }
 }
