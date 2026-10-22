@@ -44,7 +44,9 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
     event.preventDefault();
     if (!choice?.purchasable || !complete || busy || !Number.isInteger(quantity) || quantity < choice.minQuantity || quantity > max) return;
     const variation = data.attributes.map((attribute) => ({ attribute: attribute.name, value: selection[attribute.key] }));
-    if (await mutate({ action:'add', id:choice.id, quantity, variation, addons })) { onAdded(); openCart(); }
+    // The button is disabled while the cart updates, so remember it now: the drawer returns focus to it on close.
+    const opener = (event.nativeEvent as SubmitEvent).submitter ?? document.activeElement;
+    if (await mutate({ action:'add', id:choice.id, quantity, variation, addons })) { onAdded(); openCart(opener); }
   }}>
     {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { const next = { ...selection, [attribute.key]: value }; setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
       const possible = data.variations.some((variation) => (!variation.attributes[attribute.key] || variation.attributes[attribute.key] === option.value) && data.attributes.every((other) => other.key === attribute.key || !selection[other.key] || !variation.attributes[other.key] || variation.attributes[other.key] === selection[other.key]));

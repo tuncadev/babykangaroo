@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import type { ProductSummary, Category } from '@/lib/homepage-types';
 import { money, photoAlt } from '@/lib/homepage-types';
 import Icon from './Icon';
@@ -7,11 +7,12 @@ import Link from 'next/link';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import PurchaseForm from '@/components/commerce/PurchaseForm';
 import { responsive, SIZES } from '@/lib/image';
+import { useReturnFocus } from '@/lib/use-return-focus';
 
 type State = {
   products: ProductSummary[]; categories: Category[]; category: string; query: string; sort: string; favorites: number[];
   filter: (category: string, query?: string) => void; setSort: (value: string) => void;
-  toggleFavorite: (id: number) => void; open: (product: ProductSummary) => void;
+  toggleFavorite: (id: number) => void; open: (product: ProductSummary, opener?: Element | null) => void;
 };
 const Context = createContext<State | null>(null);
 export function useStorefront() { const value = useContext(Context); if (!value) throw new Error('Storefront provider required'); return value; }
@@ -32,6 +33,11 @@ export default function Storefront({ products, categories, children }: { product
   const dialog = useRef<HTMLDialogElement>(null);
   const favoriteDialog = useRef<HTMLDialogElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  // Focus returns to the card button or header control that opened the quick view or the favourites panel.
+  const quickFocus = useReturnFocus(!!product);
+  const favoriteFocus = useReturnFocus(panel);
+  const { remember: rememberQuickOpener } = quickFocus;
+  const openProduct = useCallback((item: ProductSummary, opener?: Element | null) => { rememberQuickOpener(opener); setProduct(item); }, [rememberQuickOpener]);
   useEffect(() => {
     const read = () => { const params = new URLSearchParams(location.search); setCategory(params.get('category') || 'all'); setQuery(params.get('q') || ''); setSort(params.get('sort') || 'featured'); };
     read();
@@ -66,14 +72,15 @@ export default function Storefront({ products, categories, children }: { product
     if (quick) {
       const alias = quick.dataset.quickview || '';
       const match = products.find((item) => aliases[alias]?.test(item.name));
-      if (match) setProduct(match); else { filter('all', alias === 'bedroom' ? 'BED-ROOM' : alias); root.current?.querySelector('#collection')?.scrollIntoView(); }
+      if (match) openProduct(match, quick); else { filter('all', alias === 'bedroom' ? 'BED-ROOM' : alias); root.current?.querySelector('#collection')?.scrollIntoView(); }
     }
-    if (target.closest('[data-panel="favorites"]')) setPanel(true);
+    const favoritesButton = target.closest('[data-panel="favorites"]');
+    if (favoritesButton) { favoriteFocus.remember(favoritesButton); setPanel(true); }
 
   }
   const extra = product && details?.id === product.id ? details : null;
   const gallery = extra?.gallery.length ? extra.gallery : product?.image ? [product.image] : [];
-  return <Context.Provider value={{ products, categories, category, query, sort, favorites, filter, setSort, toggleFavorite, open: setProduct }}>
+  return <Context.Provider value={{ products, categories, category, query, sort, favorites, filter, setSort, toggleFavorite, open: openProduct }}>
     <div ref={root} onClick={click}>{children}</div>
     <dialog ref={dialog} className="quickview-dialog" aria-labelledby="product-dialog-title" onClose={() => setProduct(null)} onClick={(event) => { if (event.target === event.currentTarget) setProduct(null); }}>
       <button className="dialog-close" onClick={() => setProduct(null)} aria-label="Закрити"><Icon name="x" /></button>
@@ -90,8 +97,8 @@ export default function Storefront({ products, categories, children }: { product
       {wishlistError && <p className="commerce-error" role="status">{wishlistError}</p>}
       {!favoritesReady && <p role="status">Завантажуємо обране…</p>}
       {!products.some((item) => favorites.includes(item.id)) && <p className="panel-empty">Зберігайте меблі, які вам сподобалися.</p>}
-      {products.filter((item) => favorites.includes(item.id)).map((item) => <div className="favorite-row" key={item.id}><button onClick={() => { setPanel(false); setProduct(item); }}><img {...responsive(item.image, SIZES.thumb)} alt="" width="80" height="80" loading="lazy" /><span>{item.name}</span></button><button onClick={() => toggleFavorite(item.id)} aria-label={`Прибрати ${item.name} з обраного`}><Icon name="x" /></button></div>)}
-      <Link href={signedIn ? '/account/wishlist' : '/wishlist'} className="button button-dark" onClick={() => setPanel(false)}>Усе обране <Icon name="arrow-right" /></Link>
+      {products.filter((item) => favorites.includes(item.id)).map((item) => <div className="favorite-row" key={item.id}><button onClick={() => { const opener = favoriteFocus.current(); setPanel(false); openProduct(item, opener); }}><img {...responsive(item.image, SIZES.thumb)} alt="" width="80" height="80" loading="lazy" /><span>{item.name}</span></button><button onClick={() => toggleFavorite(item.id)} aria-label={`Прибрати ${item.name} з обраного`}><Icon name="x" /></button></div>)}
+      <Link href={signedIn ? '/account/wishlist' : '/wishlist'} className="button button-dark" onClick={() => { favoriteFocus.skip(); setPanel(false); }}>Усе обране <Icon name="arrow-right" /></Link>
     </dialog>
   </Context.Provider>;
 }

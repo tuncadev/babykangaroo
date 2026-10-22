@@ -5,10 +5,15 @@ import { visitSource } from '@/lib/tracking';
 import { fetchWithRetry } from '@/lib/fetch-retry';
 import CartDrawer from './CartDrawer';
 import { useConsent } from '@/components/consent/ConsentProvider';
+import { cartButton, useReturnFocus } from '@/lib/use-return-focus';
 type Commerce = {
   cart: Cart | null; busy: boolean; cartReady: boolean; error: string; wishlistError: string;
   refresh: () => Promise<boolean>; mutate: (action: CartAction) => Promise<boolean>;
-  cartOpen: boolean; openCart: () => void; closeCart: () => void;
+  cartOpen: boolean;
+  /** Opens the cart drawer; focus returns to `opener` (default: the focused element) when it closes. */
+  openCart: (opener?: Element | null) => void;
+  /** Closes the drawer; pass false when the close navigates away, so focus is left to the new page. */
+  closeCart: (restoreFocus?: boolean) => void;
   favorites: number[]; favoritesReady: boolean; toggleFavorite: (id: number) => void; clearFavorites: () => void;
   /** Signed in to the customer account (known once the account wishlist has loaded). */
   signedIn: boolean;
@@ -37,6 +42,10 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
   const account = useRef(false);
   const [signedIn, setSignedIn] = useState(false);
   const [session, setSession] = useState<boolean | null>(null);
+  // Focus returns to the control that opened the cart (or the cart button) after the drawer closes.
+  const { remember: rememberCartOpener, skip: skipCartFocus } = useReturnFocus(cartOpen, cartButton);
+  const openCart = useCallback((opener?: Element | null) => { rememberCartOpener(opener); setCartOpen(true); }, [rememberCartOpener]);
+  const closeCart = useCallback((restoreFocus = true) => { if (!restoreFocus) skipCartFocus(); setCartOpen(false); }, [skipCartFocus]);
   const request = useCallback((action?: CartAction): Promise<boolean> => {
     setPending((value) => value + 1);
     const next = queue.current.catch(() => undefined).then(async () => {
@@ -111,7 +120,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
     try { localStorage.setItem('bk-wishlist', JSON.stringify(ids)); setWishlistError(''); } catch { setWishlistError('Обране збережено лише до закриття цієї сторінки.'); }
   }
   function toggleFavorite(id: number) { saveFavorites(favoriteRef.current.includes(id) ? favoriteRef.current.filter((value) => value !== id) : [...favoriteRef.current, id]); }
-  return <Context.Provider value={{ cart, busy: pending > 0, cartReady, error, wishlistError, refresh, mutate: request, cartOpen, openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false), favorites, favoritesReady, toggleFavorite, clearFavorites: () => saveFavorites([]), signedIn, session }}>
+  return <Context.Provider value={{ cart, busy: pending > 0, cartReady, error, wishlistError, refresh, mutate: request, cartOpen, openCart, closeCart, favorites, favoritesReady, toggleFavorite, clearFavorites: () => saveFavorites([]), signedIn, session }}>
     {children}<CartDrawer />
   </Context.Provider>;
 }
