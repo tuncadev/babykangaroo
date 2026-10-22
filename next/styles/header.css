@@ -267,10 +267,14 @@
     height: 42px;
   }
   .header-actions {
-    gap: 17px;
+    gap: 0;
   }
+  /* 44×44 tap target around the unchanged 21px icon (WCAG 2.5.8). */
   .header-action {
-    padding: 5px 0;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
   }
   .header-action svg {
     width: 21px;

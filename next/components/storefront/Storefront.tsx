@@ -15,7 +15,7 @@ type State = {
 };
 const Context = createContext<State | null>(null);
 export function useStorefront() { const value = useContext(Context); if (!value) throw new Error('Storefront provider required'); return value; }
-export function FavoritesCount() { return <b>{useStorefront().favorites.length}</b>; }
+export function FavoritesCount() { return <b aria-hidden="true">{useStorefront().favorites.length}</b>; }
 const aliases: Record<string, RegExp> = { brooklyn: /brooklyn|бруклін|бруклин/i, sofia: /sofia|софія|софия/i, bedroom: /bed.room.*5/i, malyatko: /малятко/i };
 
 export default function Storefront({ products, categories, children }: { products: ProductSummary[]; categories: Category[]; children: ReactNode }) {

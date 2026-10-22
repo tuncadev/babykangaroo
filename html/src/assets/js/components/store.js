@@ -2,6 +2,13 @@ import { products, money } from "../../data/catalog.js";
 import { escapeHtml, refreshIcons, openDialog, toast } from "./ui.js";
 const storageKey = "babykangaroo-design-demo-v1";
 const knownIds = new Set(products.map((product) => product.id));
+/** «Кошик, 2 товари» */
+function countLabel(label, count) {
+  if (!count) return `${label}, порожньо`;
+  const tens = count % 100, units = count % 10;
+  const noun = tens >= 11 && tens <= 14 ? "товарів" : units === 1 ? "товар" : units >= 2 && units <= 4 ? "товари" : "товарів";
+  return `${label}, ${count} ${noun}`;
+}
 class DemoStore {
   constructor() {
     this.favorites = new Set();
@@ -34,18 +41,25 @@ class DemoStore {
     document.dispatchEvent(new CustomEvent("store:change"));
   }
   renderCounts() {
+    const counts = {
+      cart: Object.values(this.cart).reduce((a, b) => a + b, 0),
+      favorites: this.favorites.size,
+    };
     document
       .querySelectorAll("[data-cart-count]")
-      .forEach(
-        (el) =>
-          (el.textContent = Object.values(this.cart).reduce(
-            (a, b) => a + b,
-            0,
-          )),
-      );
+      .forEach((el) => (el.textContent = counts.cart));
     document
       .querySelectorAll("[data-favorites-count]")
-      .forEach((el) => (el.textContent = this.favorites.size));
+      .forEach((el) => (el.textContent = counts.favorites));
+    // The badges are aria-hidden; the button name carries the count.
+    document
+      .querySelectorAll(".header-action[data-panel]")
+      .forEach((el) =>
+        el.setAttribute(
+          "aria-label",
+          countLabel(el.dataset.panel === "cart" ? "Кошик" : "Обране", counts[el.dataset.panel]),
+        ),
+      );
     document.querySelectorAll("[data-favorite]").forEach((el) => {
       const selected = this.favorites.has(el.dataset.favorite);
       const product = products.find((item) => item.id === el.dataset.favorite);

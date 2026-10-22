@@ -9,9 +9,14 @@ import HeaderSearch from "@/components/storefront/HeaderSearch";
 import { BrandMark } from "@/components/storefront/BrandMark";
 import { OPEN_MOBILE_MENU } from "@/components/storefront/MobileBottomNav";
 import type { Copy, Category } from "@/lib/homepage-types";
+import { plural } from "@/lib/account-types";
+
+/** «Кошик, 2 товари» — the button's name once the text label is hidden on narrow screens. */
+const countLabel = (label: string, count: number) => `${label}, ${count ? `${count} ${plural(count, ['товар', 'товари', 'товарів'])}` : 'порожньо'}`;
 
 export default function Header({ c, categories }: { c: Copy; categories: Category[] }) {
-  const { cart, openCart, session } = useCommerce();
+  const { cart, openCart, session, favorites } = useCommerce();
+  const cartCount = cart?.itemCount ?? 0;
   // Pages are static (ISR), so the sign-in state is known only once the browser has asked /api/account.
   const signedIn = session === true;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -30,7 +35,7 @@ export default function Header({ c, categories }: { c: Copy; categories: Categor
 <HeaderSearch placeholder={c["header.6"]} />
 <div className="header-actions">{signedIn
   ? <Link className="header-action is-signed-in" href="/account" aria-label="Особистий кабінет (ви увійшли)"><span className="action-icon"><Icon name="user-round-check" /></span><span>Кабінет</span></Link>
-  : <Link className="header-action" href="/account/login" aria-label="Увійти або зареєструватися"><span className="action-icon"><Icon name="user-round" /></span><span>Увійти</span></Link>}<button className="header-action" data-panel="favorites"><span className="action-icon"><Icon name="heart" /><FavoritesCount /></span><span>{c["header.8"]}</span></button><button className="header-action" onClick={openCart}><span className="action-icon"><Icon name="shopping-bag" /><b aria-live="polite">{cart?.itemCount ?? 0}</b></span><span>{c["header.10"]}</span></button>{categories.length > 0 && <button ref={toggle} className="bk-menu-toggle" aria-label="Відкрити каталог" aria-expanded={mobileOpen} aria-controls="bk-main-nav" onClick={() => setMobileOpen(!mobileOpen)}><Icon name="menu" /></button>}</div>
+  : <Link className="header-action" href="/account/login" aria-label="Увійти або зареєструватися"><span className="action-icon"><Icon name="user-round" /></span><span>Увійти</span></Link>}<button className="header-action" data-panel="favorites" aria-haspopup="dialog" aria-label={countLabel(c["header.8"], favorites.length)}><span className="action-icon"><Icon name="heart" /><FavoritesCount /></span><span>{c["header.8"]}</span></button><button className="header-action" onClick={openCart} aria-haspopup="dialog" aria-label={countLabel(c["header.10"], cartCount)}><span className="action-icon"><Icon name="shopping-bag" /><b aria-hidden="true">{cartCount}</b></span><span>{c["header.10"]}</span></button>{categories.length > 0 && <button ref={toggle} className="bk-menu-toggle" aria-label="Відкрити каталог" aria-expanded={mobileOpen} aria-controls="bk-main-nav" onClick={() => setMobileOpen(!mobileOpen)}><Icon name="menu" /></button>}</div>
 </div>
 <MegaMenu categories={categories} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 </header>
