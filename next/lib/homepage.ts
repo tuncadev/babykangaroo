@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import defaults from './homepage-defaults.json';
 import type { Copy, Product, Selections, Category } from './homepage-types';
 import { validPreview } from './preview';
-import { wordpressHeaders } from './wordpress';
+import { CATALOG_REVALIDATE, CATALOG_TAG, wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
 import { isBuildPhase } from './build-phase';
 import { logFailure } from './error-log';
@@ -26,7 +26,7 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
   try {
     const response = await fetch(endpoint, {
       method: 'POST', body, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(preview ? { 'X-BabyKangaroo-Preview': token! } : {}) }),
-      ...(preview ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
+      ...(preview ? { cache: 'no-store' as const } : { next: { revalidate: CATALOG_REVALIDATE, tags: [CATALOG_TAG] } }),
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`WordPress returned ${response.status}`);
