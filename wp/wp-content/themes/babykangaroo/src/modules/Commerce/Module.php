@@ -9,6 +9,30 @@ final class Module implements ModuleInterface
     public function register(): void
     {
         add_action('rest_api_init', [$this, 'routes']);
+        add_filter('woocommerce_attribute_label', [$this, 'attributeLabel'], 10, 3);
+    }
+
+    /**
+     * wc_attribute_label() finds a custom attribute by sanitize_title() of the key it is given. Since the transliteration
+     * plugin (2026-10-16) that no longer matches the stored keys, so the cart, orders and e-mails showed «pidiomnyi-mekhanizm»
+     * instead of «Підйомний механізм». Resolve such keys against the product's stored keys and names.
+     */
+    public function attributeLabel($label, $name, $product = null)
+    {
+        if ($label !== $name || !is_string($name) || !$product instanceof \WC_Product) { return $label; }
+        $key = preg_replace('/^attribute_/', '', $name);
+        if (str_starts_with($key, 'pa_')) { return $label; }
+        if ($product->is_type('variation')) { $product = wc_get_product($product->get_parent_id()); }
+        if (!$product) { return $label; }
+        $attributes = $product->get_attributes();
+        $slug = sanitize_title($key);
+        foreach ([$key, $slug] as $candidate) {
+            if (isset($attributes[$candidate]) && !$attributes[$candidate]->is_taxonomy()) { return $attributes[$candidate]->get_name(); }
+        }
+        foreach ($attributes as $attribute) {
+            if (!$attribute->is_taxonomy() && sanitize_title($attribute->get_name()) === $slug) { return $attribute->get_name(); }
+        }
+        return $label;
     }
 
     public function routes(): void
