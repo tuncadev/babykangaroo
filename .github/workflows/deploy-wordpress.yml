@@ -78,7 +78,8 @@ jobs:
         run: |
           # Loads WordPress with the new theme and mu-plugins; a PHP fatal error fails this step.
           ssh prod "cd '$APP_ROOT/wp' && wp eval 'echo get_option(\"stylesheet\");'" | grep -qx babykangaroo
-          deploy/healthcheck.sh "$WORDPRESS_URL" '/index.php?rest_route=/' '/wp-login.php'
+          # /wp-login.php intentionally redirects to the storefront (private admin URL).
+          deploy/healthcheck.sh "$WORDPRESS_URL" '/index.php?rest_route=/' '/index.php?rest_route=/babykangaroo/v1/business'
 
       - name: Roll back failed release
         if: steps.health.outcome == 'failure'
