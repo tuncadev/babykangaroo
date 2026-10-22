@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import type { ProductSummary, Category } from '@/lib/homepage-types';
-import { money } from '@/lib/homepage-types';
+import { money, photoAlt } from '@/lib/homepage-types';
 import Icon from './Icon';
 import Link from 'next/link';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
@@ -78,7 +78,7 @@ export default function Storefront({ products, categories, children }: { product
     <dialog ref={dialog} className="quickview-dialog" aria-labelledby="product-dialog-title" onClose={() => setProduct(null)} onClick={(event) => { if (event.target === event.currentTarget) setProduct(null); }}>
       <button className="dialog-close" onClick={() => setProduct(null)} aria-label="Закрити"><Icon name="x" /></button>
       {product && <div className="quickview-body"><div className="quickview-gallery">
-        {gallery[imageIndex] && <img className="quickview-image" {...responsive(variantImage || gallery[imageIndex], SIZES.half)} alt={product.imageAlt} width="600" height="600" />}
+        {gallery[imageIndex] && <img className="quickview-image" {...responsive(variantImage || gallery[imageIndex], SIZES.half)} alt={photoAlt(variantImage || gallery[imageIndex], gallery, product.imageAlt)} width="600" height="600" />}
         {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} aria-label={`Фото ${i + 1}`} aria-pressed={i === imageIndex} onClick={() => { setVariantImage(''); setImageIndex(i); }}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
       </div><div className="quickview-details"><span className="eyebrow">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span><h2 id="product-dialog-title">{product.name}</h2><p className="product-price">{product.price === null ? 'Ціну уточнюємо' : `${product.variable ? 'від ' : ''}${money(product.price)}`}</p><PurchaseForm key={product.id} product={product} onAdded={() => setProduct(null)} onImage={setVariantImage} />
       {extra?.excerpt.trim() && <p className="product-excerpt">{extra.excerpt}</p>}
