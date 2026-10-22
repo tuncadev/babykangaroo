@@ -32,6 +32,7 @@ export default function WishlistPanel() {
   return <div className="account-wishlist">
     <div className="account-wishlist-bar"><p><b><FavoriteTotal /></b> у вашому обраному. Збережене синхронізується між пристроями, коли ви в кабінеті.</p><button className="order-action" type="button" onClick={allToCart} disabled={busy || !favorites.length}><Icon name="shopping-bag" /> Усе до кошика</button></div>
     {(message || wishlistError) && <p className="commerce-error" role="status">{message || wishlistError}</p>}
+    <h2 className="sr-only">Збережені товари</h2>
     <AccountWishlist />
   </div>;
 }
