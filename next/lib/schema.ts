@@ -59,6 +59,16 @@ export function categoryTrail(category: Category, all: Category[]): Category[] {
   return trail;
 }
 
+/**
+ * The name a category page shows and is titled by. A series subcategory named only in Latin («Drive», «Elit»)
+ * gets its parent in front («Комоди Drive», «Ліжка-машинки Elit»), so pages of the same series differ.
+ * A Cyrillic name already says what the furniture is («Комоди», «Стіл BED-ROOM») and stays as it is.
+ */
+export function categoryLabel(category: Category, all: Category[]): string {
+  const parent = all.find((item) => item.id === category.parent);
+  return parent && !/\p{Script=Cyrillic}/u.test(category.name) ? `${parent.name} ${category.name}` : category.name;
+}
+
 /** Ukrainian attribute names mapped to schema.org properties for variant differences. */
 function variantProperty(name: string): 'color' | 'size' | 'material' | undefined {
   const label = name.toLowerCase();

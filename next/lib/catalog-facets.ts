@@ -106,6 +106,21 @@ export function fromCategoryParam(slug: string, taxonomy: Taxonomy): { category?
   return { category: [slug] };
 }
 
+/** Category slugs the filter can select: sub-types, or a type without sub-types. */
+export const selectableCategories = (taxonomy: Taxonomy) => new Set(taxonomy.tree.flatMap(({ parent, children }) => children.length ? children.map((child) => child.slug) : [parent.slug]));
+
+/** Category and collection filters for ?category= values (or a category page's own slug), limited to what the catalogue offers. */
+export function categorySelection(slugs: string[], taxonomy: Taxonomy): Pick<Selection, 'category' | 'collection'> {
+  const categories = selectableCategories(taxonomy), collections = new Set(taxonomy.collections.map((item) => item.id));
+  const selection: Pick<Selection, 'category' | 'collection'> = { category: [], collection: [] };
+  for (const slug of slugs) {
+    const { category, collection } = fromCategoryParam(slug, taxonomy);
+    if (category) selection.category.push(...category.filter((id) => categories.has(id)));
+    if (collection && collections.has(collection)) selection.collection.push(collection);
+  }
+  return { category: [...new Set(selection.category)], collection: [...new Set(selection.collection)] };
+}
+
 /* ---------- matching and live counts ---------- */
 export type Indexed = { product: ProductSummary; traits: Traits };
 
