@@ -155,6 +155,24 @@ smoke_server_alive() { # False only when the host killed it; a release that exit
   return 1
 }
 
+expire_build_pages() { # Marks every page stale through the signed revalidate route (next/app/api/revalidate).
+  # Node signs the request so the preview secret never appears in a command line. A failure is only reported:
+  # the page loop below then fails if the build pages are not regenerated.
+  "$NODE" -e '
+const [port, envFile] = process.argv.slice(1);
+const crypto = require("node:crypto"), fs = require("node:fs"), http = require("node:http");
+const secret = ((fs.readFileSync(envFile, "utf8").match(/^BABYKANGAROO_PREVIEW_SECRET=(.*)$/m) || [])[1] || "").trim();
+if (!secret) { console.log("revalidate: no preview secret"); process.exit(0); }
+const body = JSON.stringify({ all: true }), time = String(Math.floor(Date.now() / 1000));
+const signature = crypto.createHmac("sha256", secret).update(time + "." + body).digest("hex");
+const request = http.request({ host: "127.0.0.1", port, path: "/api/revalidate", method: "POST", timeout: 15000, headers: {
+  "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body), "X-BabyKangaroo-Time": time, "X-BabyKangaroo-Signature": signature,
+} }, (response) => { console.log("revalidate: status " + response.statusCode); response.resume(); });
+request.on("timeout", () => request.destroy(new Error("timeout")));
+request.on("error", (error) => console.log("revalidate: " + error.message));
+request.end(body);' "$1" "$SHARED_ROOT/next.env.production" || true
+}
+
 smoke_attempt() { # Returns 1 when the host killed the test server; real failures exit through fail.
   local port="$SMOKE_PORT" body="$SMOKE_BODY" status path tries
   for _ in $(seq 1 60); do
@@ -175,8 +193,9 @@ smoke_attempt() { # Returns 1 when the host killed the test server; real failure
   done
   # Static pages (ISR) are built without data (next/lib/build-phase.ts) and marked bk-build. Request each one
   # until the release has regenerated it from production WordPress, so no visitor ever gets a build shell.
-  # A build page counts as fresh for its first 60 s, so the first pass can take about a minute. One page at a
-  # time with a pause between pages keeps the test server's memory low.
+  # A build page would count as fresh for its revalidate period (10 minutes, next/app/layout.tsx), so all pages
+  # are expired first. One page at a time with a pause between pages keeps the test server's memory low.
+  expire_build_pages "$port"
   for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info; do
     for tries in $(seq 1 60); do
       smoke_server_alive || return 1

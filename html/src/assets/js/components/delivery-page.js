@@ -76,30 +76,39 @@ class DeliveryPage {
 
   clearFieldError(field) {
     if (!field.matches("input, select, textarea")) return;
-    const wrapper = field.closest(".delivery-field");
+    const wrapper = field.closest(".checkout-field");
     wrapper?.classList.remove("has-error");
     const message = wrapper?.querySelector("[data-field-error]");
     if (message) message.textContent = "";
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
   }
 
   validateField(field) {
     if (!field.required || field.closest("[hidden]")) return true;
     const isValid = field.checkValidity() && field.value.trim() !== "";
-    const wrapper = field.closest(".delivery-field");
+    const wrapper = field.closest(".checkout-field");
     wrapper?.classList.toggle("has-error", !isValid);
     const message = wrapper?.querySelector("[data-field-error]");
     if (message) message.textContent = isValid ? "" : "Заповни це поле";
+    // Link the message to the field while it is shown (WCAG 3.3.1).
+    field.setAttribute("aria-invalid", String(!isValid));
+    if (!isValid && message?.id) field.setAttribute("aria-describedby", message.id);
+    else field.removeAttribute("aria-describedby");
     return isValid;
   }
 
   handleSubmit(event) {
     event.preventDefault();
     const requiredFields = [...this.form.querySelectorAll("[required]")];
-    const firstInvalid = requiredFields.find((field) => !this.validateField(field));
+    const invalidFields = requiredFields.filter((field) => !this.validateField(field));
+    const firstInvalid = invalidFields[0];
     const status = this.root.querySelector("[data-delivery-status]");
     if (firstInvalid) {
+      // Name the missing fields by their visible labels, without the asterisk.
+      const names = invalidFields.map((field) => field.closest(".checkout-field")?.querySelector("span")?.textContent.replace("*", "").trim()).filter(Boolean);
       status.className = "checkout-form-status is-error";
-      status.textContent = "Перевір обов’язкові поля перед переходом до оплати.";
+      status.textContent = `Заповни: ${names.join(", ")}.`;
       firstInvalid.focus();
       return;
     }

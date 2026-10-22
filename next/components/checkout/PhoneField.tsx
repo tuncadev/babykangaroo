@@ -23,8 +23,9 @@ export default function PhoneField({ name, label, value, invalid, error, onChang
       <Select className="phone-field__country" label="Код країни" value={country.code} options={options}
         onChange={(code) => { const next = phoneCountries.find((item) => item.code === code)!; setCode(code); onChange(joinPhone(next, nationalDigits(national, next))); }} />
       <input id={`${name}-input`} name={name} type="tel" autoComplete="tel" inputMode="tel" required={required} placeholder={country.code === 'UA' ? '67 000 00 00' : formatNational('0'.repeat(country.digits[1]), country)} aria-invalid={invalid}
+        aria-required={required || undefined} aria-describedby={invalid ? `${name}-error` : undefined}
         value={formatNational(national, country)} onChange={(event) => type(event.target.value)} />
     </div>
-    <small data-field-error>{invalid ? error : ''}</small>
+    <small id={`${name}-error`} data-field-error>{invalid ? error : ''}</small>
   </div>;
 }

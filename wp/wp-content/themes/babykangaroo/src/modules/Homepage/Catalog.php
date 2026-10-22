@@ -4,6 +4,9 @@ namespace BabyKangaroo\Modules\Homepage;
 
 final class Catalog
 {
+    /** Placeholder the Viorina import wrote on every attachment; treated as missing so data stays untouched. */
+    private const IMPORT_ALT = 'Зображення товару Viorina Deko';
+
     public function products(bool $preview): array
     {
         if (!function_exists('wc_get_products')) {
@@ -40,7 +43,7 @@ final class Catalog
             $image = wp_get_attachment_image_url($product->get_image_id(), 'large') ?: '';
             $result[] = [
                 'id' => $product->get_id(), 'name' => $name, 'slug' => $product->get_slug(),
-                'image' => $image, 'imageAlt' => get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true) ?: $name,
+                'image' => $image, 'imageAlt' => self::alt((int) $product->get_image_id(), $name),
                 'gallery' => array_values(array_filter(array_map(static fn($id) => wp_get_attachment_image_url($id, 'large'), array_slice($images, 0, 8)))),
                 'price' => $prices ? (float) min($prices) : null,
                 'priceMax' => $prices ? (float) max($prices) : null,
@@ -58,6 +61,16 @@ final class Catalog
             ];
         }
         return $result;
+    }
+
+    /** Stored alt unless empty or the import placeholder; otherwise the product name. */
+    private static function alt(int $imageId, string $name): string
+    {
+        $alt = $imageId ? trim((string) get_post_meta($imageId, '_wp_attachment_image_alt', true)) : '';
+        if ($alt !== '' && $alt !== self::IMPORT_ALT) {
+            return $alt;
+        }
+        return $name;
     }
 
     private function attributes(\WC_Product $product): array

@@ -35,7 +35,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
 
   const show = (name: View, focus = true) => {
     setView(name); setErrors({}); setStatus({ text: '' }); setPassword('');
-    if (focus) requestAnimationFrame(() => card.current?.querySelector<HTMLInputElement>('form:not([hidden]) input')?.focus({ preventScroll: true }));
+    if (focus) requestAnimationFrame(() => card.current?.querySelector<HTMLInputElement>('form:not([hidden], [hidden] *) input')?.focus({ preventScroll: true }));
   };
   const tabKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -97,7 +97,8 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
       <div className="auth-card" ref={card} data-view={view === 'forgot' ? 'reset' : view}>
         <div className="auth-tabs" role="tablist" aria-label="Вхід або реєстрація">{tab('login', 'Вхід')}{tab('register', 'Реєстрація')}</div>
 
-        <form className="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" hidden={view !== 'login'} noValidate onInput={clearError} onSubmit={(event) => submit(event, 'login', 'Вхід виконано. Переходимо до кабінету…')}>
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login" hidden={view !== 'login'}>
+        <form className="auth-panel" noValidate onInput={clearError} onSubmit={(event) => submit(event, 'login', 'Вхід виконано. Переходимо до кабінету…')}>
           <h2>З поверненням!</h2>
           <p className="auth-lead">Увійдіть, щоб побачити замовлення та обране.</p>
           <Field label="Email або логін *" name="login" errors={errors}><input name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="name@email.com" required maxLength={100} aria-invalid={!!errors.login} /></Field>
@@ -106,8 +107,10 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
           <button className="button button-dark auth-submit" type="submit" disabled={busy}>Увійти <Icon name="arrow-right" /></button>
           {statusLine}
         </form>
+        </div>
 
-        <form className="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden={view !== 'register'} noValidate onInput={clearError} onSubmit={(event) => submit(event, 'register', 'Кабінет створено. Переходимо…')}>
+        <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden={view !== 'register'}>
+        <form className="auth-panel" noValidate onInput={clearError} onSubmit={(event) => submit(event, 'register', 'Кабінет створено. Переходимо…')}>
           <h2>Створімо кабінет</h2>
           <p className="auth-lead">Хвилина — і всі замовлення будуть під рукою.</p>
           <div className="checkout-fields">
@@ -122,6 +125,7 @@ export default function AuthView({ next, reset }: { next: string; reset: ResetLi
           <button className="button button-dark auth-submit" type="submit" disabled={busy}>Створити кабінет <Icon name="arrow-right" /></button>
           {statusLine}
         </form>
+        </div>
 
         <form className="auth-panel" hidden={view !== 'forgot'} noValidate onInput={clearError} onSubmit={(event) => submit(event, 'forgot', 'Якщо такий email зареєстровано, ми надіслали посилання. Перевірте пошту.')}>
           <button className="auth-link auth-back" type="button" onClick={() => show('login')}><Icon name="arrow-left" /> До входу</button>

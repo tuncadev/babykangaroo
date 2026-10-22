@@ -359,10 +359,12 @@
 .checkout-field.has-error select {
   border-color: var(--red);
 }
+/* Field errors: 13px, --red-strong for 6.4:1 on --paper (--red is only 4.8:1); the reserved line keeps the layout still. */
 .checkout-field small {
-  font-size: 9px;
-  color: var(--red);
-  min-height: 11px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--red-strong);
+  min-height: 18px;
 }
 .checkout-panel {
   margin-top: 18px;

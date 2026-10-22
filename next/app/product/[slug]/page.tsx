@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getStorefrontData } from '@/lib/storefront-data';
+import { requireCatalog } from '@/lib/storefront-data';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
 import ProductDetail from '@/components/product/ProductDetail';
 import ProductViewTracker from '@/components/product/ProductViewTracker';
@@ -16,7 +16,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() { return []; }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getStorefrontData();
+  const data = await requireCatalog();
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) return { title: 'Товар не знайдено — BabyKangaroo', robots: { index: false, follow: false } };
   const price = product.price === null ? '' : ` Ціна ${product.variable && product.priceMax !== product.price ? 'від ' : ''}${money(product.price)}.`;
@@ -26,8 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const data = await getStorefrontData();
-  if (data.unavailable) return <StorefrontShell><main id="main" className="section container"><h1>Каталог тимчасово недоступний</h1><p>Спробуйте відкрити сторінку пізніше.</p></main></StorefrontShell>;
+  const data = await requireCatalog();
   const product = data.products.find((item) => item.slug === slug || decodeURIComponent(item.slug) === slug);
   if (!product) notFound();
   const related = data.summaries.filter((item) => item.id !== product.id && item.categoryIds.some((id) => product.categoryIds.includes(id))).slice(0, 3);

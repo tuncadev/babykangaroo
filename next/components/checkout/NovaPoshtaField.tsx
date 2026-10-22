@@ -2,14 +2,14 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { NovaPoshtaEntry, NovaPoshtaPage } from '@/lib/nova-poshta';
 type Props = {
-  name: string; label: string; placeholder: string; error: string; invalid: boolean; disabled?: boolean;
+  name: string; label: string; placeholder: string; error: string; invalid: boolean; disabled?: boolean; required?: boolean;
   /** Text shown in the field (the chosen entry's name, or what the customer typed). */
   value: string; selected: boolean; minChars: number;
   search: (query: string, page: number) => Promise<NovaPoshtaPage>;
   onType: (text: string) => void; onSelect: (entry: NovaPoshtaEntry) => void;
 };
 /** Searchable list (combobox) for a Nova Poshta city or branch; only an entry picked from the list counts. */
-export default function NovaPoshtaField({ name, label, placeholder, error, invalid, disabled, value, selected, minChars, search, onType, onSelect }: Props) {
+export default function NovaPoshtaField({ name, label, placeholder, error, invalid, disabled, required = true, value, selected, minChars, search, onType, onSelect }: Props) {
   const list = useId();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NovaPoshtaEntry[]>([]);
@@ -53,6 +53,7 @@ export default function NovaPoshtaField({ name, label, placeholder, error, inval
     <label htmlFor={`${list}-input`}><span>{label}</span></label>
     <input id={`${list}-input`} name={name} value={value} placeholder={placeholder} disabled={disabled} autoComplete="off"
       role="combobox" aria-expanded={open} aria-controls={list} aria-autocomplete="list" aria-invalid={invalid}
+      aria-required={required || undefined} aria-describedby={invalid ? `${list}-error` : undefined}
       aria-activedescendant={open && active >= 0 ? `${list}-${active}` : undefined}
       onFocus={() => setOpen(true)} onKeyDown={keys}
       onChange={(event) => { onType(event.target.value); setPage(1); setActive(-1); setOpen(true); }} />
@@ -62,6 +63,6 @@ export default function NovaPoshtaField({ name, label, placeholder, error, inval
       {status && <p className="np-field__status" role="status">{status}</p>}
       {hasMore && <button type="button" className="np-field__more" disabled={state === 'loading'} onMouseDown={(event) => event.preventDefault()} onClick={() => setPage((current) => current + 1)}>Показати ще</button>}
     </div>}
-    <small data-field-error>{invalid ? error : ''}</small>
+    <small id={`${list}-error`} data-field-error>{invalid ? error : ''}</small>
   </div>;
 }

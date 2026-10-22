@@ -15,6 +15,11 @@ export type Product = {
  */
 export type ProductSummary = Omit<Product, 'descriptionHtml' | 'gallery' | 'excerpt' | 'sku' | 'modified' | 'stockStatus' | 'priceMax'>;
 export type Selections = Partial<Record<'collection' | 'fan' | 'editorial', number[]>>;
+/** Gallery photo alt from the product alt: the main photo gets it as is, later positions get « — фото N»; other photos (a variation's) get the product alt. */
+export function photoAlt(src: string, gallery: string[], imageAlt: string): string {
+  const index = gallery.indexOf(src);
+  return index > 0 ? `${imageAlt} — фото ${index + 1}` : imageAlt;
+}
 export const money = (value: number) => new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 }).format(value) + ' ₴';
 
 export type Category = {

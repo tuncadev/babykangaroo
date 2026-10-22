@@ -1,8 +1,9 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { wordpressHeaders } from './wordpress';
+import { CATALOG_REVALIDATE, CATALOG_TAG, wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
 import { isBuildPhase } from './build-phase';
+import { logFailure } from './error-log';
 
 /** A published variation with public data only, for structured data and product feeds (never sent with the homepage data). */
 export type Variant = {
@@ -23,14 +24,14 @@ export async function getVariants(productId?: number): Promise<Variant[]> {
   try {
     const response = await fetch(endpoint, {
       method: 'POST', body, headers: wordpressHeaders({ 'Content-Type': 'application/json' }),
-      next: { revalidate: 60 }, signal: AbortSignal.timeout(15000),
+      next: { revalidate: CATALOG_REVALIDATE, tags: [CATALOG_TAG] }, signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`WordPress returned ${response.status}`);
     const result = await response.json();
     if (result.errors || !Array.isArray(result.data?.babyKangarooVariants)) throw new Error('Variant data unavailable');
     return publicMedia(result.data.babyKangarooVariants as Variant[]);
   } catch (error) {
-    console.error('BabyKangaroo variants:', error instanceof Error ? error.message : 'Request failed');
+    logFailure('variants', error);
     return [];
   }
 }

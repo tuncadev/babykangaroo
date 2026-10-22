@@ -47,7 +47,8 @@ final class MediaImporter
         update_post_meta($id, '_bk_viorina_image_hash', $hash);
         update_post_meta($id, '_bk_viorina_source_url', esc_url_raw($url));
         // Shared source images can belong to multiple variants: do not invent color-specific alt text.
-        update_post_meta($id, '_wp_attachment_image_alt', 'Зображення товару Viorina Deko');
+        // The product name is the alt; an image reused by another product keeps the first product's name.
+        update_post_meta($id, '_wp_attachment_image_alt', sanitize_text_field($label));
         $this->created[] = (int) $id;
         return $this->ids[$hash] = (int) $id;
     }

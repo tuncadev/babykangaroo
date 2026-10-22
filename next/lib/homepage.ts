@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto';
 import defaults from './homepage-defaults.json';
 import type { Copy, Product, Selections, Category } from './homepage-types';
 import { validPreview } from './preview';
-import { wordpressHeaders } from './wordpress';
+import { CATALOG_REVALIDATE, CATALOG_TAG, wordpressHeaders } from './wordpress';
 import { publicMedia } from './media';
+import { accessibleDescriptionHtml } from './description-html';
 import { isBuildPhase } from './build-phase';
+import { logFailure } from './error-log';
 
 const QUERY = `query BabyKangarooHomepage($preview: Boolean!) {
   babyKangarooHomepage(preview: $preview) {
@@ -25,16 +27,16 @@ export async function getHomepage(token?: string): Promise<{ copy: Copy; categor
   try {
     const response = await fetch(endpoint, {
       method: 'POST', body, headers: wordpressHeaders({ 'Content-Type': 'application/json', ...(preview ? { 'X-BabyKangaroo-Preview': token! } : {}) }),
-      ...(preview ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
+      ...(preview ? { cache: 'no-store' as const } : { next: { revalidate: CATALOG_REVALIDATE, tags: [CATALOG_TAG] } }),
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`WordPress returned ${response.status}`);
     const result = await response.json();
     if (result.errors || !result.data?.babyKangarooHomepage) throw new Error('Homepage data unavailable');
     const data = result.data.babyKangarooHomepage;
-    return publicMedia({ categories: categoryTree(data.categories), copy: { ...defaults, ...JSON.parse(data.copy) }, products: data.products, selections: JSON.parse(data.selections), unavailable: false });
+    return publicMedia({ categories: categoryTree(data.categories), copy: { ...defaults, ...JSON.parse(data.copy) }, products: (data.products as Product[]).map((product) => ({ ...product, descriptionHtml: accessibleDescriptionHtml(product.descriptionHtml ?? '') })), selections: JSON.parse(data.selections), unavailable: false });
   } catch (error) {
-    console.error('BabyKangaroo homepage:', error instanceof Error ? error.message : 'Request failed');
+    logFailure('homepage', error);
     // Editorial content remains available, but no invented catalog or prices.
     return { categories: [], copy: defaults, products: [], selections: {}, unavailable: true };
   }

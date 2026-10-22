@@ -1,4 +1,4 @@
-import { getStorefrontData } from '@/lib/storefront-data';
+import { requireCatalog } from '@/lib/storefront-data';
 import { flatCategories, type Category } from '@/lib/homepage-types';
 import StorefrontShell from '@/components/storefront/StorefrontShell';
 import CatalogPage from './CatalogPage';
@@ -7,11 +7,11 @@ import { breadcrumbSchema, categoryTrail, collectionSchema } from '@/lib/schema'
 
 /** The catalogue category for a /catalog/<slug> path, or undefined when no category has that slug. */
 export async function catalogCategory(slug: string): Promise<Category | undefined> {
-  return flatCategories((await getStorefrontData()).categories).find((category) => category.slug === slug);
+  return flatCategories((await requireCatalog()).categories).find((category) => category.slug === slug);
 }
 
 export default async function CatalogRoute({ category }: { category?: Category }) {
-  const data = await getStorefrontData();
+  const data = await requireCatalog();
   const listed = data.products.filter((product) => !product.draft && (!category || product.categoryIds.includes(category.id)));
   const trail = category ? categoryTrail(category, flatCategories(data.categories)) : [];
   const schema = [

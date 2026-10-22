@@ -22,6 +22,7 @@ $vite = new Vite(get_template_directory(), get_template_directory_uri());
     new Modules\Homepage\Module(),
     new Modules\Menu\Module(),
     new Modules\Commerce\Module(),
+    new Modules\Revalidation\Module($settings),
 ]))->boot();
 
 unset($settings, $vite);

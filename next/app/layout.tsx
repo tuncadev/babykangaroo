@@ -12,8 +12,10 @@ import JsonLd from "@/components/seo/JsonLd";
 import { siteSchema } from "@/lib/schema";
 import { getBusiness } from "@/lib/business";
 
-// Storefront pages are static and regenerated at most once a minute (ISR); account, checkout and legal pages opt out.
-export const revalidate = 60;
+// Storefront pages are static (ISR), regenerated when WordPress reports a catalog change (/api/revalidate) and
+// otherwise at most every 10 minutes (CATALOG_REVALIDATE in lib/wordpress.ts; must stay a literal here).
+// Account, checkout and legal pages opt out.
+export const revalidate = 600;
 
 // Browser bar colour of the «Світанок» header.
 export const viewport: Viewport = { themeColor: "#eaf5fc" };

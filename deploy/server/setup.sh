@@ -91,6 +91,13 @@ if [[ ! -f shared/next.env.production ]]; then
   printf 'WORDPRESS_URL=%s\nBABYKANGAROO_PREVIEW_SECRET=%s\n' "$WP_URL" "$(openssl rand -hex 32)" > shared/next.env.production
   echo "shared/next.env.production created"
 fi
+# The panel-managed Node.js process has no readable stdout, so the storefront appends WordPress failures here
+# (one line each, rotated at 1 MB to storefront-errors.log.1). Set on every run so older env files get it too.
+install -d -m 700 shared/logs
+( umask 077  # the env file holds secrets; a subshell so later Apache files keep the normal umask
+  grep -v '^STOREFRONT_ERROR_LOG=' shared/next.env.production > shared/next.env.production.tmp || true
+  printf 'STOREFRONT_ERROR_LOG=%s\n' "$APP_ROOT/shared/logs/storefront-errors.log" >> shared/next.env.production.tmp )
+mv -f shared/next.env.production.tmp shared/next.env.production
 
 # Pre-launch password protection (owner request 2026-10-14). Checked by Apache before WordPress
 # and by the storefront launcher before Next.js. The storefront sends the same credentials to
