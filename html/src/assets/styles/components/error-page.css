@@ -10,7 +10,9 @@
   font-weight: 700;
   letter-spacing: -6px;
   line-height: 1;
-  color: var(--cream);
+  /* Outlined number: only the navy stroke is visible (10.8:1 on --paper); the hollow fill shows the page. */
+  color: var(--navy);
+  -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 2px var(--navy);
   margin-top: 8px;
 }
@@ -38,7 +40,7 @@
   height: 260px;
   border-radius: 50%;
   background: #efe3cf;
-  color: #826c4e;
+  color: #6b5638;
   display: flex;
   flex-direction: column;
   align-items: center;
