@@ -15,7 +15,7 @@ add_action('plugins_loaded', static function (): void {
         return;
     }
     // Loaded here because ProviderGateway extends WC_Payment_Gateway.
-    foreach (['Provider', 'PaymentState', 'Charge', 'Money', 'StorefrontUrls', 'HutkoProvider', 'MonobankProvider', 'ProviderGateway', 'BankTransfer', 'OrderPayments', 'RestController', 'CheckoutAddress'] as $class) {
+    foreach (['Provider', 'Refunds', 'PaymentState', 'Charge', 'Money', 'StorefrontUrls', 'MonobankBasket', 'HutkoProvider', 'MonobankProvider', 'ProviderGateway', 'BankTransfer', 'OrderPayments', 'RestController', 'CheckoutAddress'] as $class) {
         require_once __DIR__ . "/babykangaroo-payments/$class.php";
     }
     $providers = [new \BabyKangaroo\Payments\HutkoProvider(), new \BabyKangaroo\Payments\MonobankProvider()];

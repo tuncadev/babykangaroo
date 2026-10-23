@@ -9,8 +9,9 @@ defined('ABSPATH') || exit;
  * The same API serves test and live payments: a test token from https://api.monobank.ua/ gives the
  * sandbox (any Luhn-valid card number is accepted, nothing is charged). Webhooks carry an ECDSA
  * signature of the raw body in X-Sign, checked with the merchant public key (/api/merchant/pubkey).
+ * Invoices and cancels carry the receipt lines (MonobankBasket), required when a PRRO is linked in web.monobank.ua.
  */
-final class MonobankProvider implements Provider
+final class MonobankProvider implements Provider, Refunds
 {
     private const API = 'https://api.monobank.ua/api/merchant';
     private const KEY_OPTION = 'babykangaroo_monobank_pubkey';
@@ -52,13 +53,23 @@ final class MonobankProvider implements Provider
 
     public function start(\WC_Order $order, string $returnUrl, string $callbackUrl): Charge
     {
+        $info = [
+            'reference' => (string) $order->get_id(),
+            'destination' => sprintf('Оплата замовлення №%s, BabyKangaroo', $order->get_order_number()),
+        ];
+        $basket = MonobankBasket::forOrder($order);
+        if ($basket !== null) {
+            $info['basketOrder'] = $basket;
+        } else {
+            $order->add_order_note('monopay: рядки чека не збігаються з сумою замовлення, рахунок створено без них — перевірте фіскальний чек вручну.');
+        }
+        if (is_email($order->get_billing_email())) {
+            $info['customerEmails'] = [$order->get_billing_email()]; // the fiscal receipt is e-mailed to the customer
+        }
         $response = $this->call('POST', '/invoice/create', [
             'amount' => Money::kopecks($order),
             'ccy' => 980,
-            'merchantPaymInfo' => [
-                'reference' => (string) $order->get_id(),
-                'destination' => sprintf('Оплата замовлення №%s, BabyKangaroo', $order->get_order_number()),
-            ],
+            'merchantPaymInfo' => $info,
             'redirectUrl' => $returnUrl,
             'webHookUrl' => $callbackUrl,
             'validity' => DAY_IN_SECONDS,
@@ -100,6 +111,21 @@ final class MonobankProvider implements Provider
         };
         return new PaymentState($status, $reference, isset($response['amount']) ? (int) $response['amount'] : null,
             $reference, (string) ($response['failureReason'] ?? ''));
+    }
+
+    public function refund(\WC_Order $order, string $reference, \WC_Order_Refund $refund, int $amount): void
+    {
+        $items = MonobankBasket::forRefund($order, $refund, $amount);
+        if ($items === null) {
+            throw new \RuntimeException('вкажіть у поверненні товари та кількість (потрібно для чека повернення)');
+        }
+        $this->call('POST', '/invoice/cancel', [
+            'invoiceId' => $reference,
+            'extRef' => 'refund-' . $refund->get_id(),
+            'amount' => $amount,
+            // FiscalizationItem has no total/unit, unlike basketOrder.
+            'items' => array_map(static fn (array $item): array => array_intersect_key($item, array_flip(['name', 'qty', 'sum', 'code'])), $items),
+        ]);
     }
 
     private function verified(string $body, string $signature): bool
