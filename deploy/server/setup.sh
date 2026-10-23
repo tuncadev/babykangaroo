@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Remote half of deploy/setup-server.sh. Reads DB host, name, user, password, domain login, domain password, admin slug,
-# SMTP host:port, SMTP user, SMTP password, monopay token and the storefront-public flag from stdin.
+# SMTP host:port, SMTP user, SMTP password, monopay token, the storefront-public flag, Vchasno.Kasa token and
+# Nova Poshta API key from stdin.
 set -euo pipefail
-read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true; read -r MONOBANK_TOKEN || true; read -r STOREFRONT_PUBLIC || true
+read -r DB_HOST; read -r DB_NAME; read -r DB_USER; read -r DB_PASSWORD; read -r AUTH_USER || true; read -r AUTH_PASSWORD || true; read -r ADMIN_SLUG || true; read -r SMTP_SERVER || true; read -r SMTP_USER || true; read -r SMTP_PASSWORD || true; read -r MONOBANK_TOKEN || true; read -r STOREFRONT_PUBLIC || true; read -r VCHASNO_TOKEN || true; read -r NP_API_KEY || true
 APP_ROOT="$1"; SITE_URL="$2"; WP_URL="$3"; CORE="$4"; PREFIX="$5"; PLUGINS="$6"
 WP="$APP_ROOT/wp"
 cd "$APP_ROOT"
@@ -56,6 +57,16 @@ if [[ "$MONOBANK_TOKEN" =~ ^[A-Za-z0-9_-]{20,200}$ ]]; then
 else
   wp config delete --path="$WP" BK_MONOBANK_TOKEN --type=constant >/dev/null 2>&1 || true
 fi
+# Cash-on-delivery receipts (mu-plugin babykangaroo-receipts); empty removes them from wp-config.
+for pair in "BK_VCHASNO_KASA_TOKEN:$VCHASNO_TOKEN" "BK_NOVA_POSHTA_API_KEY:$NP_API_KEY"; do
+  name="${pair%%:*}"; value="${pair#*:}"
+  if [[ "$value" =~ ^[A-Za-z0-9_-]{20,200}$ ]]; then
+    wp config set --path="$WP" "$name" "$value" --type=constant >/dev/null
+    echo "receipts: $name set"
+  else
+    wp config delete --path="$WP" "$name" --type=constant >/dev/null 2>&1 || true
+  fi
+done
 # Outgoing mail (mu-plugin babykangaroo-mail): the shop mailbox's SMTP when configured, otherwise the host's sendmail.
 if [[ -n "$SMTP_PASSWORD" && -n "$SMTP_USER" && "$SMTP_SERVER" =~ ^[a-z0-9.-]+:[0-9]+$ ]]; then
   wp config set --path="$WP" BK_SMTP_HOST "${SMTP_SERVER%:*}" --type=constant >/dev/null
