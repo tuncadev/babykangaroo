@@ -21,10 +21,12 @@ export async function POST(request: NextRequest) {
     if (!method) throw new CartError(400, 'Оберіть доступний спосіб оплати.');
     const token = request.cookies.get(CART_COOKIE)?.value;
     if (!token) throw new CartError(409, 'Кошик порожній або застарів. Оновіть сторінку кошика.');
-    const order = await placeOrder(token, details, method.id);
+    const parts = method.kind === 'parts' ? Number(input.parts) : 0;
+    if (method.kind === 'parts' && !method.parts?.includes(parts)) throw new CartError(400, 'Оберіть кількість платежів.');
+    const order = await placeOrder(token, details, method.id, parts);
     // Signed-in shoppers find the order in their account.
     await claimOrder(request.cookies.get(ACCOUNT_COOKIE)?.value, order.order, order.key);
-    const online = method.kind === 'online';
+    const online = method.kind === 'online' || method.kind === 'parts';
     if (online && !/^https:\/\//.test(order.redirect)) throw new CartError(502, 'Платіжний сервіс не відповів. Спробуйте ще раз.');
     const response = NextResponse.json({ redirect: online ? order.redirect : '/checkout/result' }, { headers });
     response.cookies.set(ORDER_COOKIE, `${order.order}.${order.key}`, orderCookieOptions(secureCookie(request)));

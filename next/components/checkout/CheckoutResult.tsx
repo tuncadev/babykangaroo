@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import BankTransferResult from '@/components/checkout/BankTransferResult';
+import ResultRefresh from '@/components/checkout/ResultRefresh';
 import { hryvnias, type OrderResult } from '@/lib/checkout-types';
 const views = {
   paid: { tone: 'success', icon: 'circle-check', eyebrow: 'ОПЛАТУ ОТРИМАНО', title: 'Оплату успішно завершено', description: 'Дякуємо! Ми вже готуємо ваші меблі до відправлення.', status: 'Оплачено' },
@@ -8,12 +9,16 @@ const views = {
   pending: { tone: 'thanks', icon: 'clock', eyebrow: 'ПЕРЕВІРЯЄМО ОПЛАТУ', title: 'Очікуємо підтвердження оплати', description: 'Платіжний сервіс ще обробляє оплату. Оновіть сторінку за хвилину або завершіть оплату ще раз.', status: 'Очікує оплати' },
   failed: { tone: 'failed', icon: 'circle-alert', eyebrow: 'ПЛАТІЖ ВІДХИЛЕНО', title: 'Не вдалося завершити оплату', description: 'Замовлення збережене. Спробуйте ще раз або оберіть інший спосіб оплати.', status: 'Очікує оплати' },
 } as const;
+/** «Покупка частинами»: pending means the buyer has not approved it in the monobank app yet; the page refreshes itself. */
+const approval = { tone: 'thanks', icon: 'smartphone', eyebrow: 'ПІДТВЕРДЖЕННЯ В ЗАСТОСУНКУ', title: 'Підтвердіть покупку частинами', description: 'Ми надіслали заявку в monobank. Відкрийте push-повідомлення в застосунку monobank і підтвердьте покупку частинами — ця сторінка оновиться сама.', status: 'Очікує підтвердження' } as const;
 /** Order result (html/src/components/checkout-result.ejs): success, thank-you, pending or failed; bank transfer shows the bank details. */
 export default function CheckoutResult({ order, retryFailed, accountHref }: { order: OrderResult; retryFailed: boolean; accountHref: string }) {
   if (order.outcome === 'bank') return <BankTransferResult order={order} accountHref={accountHref} />;
-  const view = views[order.outcome];
-  const canRetry = order.online && (order.outcome === 'failed' || order.outcome === 'pending');
+  const waiting = order.installments && order.outcome === 'pending';
+  const view = waiting ? approval : views[order.outcome];
+  const canRetry = order.online && (order.outcome === 'failed' || (order.outcome === 'pending' && !order.installments));
   return <section className={`section checkout-result checkout-result--${view.tone} container`}>
+    {waiting && <ResultRefresh />}
     <div className="checkout-result-visual"><span className="checkout-result-icon"><Icon name={view.icon} /></span></div>
     <div className="checkout-result-content">
       <span className="eyebrow">{view.eyebrow}</span>

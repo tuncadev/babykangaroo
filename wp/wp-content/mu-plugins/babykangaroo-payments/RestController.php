@@ -35,13 +35,14 @@ final class RestController
             if ($gateway->enabled !== 'yes' || !$gateway->is_available()) {
                 continue;
             }
+            $parts = $gateway instanceof ProviderGateway && $gateway->provider instanceof MonobankPartsProvider ? $gateway->provider->parts() : null;
             $methods[] = [
                 'id' => $gateway->id,
                 'title' => wp_strip_all_tags((string) $gateway->get_title()),
                 'description' => wp_strip_all_tags((string) $gateway->get_description()),
-                'kind' => $gateway instanceof ProviderGateway ? 'online' : match ($gateway->id) { 'cod' => 'receipt', 'bacs' => 'bank', default => 'other' },
+                'kind' => $parts !== null ? 'parts' : ($gateway instanceof ProviderGateway ? 'online' : match ($gateway->id) { 'cod' => 'receipt', 'bacs' => 'bank', default => 'other' }),
                 'test' => $gateway instanceof ProviderGateway && $gateway->testMode(),
-            ];
+            ] + ($parts !== null ? ['parts' => $parts] : []);
         }
         return $this->noStore(new \WP_REST_Response($methods));
     }
@@ -79,7 +80,7 @@ final class RestController
     public function callback(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $gateway = $this->payments->gatewayFor((string) $request['provider']);
-        $found = $gateway?->provider->callback($request->get_body(), ['x-sign' => (string) $request->get_header('x-sign')]);
+        $found = $gateway?->provider->callback($request->get_body(), ['x-sign' => (string) $request->get_header('x-sign'), 'signature' => (string) $request->get_header('signature')]);
         $order = $found ? wc_get_order($found['order']) : null;
         if (!$order instanceof \WC_Order || $order->get_payment_method() !== $gateway->id) {
             return new \WP_Error('invalid_callback', 'Invalid callback.', ['status' => 400]);

@@ -82,6 +82,7 @@ final class OrderPayments
             'methodTitle' => $order->get_payment_method_title(),
             'test' => $gateway?->testMode() ?? false,
             'online' => $gateway !== null,
+            'installments' => $gateway?->provider instanceof MonobankPartsProvider, // pending = waiting for approval in the app
             'bankAccounts' => $outcome === 'bank' ? $this->bank->accounts($order) : [],
         ];
     }

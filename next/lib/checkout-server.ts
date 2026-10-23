@@ -16,7 +16,7 @@ export async function paymentMethods(): Promise<PaymentMethod[]> {
 }
 
 /** Places the order from the visitor's cart (WooCommerce Store API) and returns the order and where to go next. */
-export async function placeOrder(token: string, details: CheckoutDetails, paymentMethod: string) {
+export async function placeOrder(token: string, details: CheckoutDetails, paymentMethod: string, parts = 0) {
   const address = {
     first_name: details.firstName.trim(), last_name: details.lastName.trim(), company: '',
     address_1: details.delivery === 'courier' ? `${details.street.trim()}, ${details.building.trim()}` : details.branch.trim(),
@@ -31,6 +31,8 @@ export async function placeOrder(token: string, details: CheckoutDetails, paymen
     payment_data: [
       { key: 'bk_np_delivery', value: details.delivery }, { key: 'bk_np_city', value: details.cityRef },
       { key: 'bk_np_branch', value: details.delivery === 'branch' ? details.branchRef : '' },
+      // Number of installment payments, checked by the babykangaroo-payments mu-plugin.
+      ...(parts ? [{ key: 'bk_parts', value: String(parts) }] : []),
     ],
   });
   const result = data.payment_result ?? {};

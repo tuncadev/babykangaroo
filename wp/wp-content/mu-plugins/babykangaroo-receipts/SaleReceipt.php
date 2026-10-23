@@ -5,10 +5,10 @@ namespace BabyKangaroo\Receipts;
 defined('ABSPATH') || exit;
 
 /**
- * The Vchasno.Kasa sale receipt (task 1) of a cash-on-delivery order: products at their own price with the
- * discount per line, plus paid shipping and fees, paid in full by the configured payment form.
+ * The Vchasno.Kasa sale receipt (task 1) of an order: products at their own price with the discount per line,
+ * plus paid shipping and fees, paid in full by one payment form (NovaPay for cash on delivery, «Кредит» for installments).
  */
-final class CodReceipt
+final class SaleReceipt
 {
     private const NAME_LENGTH = 128;
 
