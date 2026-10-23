@@ -4,11 +4,13 @@ import JsonLd from '@/components/seo/JsonLd';
 import { LegalPanel, LegalPrintButton, LegalTab, LegalTabsProvider } from '@/components/legal/LegalTabs';
 import { breadcrumbSchema } from '@/lib/schema';
 import { getBusiness, type Business } from '@/lib/business';
-import { formatLegalDate, legalDocuments, legalText, legalTokens, legalUpdated, manufacturerDetails, sellerDetails, type LegalBlock, type LegalDocument, type LegalTokens } from '@/lib/legal';
+import { bankAccounts } from '@/lib/checkout-server';
+import type { BankAccount } from '@/lib/checkout-types';
+import { bankDetails, formatLegalDate, legalDocuments, legalText, legalTokens, legalUpdated, manufacturerDetails, requisitesDetails, sellerDetails, type LegalBlock, type LegalDocument, type LegalTokens } from '@/lib/legal';
 
 const number = (i: number) => String(i + 1).padStart(2, '0');
 
-type Facts = { business: Business; tokens: LegalTokens };
+type Facts = { business: Business; accounts: BankAccount[]; tokens: LegalTokens };
 const Details = ({ rows }: { rows: [string, string][] }) => <dl className="legal-seller">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 
 function Block({ block, facts }: { block: LegalBlock; facts: Facts }) {
@@ -19,6 +21,8 @@ function Block({ block, facts }: { block: LegalBlock; facts: Facts }) {
     case 'table': return <div className="legal-table"><table><thead><tr>{block.head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
       <tbody>{block.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => <td key={i}>{text(cell)}</td>)}</tr>)}</tbody></table></div>;
     case 'seller': return <Details rows={sellerDetails(facts.business)} />;
+    case 'bank': return facts.accounts.length ? <Details rows={bankDetails(facts.business, facts.accounts)} /> : null;
+    case 'requisites': return <Details rows={requisitesDetails(facts.business, facts.accounts)} />;
     case 'manufacturer': return <Details rows={manufacturerDetails(facts.business)} />;
     default: return <p>{text(block.text)}</p>;
   }
@@ -46,9 +50,9 @@ function Document({ doc, next, facts }: { doc: LegalDocument; next: LegalDocumen
 /** /legal: every shop document on one page, switched by tabs (maruderm-style layout in the «Світанок» palette). */
 export default async function LegalPage() {
   // Documents without the seller's details would not meet the e-commerce law, so a WordPress outage shows none of them.
-  const business = await getBusiness();
+  const [business, accounts] = await Promise.all([getBusiness(), bankAccounts()]);
   if (!business) return <StorefrontShell><main id="main" className="section container"><h1>Правила магазину тимчасово недоступні</h1><p>Спробуйте відкрити сторінку пізніше.</p></main></StorefrontShell>;
-  const facts = { business, tokens: legalTokens(business) };
+  const facts = { business, accounts, tokens: legalTokens(business) };
   const slugs = legalDocuments.map((doc) => doc.slug);
   return <StorefrontShell><JsonLd data={breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Правила магазину', path: '/legal' }])} /><main id="main" className="legal-page">
     <section className="legal-hero" aria-labelledby="legal-page-title"><div className="container">
