@@ -24,6 +24,6 @@ add_action('plugins_loaded', static function (): void {
     add_filter('woocommerce_payment_gateways', static fn (array $list): array => array_merge($list, $gateways));
     $bank = new \BabyKangaroo\Payments\BankTransfer();
     $bank->register();
-    (new \BabyKangaroo\Payments\RestController(new \BabyKangaroo\Payments\OrderPayments($bank)))->register();
+    (new \BabyKangaroo\Payments\RestController(new \BabyKangaroo\Payments\OrderPayments($bank), $bank))->register();
     (new \BabyKangaroo\Payments\CheckoutAddress())->register();
 }, 20);

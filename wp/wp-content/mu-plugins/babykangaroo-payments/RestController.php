@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
 
 /**
  * GET  babykangaroo/v1/payments/methods            enabled payment methods for the checkout page.
+ * GET  babykangaroo/v1/payments/bank-details       the shop's bank accounts for the storefront's /rekvizyty page.
  * POST babykangaroo/v1/payments/order              {order, key, action: view|sync|pay}; the order key is the
  *                                                  secret (as on WooCommerce's own order-received page).
  * POST babykangaroo/v1/payments/<provider>/callback provider notifications, relayed by the storefront; the
@@ -15,7 +16,7 @@ final class RestController
 {
     private const NAMESPACE = 'babykangaroo/v1';
 
-    public function __construct(private readonly OrderPayments $payments)
+    public function __construct(private readonly OrderPayments $payments, private readonly BankTransfer $bank)
     {
     }
 
@@ -23,6 +24,7 @@ final class RestController
     {
         add_action('rest_api_init', function (): void {
             register_rest_route(self::NAMESPACE, '/payments/methods', ['methods' => 'GET', 'callback' => [$this, 'methods'], 'permission_callback' => '__return_true']);
+            register_rest_route(self::NAMESPACE, '/payments/bank-details', ['methods' => 'GET', 'callback' => [$this, 'bankDetails'], 'permission_callback' => '__return_true']);
             register_rest_route(self::NAMESPACE, '/payments/order', ['methods' => 'POST', 'callback' => [$this, 'order'], 'permission_callback' => '__return_true']);
             register_rest_route(self::NAMESPACE, '/payments/(?P<provider>[a-z]{2,20})/callback', ['methods' => 'POST', 'callback' => [$this, 'callback'], 'permission_callback' => '__return_true']);
         });
@@ -45,6 +47,11 @@ final class RestController
             ] + ($parts !== null ? ['parts' => $parts] : []);
         }
         return $this->noStore(new \WP_REST_Response($methods));
+    }
+
+    public function bankDetails(): \WP_REST_Response
+    {
+        return $this->noStore(new \WP_REST_Response($this->bank->publicAccounts()));
     }
 
     public function order(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
