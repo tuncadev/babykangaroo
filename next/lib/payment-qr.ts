@@ -9,6 +9,8 @@ import type { BankAccount } from './checkout-types';
 const NBU_QR_PREFIX = 'https://bank.gov.ua/qr/';
 const RECIPIENT_MAX_CHARS = 70;
 const PURPOSE_MAX_CHARS = 140;
+const ORDER_NUMBER = /^[A-Za-z0-9-]{1,20}$/;
+const AMOUNT = /^\d{1,7}(\.\d{1,2})?$/;
 
 const WIN1251_BYTES: Map<string, number> = (() => {
   const decoder = new TextDecoder('windows-1251');
@@ -24,10 +26,14 @@ function encodeWin1251(text: string): Buffer {
   }));
 }
 
-export const paymentPurpose = (orderNumber: string) => `Оплата замовлення №${orderNumber}`;
+export const paymentPurpose = (orderNumber: string | null) => orderNumber ? `Оплата замовлення №${orderNumber}` : 'Оплата замовлення';
 
-/** Payment link for one account; amount in hryvnias ("14510", "14510.50"). */
-export function nbuPaymentUrl(account: BankAccount, amount: number, orderNumber: string): string {
+/** ?order= and ?amount= of a shared /rekvizyty link; anything malformed is ignored. */
+export const parseOrderNumber = (value: unknown) => typeof value === 'string' && ORDER_NUMBER.test(value) ? value : null;
+export const parseAmount = (value: unknown) => typeof value === 'string' && AMOUNT.test(value) && Number(value) > 0 ? Number(value) : 0;
+
+/** Payment link for one account; amount in hryvnias ("14510", "14510.50"), 0 leaves it for the payer to enter. */
+export function nbuPaymentUrl(account: BankAccount, amount: number, orderNumber: string | null): string {
   const sum = amount > 0 ? (Number.isInteger(amount) ? String(amount) : amount.toFixed(2)) : '';
   const lines = ['BCD', '002', '2', 'UCT', '', account.recipient.slice(0, RECIPIENT_MAX_CHARS), account.iban.replace(/\s+/g, ''),
     sum ? `UAH${sum}` : '', account.taxId, '', '', paymentPurpose(orderNumber).slice(0, PURPOSE_MAX_CHARS)];

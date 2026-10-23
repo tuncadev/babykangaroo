@@ -1017,3 +1017,31 @@
   .bank-order-card dl div { font-size: var(--fs-body-s); }
   .bank-order-back { font-size: var(--fs-body-s); }
 }
+
+/* Copy buttons beside the bank details on /rekvizyty */
+.bank-details--copy dd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  word-break: break-word;
+}
+.bank-details-copy {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+}
+.bank-details-copy:hover {
+  background: var(--cream);
+}
+.bank-details-copy svg {
+  width: 14px;
+  height: 14px;
+}

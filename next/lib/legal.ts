@@ -1,6 +1,7 @@
 import content from './content/legal.json';
 import { siteOrigin } from './site';
 import { displayPhone, workingHours, type Business } from './business';
+import type { BankAccount } from './checkout-types';
 
 /** Legal documents shown together on /legal (one page, document tabs; owner decision 2026-10-17). */
 export type LegalBlock =
@@ -8,6 +9,8 @@ export type LegalBlock =
   | { type: 'list'; items: string[] }
   | { type: 'table'; head: string[]; rows: string[][] }
   | { type: 'seller' }
+  | { type: 'bank' }
+  | { type: 'requisites' }
   | { type: 'manufacturer' };
 export type LegalSection = { id: string; title: string; blocks: LegalBlock[] };
 export type LegalDocument = { slug: string; tab: string; title: string; lead: string; sections: LegalSection[] };
@@ -47,6 +50,33 @@ export function sellerDetails(business: Business): [string, string][] {
     ...(business.residenceSame ? [] : [['Місце фактичного проживання', business.residence] as [string, string]]),
     ['Оподаткування', business.seller.taxStatus],
     ...(business.seller.kved ? [['КВЕД', business.seller.kved] as [string, string]] : []),
+    ['Електронна пошта', business.email],
+    ['Телефон', displayPhone(business.phone)],
+  ];
+}
+
+const ibanText = (iban: string) => iban.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim();
+
+/**
+ * The shop's bank accounts from WooCommerce «Прямий банківський переказ» (the same source as /rekvizyty); the
+ * recipient is named only when it differs from the seller.
+ */
+export function bankDetails(business: Business, accounts: BankAccount[]): [string, string][] {
+  return accounts.flatMap((account) => [
+    ...(account.recipient && account.recipient !== business.seller.name ? [['Отримувач платежу', account.recipient] as [string, string]] : []),
+    ['IBAN', ibanText(account.iban)] as [string, string],
+    ...(account.bank ? [['Банк', account.bank] as [string, string]] : []),
+    ...(account.mfo ? [['МФО', account.mfo] as [string, string]] : []),
+  ]);
+}
+
+/** Closing section of the public offer: location and bank details of the seller. */
+export function requisitesDetails(business: Business, accounts: BankAccount[]): [string, string][] {
+  return [
+    ['Продавець', business.seller.name],
+    ['РНОКПП / ЄДРПОУ', business.seller.taxId],
+    ['Місцезнаходження', business.address.full],
+    ...bankDetails(business, accounts),
     ['Електронна пошта', business.email],
     ['Телефон', displayPhone(business.phone)],
   ];

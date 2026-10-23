@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     ...['product', 'about', 'contacts', 'faq', 'delivery-and-returns', 'payment-info', 'product-section-templates-responsive', 'cta-templates', '404'].map((page) => ({ source: `/${page}.html`, destination: `/${page}`, permanent: true })),
     // «Зв'яжіться з нами» lives at /contacts (approved design html/contact-4.html, 2026-10-18).
     { source: '/:page(contact|contact-us|contact-4|kontakty|zvorotnii-zviazok){.html}?', destination: '/contacts', permanent: true },
+    // Bank details for transfers live at /rekvizyty (as on maruderm, 2026-10-23); the query (order, amount) carries over.
+    { source: '/:page(rekvizity|rekvizyti|rekvisity|requisites|bank-details|payment-details){.html}?', destination: '/rekvizyty', permanent: true },
     // The seven legal documents became tabs of one /legal page (owner choice 2026-10-17).
     ...['public-offer', 'payment-delivery', 'returns-exchanges', 'warranty', 'privacy-policy', 'cookies-policy', 'seller-contacts'].map((slug) => ({ source: `/${slug}{.html}?`, destination: `/legal#${slug}`, permanent: true })),
   ],
@@ -30,6 +32,8 @@ const nextConfig: NextConfig = {
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self)' },
       ],
     },
+    // Public but never indexed: the bank details page carries per-order links.
+    { source: '/rekvizyty', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     // Font files are replaced under a new name, never edited in place.
     { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },

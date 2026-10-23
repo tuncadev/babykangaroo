@@ -1,7 +1,7 @@
 import 'server-only';
 import { CartError, storeFetch, storeRequest } from './cart-server';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
-import { deliveryLabel, type CheckoutDetails, type OrderResult, type PaymentMethod } from './checkout-types';
+import { deliveryLabel, type BankAccount, type CheckoutDetails, type OrderResult, type PaymentMethod } from './checkout-types';
 import { plain } from './commerce-types';
 
 /** HttpOnly cookie with "<order id>.<order key>" of the visitor's latest order; the key is its secret. */
@@ -11,6 +11,14 @@ export const orderCookieOptions = (secure: boolean) => ({ httpOnly: true, secure
 export async function paymentMethods(): Promise<PaymentMethod[]> {
   try {
     const response = await fetch(wordpressRestUrl('/babykangaroo/v1/payments/methods'), { headers: wordpressHeaders(), cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    return response.ok ? await response.json() : [];
+  } catch { return []; }
+}
+
+/** The shop's bank accounts for /rekvizyty (WooCommerce «Прямий банківський переказ»); empty while bank transfer is off or WordPress is down. */
+export async function bankAccounts(): Promise<BankAccount[]> {
+  try {
+    const response = await fetch(wordpressRestUrl('/babykangaroo/v1/payments/bank-details'), { headers: wordpressHeaders(), cache: 'no-store', signal: AbortSignal.timeout(10000) });
     return response.ok ? await response.json() : [];
   } catch { return []; }
 }

@@ -7,6 +7,7 @@ import { CopyTtn, ReorderButton } from './OrderActions';
 import { PayForm } from './OrderCard';
 import OrderTracker from './OrderTracker';
 import { BankAccountDetails, BankPaymentQr } from '@/components/checkout/BankDetails';
+import { bankDetailsHref } from '@/lib/rekvizyty';
 
 /** html/src/components/account/order-detail.ejs */
 export default function OrderDetail({ order, payFailed }: { order: AccountOrderDetail; payFailed: boolean }) {
@@ -26,7 +27,7 @@ export default function OrderDetail({ order, payFailed }: { order: AccountOrderD
       <div className="bank-details-card-head"><div><span className="eyebrow">ОЧІКУЄ ОПЛАТИ</span><h2>Реквізити для оплати</h2></div></div>
       <BankPaymentQr account={order.bankAccounts[0]} amount={order.total} orderNumber={order.number} />
       {order.bankAccounts.map((account, index) => <BankAccountDetails key={index} account={account} orderNumber={order.number} />)}
-      <div className="bank-details-notice"><Icon name="circle-alert" /><p>Вкажіть у призначенні платежу номер замовлення, щоб ми швидко знайшли ваш переказ. Сума до сплати: {money(order.total)}.</p></div>
+      <div className="bank-details-notice"><Icon name="circle-alert" /><p>Вкажіть у призначенні платежу номер замовлення, щоб ми швидко знайшли ваш переказ. Сума до сплати: {money(order.total)}. <Link className="text-link" href={bankDetailsHref(order.number, order.total)}>Посилання на реквізити</Link>, щоб оплатити з іншого пристрою чи переслати.</p></div>
     </section> : null}
 
     <div className="account-detail-grid">

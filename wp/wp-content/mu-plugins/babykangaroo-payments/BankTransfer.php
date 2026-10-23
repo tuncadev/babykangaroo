@@ -22,10 +22,21 @@ final class BankTransfer
         });
     }
 
-    /** @return list<array<string, string>> Accounts shown on the storefront's bank details page. */
-    public function accounts(\WC_Order $order): array
+    /**
+     * Accounts for the storefront's /rekvizyty page (owner decision 2026-10-23, as on maruderm): public but noindex,
+     * and only while bank transfer is offered at checkout.
+     * @return list<array<string, string>>
+     */
+    public function publicAccounts(): array
     {
-        $accounts = apply_filters('woocommerce_bacs_accounts', (array) get_option('woocommerce_bacs_accounts', []), $order->get_id());
+        $gateway = WC()->payment_gateways()->payment_gateways()[self::GATEWAY] ?? null;
+        return $gateway && $gateway->enabled === 'yes' ? $this->accounts() : [];
+    }
+
+    /** @return list<array<string, string>> Accounts shown on the storefront's bank details page. */
+    public function accounts(?\WC_Order $order = null): array
+    {
+        $accounts = apply_filters('woocommerce_bacs_accounts', (array) get_option('woocommerce_bacs_accounts', []), $order?->get_id() ?? 0);
         $result = [];
         foreach ($accounts as $account) {
             $account = array_map(static fn ($value): string => trim(wp_strip_all_tags((string) $value)), (array) $account);
