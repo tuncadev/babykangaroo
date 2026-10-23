@@ -7,13 +7,14 @@ export type CheckoutDetails = {
   city: string; cityRef: string; branch: string; branchRef: string; street: string; building: string; apartment: string;
   note: string;
 };
-export type PaymentMethod = { id: string; title: string; description: string; kind: 'online' | 'receipt' | 'bank' | 'other'; test: boolean };
+/** parts: «Покупка частинами» — the buyer picks the number of payments (parts) and approves in the monobank app. */
+export type PaymentMethod = { id: string; title: string; description: string; kind: 'online' | 'parts' | 'receipt' | 'bank' | 'other'; test: boolean; parts?: number[] };
 /** Bank details from WooCommerce → Settings → Payments → Direct bank transfer. */
 export type BankAccount = { recipient: string; iban: string; taxId: string; bank: string };
 /** paid/pending/failed: online payments (paid also for a confirmed transfer); bank: waiting for a bank transfer; accepted: other offline methods (cash on delivery). */
 export type OrderResult = {
   id: number; number: string; outcome: 'paid' | 'pending' | 'failed' | 'accepted' | 'bank'; status: string;
-  total: number; currency: string; method: string; methodTitle: string; test: boolean; online: boolean;
+  total: number; currency: string; method: string; methodTitle: string; test: boolean; online: boolean; installments: boolean;
   bankAccounts: BankAccount[]; redirect: string | null;
 };
 
