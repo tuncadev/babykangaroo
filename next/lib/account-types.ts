@@ -1,4 +1,4 @@
-import { CYRILLIC_NAME, NP_REF } from './checkout-types';
+import { CYRILLIC_NAME, NP_REF, type BankAccount } from './checkout-types';
 import { validPhone } from './phone-countries';
 
 /** The signed-in customer as the storefront sees it (no WordPress session data). */
@@ -22,7 +22,8 @@ export type AccountOrder = {
   payment: string; paid: boolean; payable: boolean;
 };
 /** The detail page adds the totals. */
-export type AccountOrderDetail = AccountOrder & { subtotal: number; shipping: number; discount: number; note: string };
+/** bankAccounts: the shop's bank details while a bank-transfer order is unpaid. */
+export type AccountOrderDetail = AccountOrder & { subtotal: number; shipping: number; discount: number; note: string; bankAccounts: BankAccount[] };
 export type OrderSummary = { orders: AccountOrder[]; total: number; inTransit: number };
 
 /** WooCommerce statuses as the shopper sees them; step is the position in the four-hop tracker (-1: none). */
