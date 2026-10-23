@@ -771,6 +771,50 @@
   color: #a9701a;
   flex-shrink: 0;
 }
+/* NBU payment QR above the bank details (result page and account order page) */
+.bank-payment-qr {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.bank-payment-qr-code {
+  flex: 0 0 auto;
+  width: 168px;
+  height: 168px;
+}
+.bank-payment-qr-code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bank-payment-qr figcaption {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bank-payment-qr figcaption strong {
+  font-size: 15px;
+}
+.bank-payment-qr figcaption span {
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .bank-payment-qr {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bank-payment-qr-code {
+    width: min(220px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
 .bank-order-card {
   background: var(--cream);
   color: var(--ink);

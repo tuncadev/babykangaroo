@@ -41,10 +41,13 @@ final class Orders
         return $order instanceof \WC_Order && $order->get_customer_id() === $user->ID && $order->has_status(self::STATUSES) ? $order : null;
     }
 
-    /** Full order for the detail page: the list view plus totals. */
+    /** Full order for the detail page: the list view plus totals, and the bank details while a bank transfer is unpaid. */
     public function detail(\WC_Order $order): array
     {
+        $bank = class_exists(\BabyKangaroo\Payments\BankTransfer::class) && $order->get_payment_method() === \BabyKangaroo\Payments\BankTransfer::GATEWAY && !$order->is_paid()
+            && !$order->has_status(['cancelled', 'refunded', 'failed']);
         return $this->view($order) + [
+            'bankAccounts' => $bank ? (new \BabyKangaroo\Payments\BankTransfer())->accounts($order) : [],
             'subtotal' => (float) $order->get_subtotal(),
             'shipping' => (float) $order->get_shipping_total() + (float) $order->get_shipping_tax(),
             'discount' => (float) $order->get_discount_total(),
