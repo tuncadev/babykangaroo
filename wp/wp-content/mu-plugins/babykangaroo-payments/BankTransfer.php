@@ -7,7 +7,8 @@ defined('ABSPATH') || exit;
 /**
  * Bank transfer (WooCommerce "Direct bank transfer", id bacs). The details are entered in
  * WooCommerce → Settings → Payments → Direct bank transfer; the "Sort code" field holds the
- * ЄДРПОУ / РНОКПП, so it is relabelled for Ukraine (settings, emails and the storefront alike).
+ * ЄДРПОУ / РНОКПП and "BIC / Swift" the МФО, so they are relabelled for Ukraine (settings, emails and the
+ * storefront alike). The storefront also turns the first account into an NBU payment QR code.
  */
 final class BankTransfer
 {
@@ -16,7 +17,7 @@ final class BankTransfer
     public function register(): void
     {
         add_filter('woocommerce_get_bacs_locale', static function (array $locale): array {
-            $locale['UA'] = ['sortcode' => ['label' => 'ЄДРПОУ / РНОКПП'], 'iban' => ['label' => 'IBAN']];
+            $locale['UA'] = ['sortcode' => ['label' => 'ЄДРПОУ / РНОКПП'], 'iban' => ['label' => 'IBAN'], 'bic' => ['label' => 'МФО']];
             return $locale;
         });
     }
@@ -33,6 +34,7 @@ final class BankTransfer
                 'iban' => $account['iban'] ?? '',
                 'taxId' => $account['sort_code'] ?? '',
                 'bank' => $account['bank_name'] ?? '',
+                'mfo' => $account['bic'] ?? '',
             ];
             if ($row['iban'] !== '' || ($account['account_number'] ?? '') !== '') {
                 $row['iban'] = $row['iban'] ?: $account['account_number'];
