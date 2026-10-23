@@ -19,7 +19,7 @@ final class ProviderGateway extends \WC_Payment_Gateway
         $this->method_title = $provider->name();
         $this->method_description = 'Оплата на захищеній сторінці платіжного сервісу; статус замовлення оновлюється автоматично.';
         $this->has_fields = false;
-        $this->supports = ['products'];
+        $this->supports = $provider instanceof Refunds ? ['products', 'refunds'] : ['products'];
         $this->init_form_fields();
         $this->init_settings();
         $this->title = (string) $this->get_option('title');
@@ -71,6 +71,26 @@ final class ProviderGateway extends \WC_Payment_Gateway
             wc_add_notice('Платіжний сервіс зараз недоступний. Спробуйте ще раз або оберіть інший спосіб оплати.', 'error');
             return ['result' => 'failure'];
         }
+    }
+
+    /** Order → Refund with "Refund via …": returns the money of the paid attempt through the provider. */
+    public function process_refund($order_id, $amount = null, $reason = ''): bool|\WP_Error
+    {
+        $order = wc_get_order($order_id);
+        $refund = $order instanceof \WC_Order ? ($order->get_refunds()[0] ?? null) : null; // WooCommerce creates it first
+        // The paid attempt: payment_complete() stores it as the transaction id.
+        $reference = $order instanceof \WC_Order ? ((string) $order->get_transaction_id() ?: (string) $order->get_meta(self::REFERENCE_META)) : '';
+        if (!$this->provider instanceof Refunds || !$refund instanceof \WC_Order_Refund || $reference === '') {
+            return new \WP_Error('bk_refund', 'Повернення через платіжний сервіс недоступне для цього замовлення.');
+        }
+        $kopecks = (int) round((float) $amount * 100);
+        try {
+            $this->provider->refund($order, $reference, $refund, $kopecks);
+        } catch (\RuntimeException $error) {
+            return new \WP_Error('bk_refund', $this->provider->name() . ': ' . $error->getMessage());
+        }
+        $order->add_order_note(sprintf('%s: повернення %s грн надіслано%s.', $this->provider->name(), wc_format_decimal($amount, 2), $reason !== '' ? ' (' . $reason . ')' : ''));
+        return true;
     }
 
     /** Starts a new attempt (first payment or retry) and returns the payment page URL. */
