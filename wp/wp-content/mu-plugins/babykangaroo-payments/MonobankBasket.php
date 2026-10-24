@@ -8,37 +8,43 @@ defined('ABSPATH') || exit;
  * Receipt lines for monopay fiscalization (PRRO linked in web.monobank.ua): basketOrder of an invoice and
  * items of a cancel (return receipt). Amounts in kopecks; sum is the unit price, total = sum × qty, and the
  * lines must add up to the charged amount, otherwise null is returned and the payment goes without lines.
+ * Tax codes are the cash register's rate codes from the Checkbox portal; monopay's own PRRO ignores them.
  */
 final class MonobankBasket
 {
     private const NAME_LENGTH = 128;
 
-    /** @return list<array<string, mixed>>|null Lines of the order (products, shipping, fees). */
-    public static function forOrder(\WC_Order $order): ?array
+    /**
+     * @param list<int> $taxes Tax rate codes put on every line (empty: none).
+     * @return list<array<string, mixed>>|null Lines of the order (products, shipping, fees).
+     */
+    public static function forOrder(\WC_Order $order, array $taxes = []): ?array
     {
-        $lines = self::lines($order, $order->get_items(['line_item', 'shipping', 'fee']));
+        $lines = self::lines($order, $order->get_items(['line_item', 'shipping', 'fee']), $taxes);
         return self::total($lines) === Money::kopecks($order) ? $lines : null;
     }
 
     /**
      * Lines of a refund: its own line items when they were entered, the whole order for a full refund.
      *
+     * @param list<int> $taxes Tax rate codes put on every line (empty: none).
      * @return list<array<string, mixed>>|null Null when the refunded lines cannot be told.
      */
-    public static function forRefund(\WC_Order $order, \WC_Order_Refund $refund, int $amount): ?array
+    public static function forRefund(\WC_Order $order, \WC_Order_Refund $refund, int $amount, array $taxes = []): ?array
     {
-        $lines = self::lines($order, $refund->get_items(['line_item', 'shipping', 'fee']));
+        $lines = self::lines($order, $refund->get_items(['line_item', 'shipping', 'fee']), $taxes);
         if ($lines === [] && $amount === Money::kopecks($order)) {
-            $lines = self::lines($order, $order->get_items(['line_item', 'shipping', 'fee']));
+            $lines = self::lines($order, $order->get_items(['line_item', 'shipping', 'fee']), $taxes);
         }
         return $lines !== [] && self::total($lines) === $amount ? $lines : null;
     }
 
     /**
      * @param array<int, \WC_Order_Item> $items Order or refund items (refund amounts are negative).
+     * @param list<int> $taxes
      * @return list<array<string, mixed>>
      */
-    private static function lines(\WC_Order $order, array $items): array
+    private static function lines(\WC_Order $order, array $items, array $taxes): array
     {
         $lines = [];
         foreach ($items as $item) {
@@ -48,7 +54,7 @@ final class MonobankBasket
             }
             $qty = $item instanceof \WC_Order_Item_Product ? max(1, abs((int) $item->get_quantity())) : 1;
             $name = $item instanceof \WC_Order_Item_Shipping ? 'Доставка: ' . $item->get_name() : $item->get_name();
-            $line = ['name' => mb_substr(wp_strip_all_tags($name), 0, self::NAME_LENGTH), 'unit' => $qty > 1 || $item instanceof \WC_Order_Item_Product ? 'шт.' : 'посл.', 'code' => self::code($order, $item)];
+            $line = ['name' => mb_substr(wp_strip_all_tags($name), 0, self::NAME_LENGTH), 'unit' => $qty > 1 || $item instanceof \WC_Order_Item_Product ? 'шт.' : 'посл.', 'code' => self::code($order, $item)] + ($taxes ? ['tax' => $taxes] : []);
             // A discount can leave a line total that does not split into whole kopecks per unit:
             // the remainder goes on a separate single unit so that sum × qty stays exact.
             $unit = intdiv($total, $qty);

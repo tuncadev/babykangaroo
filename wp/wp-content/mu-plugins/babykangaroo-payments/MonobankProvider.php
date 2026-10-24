@@ -17,6 +17,8 @@ final class MonobankProvider implements Provider, Refunds
     private const KEY_OPTION = 'babykangaroo_monobank_pubkey';
 
     private string $token = '';
+    /** @var list<int> */
+    private array $taxes = [];
 
     public function id(): string
     {
@@ -35,11 +37,13 @@ final class MonobankProvider implements Provider, Refunds
 
     public function fields(): array
     {
-        return ['token' => ['title' => 'X-Token', 'type' => 'password', 'default' => '', 'description' => 'Порожнє поле: токен MONOBANK_API_TOKEN з wp/.env (константа BK_MONOBANK_TOKEN у wp-config). Тестовий токен: https://api.monobank.ua/, робочий: web.monobank.ua.']];
+        return ['token' => ['title' => 'X-Token', 'type' => 'password', 'default' => '', 'description' => 'Порожнє поле: токен MONOBANK_API_TOKEN з wp/.env (константа BK_MONOBANK_TOKEN у wp-config). Тестовий токен: https://api.monobank.ua/, робочий: web.monobank.ua.'],
+            'taxes' => ['title' => 'Коди податкових ставок', 'type' => 'text', 'default' => '', 'description' => 'Потрібні, коли до monopay підключено касу Checkbox: коди ставок з порталу Checkbox (через кому), додаються до кожного рядка чека. Порожнє поле: без ставок (ПРРО monopay їх не використовує).']];
     }
 
     public function configure(array $settings): void
     {
+        $this->taxes = array_values(array_map('intval', array_filter(array_map('trim', explode(',', (string) ($settings['taxes'] ?? ''))), 'is_numeric')));
         $this->token = trim((string) ($settings['token'] ?? ''));
         if ($this->token === '' && defined('BK_MONOBANK_TOKEN')) {
             $this->token = trim((string) BK_MONOBANK_TOKEN); // from wp/.env MONOBANK_API_TOKEN via deploy/setup-server.sh
@@ -57,7 +61,7 @@ final class MonobankProvider implements Provider, Refunds
             'reference' => (string) $order->get_id(),
             'destination' => sprintf('Оплата замовлення №%s, BabyKangaroo', $order->get_order_number()),
         ];
-        $basket = MonobankBasket::forOrder($order);
+        $basket = MonobankBasket::forOrder($order, $this->taxes);
         if ($basket !== null) {
             $info['basketOrder'] = $basket;
         } else {
@@ -115,7 +119,7 @@ final class MonobankProvider implements Provider, Refunds
 
     public function refund(\WC_Order $order, string $reference, \WC_Order_Refund $refund, int $amount): void
     {
-        $items = MonobankBasket::forRefund($order, $refund, $amount);
+        $items = MonobankBasket::forRefund($order, $refund, $amount, $this->taxes);
         if ($items === null) {
             throw new \RuntimeException('вкажіть у поверненні товари та кількість (потрібно для чека повернення)');
         }
@@ -124,7 +128,7 @@ final class MonobankProvider implements Provider, Refunds
             'extRef' => 'refund-' . $refund->get_id(),
             'amount' => $amount,
             // FiscalizationItem has no total/unit, unlike basketOrder.
-            'items' => array_map(static fn (array $item): array => array_intersect_key($item, array_flip(['name', 'qty', 'sum', 'code'])), $items),
+            'items' => array_map(static fn (array $item): array => array_intersect_key($item, array_flip(['name', 'qty', 'sum', 'code', 'tax'])), $items),
         ]);
     }
 
