@@ -30,7 +30,7 @@ final class MonobankProvider implements Provider, Refunds
 
     public function defaults(): array
     {
-        return ['title' => 'monopay', 'description' => 'Оплата карткою будь-якого банку, Apple Pay або Google Pay на сторінці monobank.'];
+        return ['title' => 'Онлайн карткою', 'description' => 'Visa, Mastercard, Apple Pay або Google Pay на захищеній сторінці monobank.'];
     }
 
     public function fields(): array
