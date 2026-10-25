@@ -71,6 +71,8 @@
 !/wp/wp-content/mu-plugins/babykangaroo-contact/
 !/wp/wp-content/mu-plugins/babykangaroo-receipts.php
 !/wp/wp-content/mu-plugins/babykangaroo-receipts/
+!/wp/wp-content/mu-plugins/babykangaroo-campaigns.php
+!/wp/wp-content/mu-plugins/babykangaroo-campaigns/
 
 # Migration implementation is source; migration plans and receipts are not.
 /scripts/categories/plan.json

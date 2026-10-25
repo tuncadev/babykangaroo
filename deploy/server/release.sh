@@ -230,7 +230,7 @@ smoke_attempt() { # Returns 1 when the host killed the test server; real failure
   # A build page would count as fresh for its revalidate period (10 minutes, next/app/layout.tsx), so all pages
   # are expired first. One page at a time with a pause between pages keeps the test server's memory low.
   expire_build_pages "$port"
-  for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info; do
+  for path in / /catalog /cart /about /contacts /faq /delivery-and-returns /payment-info /campaigns /campaigns/collection /campaigns/room; do
     for tries in $(seq 1 60); do
       smoke_server_alive || return 1
       # A failed request (status 000) is retried instead of ending the script under set -e.
