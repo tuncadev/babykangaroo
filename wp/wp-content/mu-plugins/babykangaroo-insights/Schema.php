@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 /** Daily counters per product, search query, traffic source, bot and probe, plus open tabs for «live». No visitor data is stored. */
 final class Schema
 {
-    private const VERSION = '4';
+    private const VERSION = '5';
     private const OPTION = 'bk_insights_db_version';
 
     public static function products(): string
@@ -76,8 +76,15 @@ final class Schema
   PRIMARY KEY  (tab),
   KEY seen (seen)
 ) $charset;");
-        // Daily traffic counters (no visitor data): kind human|bot; for humans the source group/source/campaign of the
-        // visit, its landing page and device class; for bots the bot name, its group and verification status.
+        // v5 (2026-10-25): dbDelta never changes a primary key (it tries to add a second one), so a v4 table gets the
+        // content column and the new key here first; dbDelta below then finds the table already matching.
+        $table = self::traffic();
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) && !$wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM ' . $table . ' LIKE %s', 'content'))) {
+            $wpdb->query('ALTER TABLE ' . $table . " ADD COLUMN content varchar(60) NOT NULL DEFAULT '' AFTER campaign, DROP PRIMARY KEY, ADD PRIMARY KEY (day,kind,source,status,campaign,content,path,device)");
+        }
+        // Daily traffic counters (no visitor data): kind human|bot; for humans the source group/source/campaign/content
+        // (utm_content: the post, story or ad) of the visit, its landing page and device class; for bots the bot name,
+        // its group and verification status.
         dbDelta('CREATE TABLE ' . self::traffic() . " (
   day date NOT NULL,
   kind varchar(8) NOT NULL,
@@ -85,11 +92,12 @@ final class Schema
   source varchar(40) NOT NULL,
   status varchar(10) NOT NULL DEFAULT '',
   campaign varchar(60) NOT NULL DEFAULT '',
+  content varchar(60) NOT NULL DEFAULT '',
   path varchar(191) NOT NULL DEFAULT '/',
   device varchar(8) NOT NULL DEFAULT '',
   hits int(10) unsigned NOT NULL DEFAULT 0,
   carts int(10) unsigned NOT NULL DEFAULT 0,
-  PRIMARY KEY  (day,kind,source,status,campaign,path,device),
+  PRIMARY KEY  (day,kind,source,status,campaign,content,path,device),
   KEY kind_day (kind,day),
   KEY grp (grp)
 ) $charset;");

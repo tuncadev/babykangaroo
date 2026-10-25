@@ -52,7 +52,7 @@ final class Ui
         echo '</div><div class="bki-filter-row">';
         echo '<label><span>Від</span><input type="date" name="from" value="' . esc_attr($filters->from) . '" max="' . esc_attr(wp_date('Y-m-d')) . '"></label>';
         echo '<label><span>До</span><input type="date" name="to" value="' . esc_attr($filters->to) . '" max="' . esc_attr(wp_date('Y-m-d')) . '"></label>';
-        $labels = ['group' => 'Група', 'source' => 'Джерело', 'device' => 'Пристрій', 'campaign' => 'Кампанія', 'landing' => 'Сторінка містить', 'status' => 'Перевірка', 'botgroup' => 'Тип бота', 'pattern' => 'Тип атаки', 'by' => 'Групувати за'];
+        $labels = ['group' => 'Група', 'source' => 'Джерело', 'device' => 'Пристрій', 'campaign' => 'Кампанія', 'content' => 'Пост', 'landing' => 'Сторінка містить', 'status' => 'Перевірка', 'botgroup' => 'Тип бота', 'pattern' => 'Тип атаки', 'by' => 'Групувати за'];
         foreach ($fields as $key => $options) {
             echo '<label><span>' . esc_html($labels[$key] ?? $key) . '</span>';
             if ($options === 'text') {

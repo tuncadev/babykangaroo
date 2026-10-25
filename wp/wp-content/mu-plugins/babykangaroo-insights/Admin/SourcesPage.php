@@ -57,7 +57,7 @@ final class SourcesPage implements Page
     public function report(Filters $filters): ?array
     {
         $by = $this->by($filters);
-        $field = ['source' => 'source', 'group' => 'group', 'campaign' => 'campaign', 'landing' => 'landing', 'device' => 'device', 'day' => 'day'][$by];
+        $field = ['source' => 'source', 'group' => 'group', 'campaign' => 'campaign', 'content' => 'content', 'landing' => 'landing', 'device' => 'device', 'day' => 'day'][$by];
         $orders = $this->s->orders->totalsBy($filters, $field);
         $rows = $this->s->traffic->humans($filters, $by);
         $total = array_sum(array_column($rows, 'hits'));
@@ -65,6 +65,7 @@ final class SourcesPage implements Page
             'source' => ['source' => ['label' => 'Джерело', 'type' => 'source'], 'group' => ['label' => 'Група', 'type' => 'group']],
             'group' => ['group' => ['label' => 'Група', 'type' => 'group'], 'sources' => ['label' => 'Джерел', 'type' => 'int']],
             'campaign' => ['campaign' => ['label' => 'Кампанія'], 'source' => ['label' => 'Джерело', 'type' => 'source']],
+            'content' => ['content' => ['label' => 'Пост / варіант'], 'source' => ['label' => 'Джерело', 'type' => 'source']],
             'landing' => ['landing' => ['label' => 'Сторінка входу', 'type' => 'path'], 'sources' => ['label' => 'Джерел', 'type' => 'int']],
             'device' => ['device' => ['label' => 'Пристрій', 'type' => 'device']],
             default => ['day' => ['label' => 'День', 'type' => 'date']],
@@ -74,7 +75,7 @@ final class SourcesPage implements Page
             $key = $row['key'];
             $order = $orders[$key] ?? ['orders' => 0, 'revenue' => 0.0];
             $out[] = [
-                $by => $key === '' && $by === 'campaign' ? '(без кампанії)' : $key, 'group' => $by === 'group' ? $key : $row['group'],
+                $by => $key === '' && $by === 'campaign' ? '(без кампанії)' : ($key === '' && $by === 'content' ? '(без мітки поста)' : $key), 'group' => $by === 'group' ? $key : $row['group'],
                 'source' => $by === 'source' ? $key : $row['source'], 'sources' => $row['sources'],
                 'hits' => $row['hits'], 'share' => Ui::share($row['hits'], $total), 'mobile' => Ui::share($row['mobile'], $row['hits']),
                 'carts' => $row['carts'], 'cartRate' => Ui::share($row['carts'], $row['hits']),

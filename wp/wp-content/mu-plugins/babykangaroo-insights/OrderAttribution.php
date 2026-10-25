@@ -44,9 +44,9 @@ final class OrderAttribution
         $type = match ($source['group']) { 'direct' => 'typein', 'search' => 'organic', 'campaign', 'ads', 'email' => 'utm', default => 'referral' };
         $meta = [
             '_bk_source_group' => $source['group'], '_bk_source' => $source['source'], '_bk_campaign' => $source['campaign'],
-            '_bk_landing' => $source['landing'], '_bk_device' => $source['device'],
+            '_bk_content' => $source['content'], '_bk_landing' => $source['landing'], '_bk_device' => $source['device'],
             '_wc_order_attribution_source_type' => $type, '_wc_order_attribution_utm_source' => Sources::source($source['source']),
-            '_wc_order_attribution_utm_medium' => Sources::group($source['group']), '_wc_order_attribution_utm_campaign' => $source['campaign'],
+            '_wc_order_attribution_utm_medium' => Sources::group($source['group']), '_wc_order_attribution_utm_campaign' => $source['campaign'], '_wc_order_attribution_utm_content' => $source['content'],
             '_wc_order_attribution_session_entry' => $storefront . $source['landing'], '_wc_order_attribution_device_type' => ucfirst($source['device']),
         ];
         foreach ($meta as $key => $value) {
@@ -68,7 +68,7 @@ final class OrderAttribution
         if (!isset(Sources::GROUPS[$group]) || !isset(Sources::DEVICES[$device]) || $source === '') {
             return null;
         }
-        return ['group' => $group, 'source' => $source, 'campaign' => Sources::slug($value['campaign'] ?? '', 60), 'landing' => Sources::path($value['landing'] ?? '/'), 'device' => $device];
+        return ['group' => $group, 'source' => $source, 'campaign' => Sources::slug($value['campaign'] ?? '', 60), 'content' => Sources::slug($value['content'] ?? '', 60), 'landing' => Sources::path($value['landing'] ?? '/'), 'device' => $device];
     }
 
     /**
@@ -90,7 +90,7 @@ final class OrderAttribution
                 'date' => $order->get_date_created() ? $order->get_date_created()->date_i18n('Y-m-d H:i') : '',
                 'status' => wc_get_order_status_name($order->get_status()), 'total' => (float) $order->get_total(), 'paid' => $order->is_paid(),
                 'group' => (string) ($order->get_meta('_bk_source_group') ?: 'unknown'), 'source' => (string) ($order->get_meta('_bk_source') ?: 'unknown'),
-                'campaign' => (string) $order->get_meta('_bk_campaign'), 'landing' => (string) $order->get_meta('_bk_landing'),
+                'campaign' => (string) $order->get_meta('_bk_campaign'), 'content' => (string) $order->get_meta('_bk_content'), 'landing' => (string) $order->get_meta('_bk_landing'),
                 'device' => (string) $order->get_meta('_bk_device'), 'edit' => $order->get_edit_order_url(),
             ];
             if ($this->matches($row, $filters)) { $rows[] = $row; }
@@ -100,22 +100,29 @@ final class OrderAttribution
 
     private function matches(array $row, Filters $filters): bool
     {
-        foreach (['group', 'source', 'device', 'campaign'] as $key) {
+        foreach (['group', 'source', 'device', 'campaign', 'content'] as $key) {
             if ($filters->get($key) !== '' && $row[$key] !== $filters->get($key)) { return false; }
         }
         return $filters->get('landing') === '' || str_contains($row['landing'], $filters->get('landing'));
     }
 
-    /** @return array<string, array{orders: int, revenue: float, paid: int}> keyed by the given row field (source, group, campaign, landing, device) */
+    /** Key of a post row: source, campaign and content together (the «Пости» funnel joins visits and orders on it). */
+    public static function postKey(string $source, string $campaign, string $content): string
+    {
+        return $source . '|' . $campaign . '|' . $content;
+    }
+
+    /** @return array<string, array{orders: int, revenue: float, paid: int, paidRevenue: float}> keyed by the given row field (source, group, campaign, content, landing, device, day, post) */
     public function totalsBy(Filters $filters, string $field): array
     {
         $totals = [];
         foreach ($this->orders($filters) as $row) {
-            $key = $field === 'day' ? substr($row['date'], 0, 10) : (string) ($row[$field] ?? '');
-            $totals[$key] ??= ['orders' => 0, 'revenue' => 0.0, 'paid' => 0];
+            $key = match ($field) { 'day' => substr($row['date'], 0, 10), 'post' => self::postKey($row['source'], $row['campaign'], $row['content']), default => (string) ($row[$field] ?? '') };
+            $totals[$key] ??= ['orders' => 0, 'revenue' => 0.0, 'paid' => 0, 'paidRevenue' => 0.0];
             $totals[$key]['orders']++;
             $totals[$key]['revenue'] += $row['total'];
             $totals[$key]['paid'] += $row['paid'] ? 1 : 0;
+            $totals[$key]['paidRevenue'] += $row['paid'] ? $row['total'] : 0.0;
         }
         return $totals;
     }
