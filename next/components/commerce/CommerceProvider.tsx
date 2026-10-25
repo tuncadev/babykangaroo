@@ -6,6 +6,7 @@ import { fetchWithRetry } from '@/lib/fetch-retry';
 import CartDrawer from './CartDrawer';
 import { useConsent } from '@/components/consent/ConsentProvider';
 import { cartButton, useReturnFocus } from '@/lib/use-return-focus';
+import { adAddToCart } from '@/lib/ads';
 type Commerce = {
   cart: Cart | null; busy: boolean; cartReady: boolean; error: string; wishlistError: string;
   refresh: () => Promise<boolean>; mutate: (action: CartAction) => Promise<boolean>;
@@ -37,6 +38,7 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
   const functional = useConsent().choices.functional;
   const favoriteRef = useRef<number[]>([]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const cartRef = useRef<Cart | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   // Signed-in shoppers keep favourites in their account (WordPress), so they follow them to every device.
   const account = useRef(false);
@@ -56,7 +58,8 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
         const response = await fetchWithRetry('/api/cart', { method: action ? 'POST' : 'GET', headers: action ? { 'Content-Type':'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не вдалося оновити кошик.');
-        setCart(data); setCartReady(true);
+        if (action?.action === 'add') adAddToCart(cartRef.current, data);
+        cartRef.current = data; setCart(data); setCartReady(true);
         if (action) channel.current?.postMessage('cart-updated');
         return true;
       } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не вдалося оновити кошик.'); setCartReady(true); return false; }

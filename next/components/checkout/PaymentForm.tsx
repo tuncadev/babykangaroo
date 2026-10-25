@@ -7,6 +7,7 @@ import { currency } from '@/lib/commerce-types';
 import { deliveryAddress, deliveryLabel, invalidFields, type CheckoutDetails, type PaymentMethod } from '@/lib/checkout-types';
 import CheckoutSummary from './CheckoutSummary';
 import { clearDetails, loadDetails } from './checkout-storage';
+import { adAddPaymentInfo } from '@/lib/ads';
 const look = { online: ['credit-card', ''], parts: ['clock', ' payment-method-icon--navy'], receipt: ['wallet', ' payment-method-icon--red'], bank: ['landmark', ' payment-method-icon--navy'], other: ['credit-card', ''] } as const;
 const panels = {
   online: ['shield-check', 'Захищена оплата на сторінці платіжного сервісу', 'Після підтвердження ми перенаправимо вас до сертифікованого платіжного партнера. BabyKangaroo не зберігає реквізити картки.'],
@@ -39,6 +40,7 @@ export default function PaymentForm({ methods }: { methods: PaymentMethod[] }) {
     if (!terms) { setStatus('Підтвердьте згоду з умовами оформлення замовлення.'); document.querySelector<HTMLInputElement>('.payment-content [name="terms"]')?.focus(); return; }
     if (!ready || !method) return;
     setBusy(true); setStatus('');
+    if (cart && details) await adAddPaymentInfo(cart, method.title, details).catch(() => {});
     try {
       const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ details, paymentMethod: method.id, terms, parts: count }) });
       const data = await response.json();

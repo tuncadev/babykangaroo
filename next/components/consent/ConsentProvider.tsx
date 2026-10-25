@@ -9,8 +9,8 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 const OPTIONAL_STORAGE_KEYS = ['bk-wishlist'];
 const CATEGORIES = [
   { key: 'functional', title: 'Функціональні', text: 'Обране, яке зберігається у вашому браузері між візитами.' },
-  { key: 'analytics', title: 'Аналітичні', text: 'Анонімна статистика відвідувань; зараз інструменти не встановлені.' },
-  { key: 'marketing', title: 'Маркетингові', text: 'Реклама й відстеження; зараз інструменти не встановлені.' },
+  { key: 'analytics', title: 'Аналітичні', text: 'Google Analytics через Google Tag Manager: статистика відвідувань і покупок.' },
+  { key: 'marketing', title: 'Маркетингові', text: 'Google Ads і Meta (Facebook, Instagram): вимірювання покупок з реклами та показ оголошень.' },
 ] as const;
 
 function readCookie(): string | undefined {

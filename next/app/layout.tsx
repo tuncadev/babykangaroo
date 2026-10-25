@@ -2,6 +2,7 @@ import CommerceProvider from '@/components/commerce/CommerceProvider';
 import ConsentProvider from '@/components/consent/ConsentProvider';
 import ImageGuard from '@/components/storefront/ImageGuard';
 import LiveHeartbeat from '@/components/analytics/LiveHeartbeat';
+import AdTags from '@/components/analytics/AdTags';
 import { previewToken } from '@/lib/storefront-data';
 import { isBuildPhase } from '@/lib/build-phase';
 import type { Metadata, Viewport } from "next";
@@ -40,7 +41,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const business = await getBusiness();
   return (
     <html lang="uk">
-      <body><JsonLd data={siteSchema(business)} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
+      <body><JsonLd data={siteSchema(business)} /><ImageGuard /><LiveHeartbeat /><ConsentProvider><AdTags /><CommerceProvider>{children}</CommerceProvider></ConsentProvider></body>
     </html>
   );
 }

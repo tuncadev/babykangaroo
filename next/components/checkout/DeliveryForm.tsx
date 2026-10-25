@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/storefront/Icon';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
+import { adBeginCheckout } from '@/lib/ads';
 import { CYRILLIC_NAME, emptyDetails, invalidFields, type CheckoutDetails } from '@/lib/checkout-types';
 import CheckoutSummary, { packages } from './CheckoutSummary';
 import { loadDetails, saveDetails } from './checkout-storage';
@@ -40,6 +41,9 @@ const messages: Partial<Record<Field, string>> = { firstName: cyrillic, lastName
 export default function DeliveryForm({ account }: { account: CheckoutAccount | null }) {
   const router = useRouter();
   const { cart, cartReady } = useCommerce();
+  // One begin_checkout per visit to the delivery step, once the cart has loaded.
+  const [checkoutSent, setCheckoutSent] = useState(false);
+  useEffect(() => { if (checkoutSent || !cart?.items.length) return; setCheckoutSent(true); adBeginCheckout(cart); }, [cart, checkoutSent]);
   const [details, setDetails] = useState<CheckoutDetails>(emptyDetails);
   const [errors, setErrors] = useState<Field[]>([]);
   const [status, setStatus] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);

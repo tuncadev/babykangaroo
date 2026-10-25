@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Icon from '@/components/storefront/Icon';
 import BankTransferResult from '@/components/checkout/BankTransferResult';
 import ResultRefresh from '@/components/checkout/ResultRefresh';
+import PurchaseEvent from '@/components/analytics/PurchaseEvent';
 import { hryvnias, type OrderResult } from '@/lib/checkout-types';
 const views = {
   paid: { tone: 'success', icon: 'circle-check', eyebrow: 'ОПЛАТУ ОТРИМАНО', title: 'Оплату успішно завершено', description: 'Дякуємо! Ми вже готуємо ваші меблі до відправлення.', status: 'Оплачено' },
@@ -13,12 +14,13 @@ const views = {
 const approval = { tone: 'thanks', icon: 'smartphone', eyebrow: 'ПІДТВЕРДЖЕННЯ В ЗАСТОСУНКУ', title: 'Підтвердіть покупку частинами', description: 'Ми надіслали заявку в monobank. Відкрийте push-повідомлення в застосунку monobank і підтвердьте покупку частинами — ця сторінка оновиться сама.', status: 'Очікує підтвердження' } as const;
 /** Order result (html/src/components/checkout-result.ejs): success, thank-you, pending or failed; bank transfer shows the bank details. */
 export default function CheckoutResult({ order, retryFailed, accountHref }: { order: OrderResult; retryFailed: boolean; accountHref: string }) {
-  if (order.outcome === 'bank') return <BankTransferResult order={order} accountHref={accountHref} />;
+  const purchase = order.outcome !== 'pending' && order.outcome !== 'failed' && !order.test ? <PurchaseEvent number={order.number} total={order.total} currency={order.currency} /> : null;
+  if (order.outcome === 'bank') return <>{purchase}<BankTransferResult order={order} accountHref={accountHref} /></>;
   const waiting = order.installments && order.outcome === 'pending';
   const view = waiting ? approval : views[order.outcome];
   const canRetry = order.online && (order.outcome === 'failed' || (order.outcome === 'pending' && !order.installments));
   return <section className={`section checkout-result checkout-result--${view.tone} container`}>
-    {waiting && <ResultRefresh />}
+    {purchase}{waiting && <ResultRefresh />}
     <div className="checkout-result-visual"><span className="checkout-result-icon"><Icon name={view.icon} /></span></div>
     <div className="checkout-result-content">
       <span className="eyebrow">{view.eyebrow}</span>

@@ -36,5 +36,5 @@ export default async function ProductPage({ params }: Props) {
     productSchema(product, product.variable ? await getVariants(product.id) : [], await getBusiness()),
     breadcrumbSchema(breadcrumbs),
   ];
-  return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} /><ProductDetail product={product} related={related} breadcrumbs={breadcrumbs} /></StorefrontShell>;
+  return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} name={product.name} price={product.price} category={product.categoryLabel} /><ProductDetail product={product} related={related} breadcrumbs={breadcrumbs} /></StorefrontShell>;
 }
