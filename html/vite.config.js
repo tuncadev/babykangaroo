@@ -16,6 +16,7 @@ import { menuCategories, menuVariants, products as productCount } from "./src/as
 import { logoExamples } from "./src/assets/data/logos.js";
 import { contactReasons, contactChannels, contactVariants, shopContacts } from "./src/assets/data/contact.js";
 import { landings, selectProducts, landingFact, landingHref } from "./src/assets/data/landings.js";
+import { campaignProducts } from "./src/assets/data/campaign-catalog.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -89,7 +90,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts },
             { filename: `${root}/index.html` },
           );
         },
@@ -139,6 +140,10 @@ export default defineConfig({
         contact4: `${root}/contact-4.html`,
         contact5: `${root}/contact-5.html`,
         landings: `${root}/landings.html`,
+        campaigns: `${root}/campaigns.html`,
+        campaignCollection: `${root}/campaign-collection.html`,
+        campaignProduct: `${root}/campaign-product.html`,
+        campaignRoom: `${root}/campaign-room.html`,
         landing1: `${root}/landing-1.html`,
         landing2: `${root}/landing-2.html`,
         landing3: `${root}/landing-3.html`,
