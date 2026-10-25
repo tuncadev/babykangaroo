@@ -1,0 +1,6 @@
+<section class="cp-section container" data-cp-shelf>
+  <div class="cp-heading"><div><span class="cp-kicker"><%= eyebrow %></span><h2><%= title %></h2></div><a class="cp-underlink" href="<%= link %>"><%= linkText %> <i data-lucide="arrow-right"></i></a></div>
+  <% if (typeof intro !== 'undefined' && intro) { %><p class="cp-shelf-intro"><%= intro %></p><% } %>
+  <div class="cp-cards"><% items.forEach(item => { %><%- include('card.ejs', { item }) %><% }) %></div>
+  <%- include('pagination.ejs') %>
+</section>

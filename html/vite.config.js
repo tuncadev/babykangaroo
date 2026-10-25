@@ -17,6 +17,7 @@ import { logoExamples } from "./src/assets/data/logos.js";
 import { contactReasons, contactChannels, contactVariants, shopContacts } from "./src/assets/data/contact.js";
 import { landings, selectProducts, landingFact, landingHref } from "./src/assets/data/landings.js";
 import { campaignProducts } from "./src/assets/data/campaign-catalog.js";
+import { campaignFamilies } from "./src/assets/data/campaign-families.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -90,7 +91,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts, campaignFamilies },
             { filename: `${root}/index.html` },
           );
         },

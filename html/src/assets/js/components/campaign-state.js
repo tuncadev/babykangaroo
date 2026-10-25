@@ -60,7 +60,7 @@ export function showPanel(type, open = true) {
       return `<article class="cp-cart-line"><a href="${productHref(item)}"><img src="${item.image}" alt="${escapeHtml(item.name)}" /></a><div><h3><a href="${productHref(item)}">${escapeHtml(item.name)}</a></h3><p>${escapeHtml(item.size)}</p><strong>від ${money(item.price)}</strong><div class="cp-cart-actions"><a href="${productHref(item)}">Обрати варіант →</a><button type="button" class="cp-remove" data-cp-save="${id}">Прибрати</button></div></div></article>`;
     }).join('') : '<p>Зберігайте моделі сердечком, щоб повернутися до них пізніше.</p><a class="button button-dark" href="/campaign-collection.html">Знайти своє ліжко</a>';
   } else if (!cart.length) {
-    target.innerHTML = '<p>Тут буде ваше майбутнє ліжко. Спочатку оберіть модель і комплектацію.</p><a class="button button-dark" href="/campaign-collection.html">До добірки</a>';
+    target.innerHTML = '<p>Тут будуть меблі для вашої дитячої. Спочатку оберіть модель і комплектацію.</p><a class="button button-dark" href="/campaign-collection.html">До добірки</a>';
   } else {
     const total = cart.reduce((sum, line) => sum + variantById(line.id).price * line.quantity, 0);
     target.innerHTML = cart.map(lineHtml).join('') + `<div class="cp-cart-total"><span>Разом</span><strong>${money(total)}</strong></div><p class="cp-preview-note">Статичний перегляд: вибір зберігається лише у вашому браузері. Замовлення не надсилається, оплата не проводиться.</p><button type="button" class="button button-primary" data-cp-checkout>Перейти до оформлення</button><div data-cp-checkout-root></div>`;

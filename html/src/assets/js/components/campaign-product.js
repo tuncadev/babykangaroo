@@ -1,6 +1,7 @@
 import { campaignProducts } from '../../data/campaign-catalog.js';
 import { refreshIcons } from './ui.js';
 import { addToCart, money, productById, updateCounts, previewEvent } from './campaign-state.js';
+import { campaignFamilies } from '../../data/campaign-families.js';
 
 export function initCampaignProduct(root) {
   const params = new URLSearchParams(location.search);
@@ -10,7 +11,7 @@ export function initCampaignProduct(root) {
   document.querySelector('[data-cp-product-name]').textContent = item.name;
   const back = document.querySelector('[data-cp-back-collection]');
   back.href = `/campaign-collection.html?family=${item.family}`;
-  back.textContent = item.family === 'cars' ? 'Ліжка-машинки' : item.family === 'beds' ? 'Ліжка з ящиками' : 'Ліжка-кімнати';
+  back.textContent = campaignFamilies[item.family].label;
   const select = root.querySelector('[data-cp-variant]');
   if (item.variants.some(variant => variant.id === params.get('variant'))) select.value = params.get('variant');
   const image = root.querySelector('[data-cp-main-image]');

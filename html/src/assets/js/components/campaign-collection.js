@@ -1,18 +1,15 @@
 import { campaignProducts } from '../../data/campaign-catalog.js';
 import { escapeHtml, openDialog, refreshIcons, toast } from './ui.js';
 import { money, productById, productHref, previewEvent } from './campaign-state.js';
-
-const FAMILY = {
-  cars: { label: 'Ліжка-машинки', title: 'Його перша<br /><em>власна машинка.</em>', intro: 'Шість моделей SPACE та ELIT. Два розміри ELIT, більший SPACE і матрац у комплекті — залишилося знайти свою.', image: 'elit-e5', note: 'Матрац уже в комплекті' },
-  beds: { label: 'Ліжка з ящиками', title: 'Власний куточок.<br /><em>Для великих снів.</em>', intro: 'Brooklyn з велюровою спинкою чи Kinder Cool із захисним бортиком? Порівняйте моделі й знайдіть своє поєднання.', image: 'brooklyn', note: 'Місце для сну. Місце для речей.' },
-  rooms: { label: 'Ліжка-кімнати', title: 'Більше задумів.<br /><em>В одній кімнаті.</em>', intro: 'BED-ROOM №5 із висувним столом: оберіть білий корпус або «Дуб Тахо» та своє поєднання фасадів.', image: 'bedroom-white', note: 'Ліжко та висувний стіл в одній композиції' },
-};
+import { campaignFamilies as FAMILY } from '../../data/campaign-families.js';
+import { CampaignPagination } from './campaign-pagination.js';
 
 export class CampaignCollection {
   constructor(root) {
     this.root = root;
     this.form = root.querySelector('[data-cp-filters]');
     this.cards = [...root.querySelectorAll('[data-cp-card]')];
+    this.pagination = new CampaignPagination(root);
     this.compared = new Set();
     const params = new URLSearchParams(location.search);
     this.query = (params.get('q') || '').trim().toLowerCase();
@@ -41,21 +38,23 @@ export class CampaignCollection {
     this.render();
   }
   render() {
+    this.form.elements.mechanism.disabled = this.form.elements.family.value !== 'cars';
     const state = Object.fromEntries(new FormData(this.form)), family = FAMILY[state.family];
+    state.mechanism ||= 'all';
     document.querySelector('[data-cp-family-label]').textContent = family.label;
     document.querySelector('[data-cp-collection-title]').innerHTML = family.title;
     document.querySelector('[data-cp-collection-intro]').textContent = family.intro;
     const image = document.querySelector('[data-cp-collection-image]');
     image.src = productById(family.image).image; image.alt = productById(family.image).name;
     document.querySelector('[data-cp-collection-note]').textContent = family.note;
-    this.form.elements.mechanism.disabled = state.family !== 'cars';
-    let count = 0;
+    const matches = [];
     for (const card of this.cards) {
       const item = productById(card.dataset.model);
       const variants = item.variants.filter(v => (state.budget === 'all' || v.price <= Number(state.budget)) && (state.family !== 'cars' || state.mechanism === 'all' || (state.mechanism === 'lift' ? !/Без/.test(v.label) && /механізм/.test(v.label) : /Без/.test(v.label))));
       const matchQuery = !this.query || `${item.name} ${item.description} ${item.variants.map(v => v.label).join(' ')}`.toLowerCase().includes(this.query);
-      card.hidden = !variants.length || !matchQuery || (this.query ? false : item.family !== state.family);
-      if (!card.hidden) count++;
+      const matchesFamily = this.query || state.family === 'all' || item.family === state.family;
+      card.hidden = true;
+      if (variants.length && matchQuery && matchesFamily) matches.push(card);
       const cheapest = variants.reduce((best, v) => !best || v.price < best.price ? v : best, null);
       if (cheapest) {
         card.dataset.price = cheapest.price;
@@ -64,8 +63,10 @@ export class CampaignCollection {
         card.querySelector('.cp-card__image img').src = cheapest.image;
       }
     }
-    const sorted = [...this.cards].sort((a,b) => state.sort === 'price-asc' ? Number(a.dataset.price) - Number(b.dataset.price) : state.sort === 'price-desc' ? Number(b.dataset.price) - Number(a.dataset.price) : this.cards.indexOf(a) - this.cards.indexOf(b));
+    const sorted = matches.sort((a,b) => state.sort === 'price-asc' ? Number(a.dataset.price) - Number(b.dataset.price) : state.sort === 'price-desc' ? Number(b.dataset.price) - Number(a.dataset.price) : this.cards.indexOf(a) - this.cards.indexOf(b));
     sorted.forEach(card => this.root.querySelector('.cp-cards').append(card));
+    this.pagination.setItems(sorted);
+    const count = sorted.length;
     this.root.querySelector('[data-cp-empty]').hidden = count > 0;
     this.root.querySelector('[data-cp-result-count]').textContent = `Знайдено моделей: ${count}`;
     this.root.querySelector('[data-cp-filter-description]').textContent = this.query ? `Пошук: «${this.query}»` : `${family.label} · ${state.budget === 'all' ? 'будь-який бюджет' : `до ${money(Number(state.budget))}`} · ${state.family === 'cars' ? this.form.elements.mechanism.selectedOptions[0].text : 'усі комплектації'}`;
@@ -78,7 +79,7 @@ export class CampaignCollection {
   compare() {
     const items = [...this.compared].map(productById);
     const row = (title, render) => `<tr><th scope="row">${title}</th>${items.map(item => `<td>${render(item)}</td>`).join('')}</tr>`;
-    document.querySelector('[data-cp-compare-content]').innerHTML = `<div class="cp-comparison"><table><caption class="sr-only">Розміри, комплектація та початкова ціна обраних моделей</caption><thead><tr><th scope="col">Модель</th>${items.map(item => `<th scope="col"><img src="${item.image}" alt="" /><br />${escapeHtml(item.name)}</th>`).join('')}</tr></thead><tbody>${row('Спальне місце', item => escapeHtml(item.size))}${row('Особливість', item => escapeHtml(item.feature))}${row('Початкова ціна', item => `від ${money(item.price)}`)}${row('Комплектації', item => `${item.variants.length} варіантів`)}${row('Ваш вибір', item => `<a href="${productHref(item)}">Обрати варіант →</a>`)}</tbody></table></div><p class="cp-preview-note">Розміри в таблиці — спальні місця, не зовнішні габарити меблів. Початкові ціни стосуються базових варіантів.</p>`;
+    document.querySelector('[data-cp-compare-content]').innerHTML = `<div class="cp-comparison"><table><caption class="sr-only">Розміри, комплектація та початкова ціна обраних моделей</caption><thead><tr><th scope="col">Модель</th>${items.map(item => `<th scope="col"><img src="${item.image}" alt="" /><br />${escapeHtml(item.name)}</th>`).join('')}</tr></thead><tbody>${row('Розмір / орієнтир', item => escapeHtml(item.size))}${row('Особливість', item => escapeHtml(item.feature))}${row('Початкова ціна', item => `від ${money(item.price)}`)}${row('Комплектації', item => `${item.variants.length} варіантів`)}${row('Ваш вибір', item => `<a href="${productHref(item)}">Обрати варіант →</a>`)}</tbody></table></div><p class="cp-preview-note">Для ліжок і крісел-ліжок зазначено спальне місце, для матраців — висоту; це не зовнішні габарити меблів. Для інших моделей вказано колекцію або варіант монтажу. Початкові ціни стосуються базових варіантів.</p>`;
     openDialog(document.querySelector('[data-cp-compare-dialog]'));
     refreshIcons(); previewEvent('compare_models', { models: items.map(item => item.id) });
   }

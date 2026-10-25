@@ -1048,5 +1048,1607 @@ export const campaignProducts = [
       }
     ],
     "source": "https://babykangaroo.shop/product/lizhko-kimnata-bed-room-5-korpus-dub-takho"
+  },
+  {
+    "id": "premium-p001",
+    "sourceId": "2115",
+    "slug": "lizhko-avtomobil-premium-p001",
+    "name": "PREMIUM P001",
+    "family": "cars",
+    "size": "180 × 80 см",
+    "feature": "Матрац у комплекті",
+    "description": "Дитяче ліжко-машинка серії PREMIUM із суцільним ламінованим фотодруком. Спальне місце 1800 × 800 мм, матрац у комплекті, за бажанням — підйомний механізм із нішею для білизни.",
+    "price": 13028,
+    "image": "/images/campaign/viorina-331d8d96996a5f38a11e24c3-1024x778.webp",
+    "gallery": [
+      "/images/campaign/viorina-331d8d96996a5f38a11e24c3-1024x778.webp",
+      "/images/campaign/viorina-5a39d39ac3ac8d0689679ac3-870x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-avtomobil-premium-p001-5201",
+        "label": "Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-331d8d96996a5f38a11e24c3-1024x778.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p001-5200",
+        "label": "З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-331d8d96996a5f38a11e24c3-1024x778.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-avtomobil-premium-p001"
+  },
+  {
+    "id": "premium-p002",
+    "sourceId": "2080",
+    "slug": "lizhko-avtomobil-premium-p002",
+    "name": "PREMIUM P002",
+    "family": "cars",
+    "size": "180 × 80 см",
+    "feature": "Матрац у комплекті",
+    "description": "Дитяче ліжко-машинка серії PREMIUM із суцільним ламінованим фотодруком. Спальне місце 1800 × 800 мм, матрац у комплекті, за бажанням — підйомний механізм із нішею для білизни.",
+    "price": 13028,
+    "image": "/images/campaign/viorina-8464a70df601ce4483e7e76e-1024x768.webp",
+    "gallery": [
+      "/images/campaign/viorina-8464a70df601ce4483e7e76e-1024x768.webp",
+      "/images/campaign/viorina-326ae4dcb9de2e37da9c745b-1024x778.webp",
+      "/images/campaign/viorina-90cf527f6886464ac837e60c-1024x778.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5546",
+        "label": "Білий P002, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-8464a70df601ce4483e7e76e-1024x768.webp",
+        "color": "Білий P002"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5547",
+        "label": "Чорний P002, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-90cf527f6886464ac837e60c-1024x778.webp",
+        "color": "Чорний P002"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5548",
+        "label": "Синій P002, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-326ae4dcb9de2e37da9c745b-1024x778.webp",
+        "color": "Синій P002"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5543",
+        "label": "Білий P002, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-8464a70df601ce4483e7e76e-1024x768.webp",
+        "color": "Білий P002"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5544",
+        "label": "Чорний P002, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-90cf527f6886464ac837e60c-1024x778.webp",
+        "color": "Чорний P002"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p002-5545",
+        "label": "Синій P002, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-326ae4dcb9de2e37da9c745b-1024x778.webp",
+        "color": "Синій P002"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-avtomobil-premium-p002"
+  },
+  {
+    "id": "premium-p003",
+    "sourceId": "2059",
+    "slug": "lizhko-avtomobil-premium-p003",
+    "name": "PREMIUM P003",
+    "family": "cars",
+    "size": "180 × 80 см",
+    "feature": "Матрац у комплекті",
+    "description": "Дитяче ліжко-машинка серії PREMIUM із суцільним ламінованим фотодруком. Спальне місце 1800 × 800 мм, матрац у комплекті, за бажанням — підйомний механізм із нішею для білизни.",
+    "price": 13028,
+    "image": "/images/campaign/viorina-b6c84cc609625042f6f663f1-1024x768.webp",
+    "gallery": [
+      "/images/campaign/viorina-b6c84cc609625042f6f663f1-1024x768.webp",
+      "/images/campaign/viorina-4f5429ee0b14806ace1615b7-1024x768.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-avtomobil-premium-p003-5513",
+        "label": "Білий P003, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-b6c84cc609625042f6f663f1-1024x768.webp",
+        "color": "Білий P003"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p003-5514",
+        "label": "Чорний P003, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-4f5429ee0b14806ace1615b7-1024x768.webp",
+        "color": "Чорний P003"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p003-5511",
+        "label": "Білий P003, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-b6c84cc609625042f6f663f1-1024x768.webp",
+        "color": "Білий P003"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p003-5512",
+        "label": "Чорний P003, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-4f5429ee0b14806ace1615b7-1024x768.webp",
+        "color": "Чорний P003"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-avtomobil-premium-p003"
+  },
+  {
+    "id": "premium-p005",
+    "sourceId": "2044",
+    "slug": "lizhko-avtomobil-premium-p005",
+    "name": "PREMIUM P005",
+    "family": "cars",
+    "size": "180 × 80 см",
+    "feature": "Матрац у комплекті",
+    "description": "Дитяче ліжко-машинка серії PREMIUM із суцільним ламінованим фотодруком. Спальне місце 1800 × 800 мм, матрац у комплекті, за бажанням — підйомний механізм із нішею для білизни.",
+    "price": 13028,
+    "image": "/images/campaign/viorina-5f84d08c5d4e14e0f78c41c2-768x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-5f84d08c5d4e14e0f78c41c2-768x1024.webp",
+      "/images/campaign/viorina-278177e770887a0ed27dd8f9-1024x683.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-avtomobil-premium-p005-5496",
+        "label": "Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-5f84d08c5d4e14e0f78c41c2-768x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p005-5495",
+        "label": "З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-5f84d08c5d4e14e0f78c41c2-768x1024.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-avtomobil-premium-p005"
+  },
+  {
+    "id": "premium-p006",
+    "sourceId": "2021",
+    "slug": "lizhko-avtomobil-premium-p006",
+    "name": "PREMIUM P006",
+    "family": "cars",
+    "size": "180 × 80 см",
+    "feature": "Матрац у комплекті",
+    "description": "Дитяче ліжко-машинка серії PREMIUM із суцільним ламінованим фотодруком. Спальне місце 1800 × 800 мм, матрац у комплекті, за бажанням — підйомний механізм із нішею для білизни.",
+    "price": 13028,
+    "image": "/images/campaign/viorina-955a6d8d74c181f73fce1af5-1024x768.webp",
+    "gallery": [
+      "/images/campaign/viorina-955a6d8d74c181f73fce1af5-1024x768.webp",
+      "/images/campaign/viorina-7c612cc1a4632c4b1772a521-768x1024.webp",
+      "/images/campaign/viorina-2fed74e2c7e491a15dfbeaa3-1024x768.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-avtomobil-premium-p006-5465",
+        "label": "Чорний P006, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-955a6d8d74c181f73fce1af5-1024x768.webp",
+        "color": "Чорний P006"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p006-5466",
+        "label": "Білий P006, Без механізму",
+        "price": 13028,
+        "image": "/images/campaign/viorina-2fed74e2c7e491a15dfbeaa3-1024x768.webp",
+        "color": "Білий P006"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p006-5463",
+        "label": "Чорний P006, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-955a6d8d74c181f73fce1af5-1024x768.webp",
+        "color": "Чорний P006"
+      },
+      {
+        "id": "VD-lizhko-avtomobil-premium-p006-5464",
+        "label": "Білий P006, З механізмом",
+        "price": 14137,
+        "image": "/images/campaign/viorina-2fed74e2c7e491a15dfbeaa3-1024x768.webp",
+        "color": "Білий P006"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-avtomobil-premium-p006"
+  },
+  {
+    "id": "sofia",
+    "sourceId": "1483",
+    "slug": "lizhko-sofia",
+    "name": "Sofia",
+    "family": "beds",
+    "size": "190 × 80 або 190 × 90 см",
+    "feature": "Велюрова спинка та ящик",
+    "description": "Дитяче ліжко з велюровою спинкою висотою 890 мм і ящиком для білизни. Спальне місце 1900 × 800 або 1900 × 900 мм.",
+    "price": 9548,
+    "image": "/images/campaign/viorina-f584d281183177f25d9c88b2-1024x819.webp",
+    "gallery": [
+      "/images/campaign/viorina-f584d281183177f25d9c88b2-1024x819.webp",
+      "/images/campaign/viorina-82beb2882d48d3bf34b235f7-1024x819.webp",
+      "/images/campaign/viorina-2aa7494fd07aaff053cf93ee-1024x819.webp",
+      "/images/campaign/viorina-a4bafac67bce8919008e9438-1024x819.webp",
+      "/images/campaign/viorina-ac3a0f5fb5014ed3be1be0cf-1024x819.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-sofia-5152",
+        "label": "1900*800мм, Coral",
+        "price": 9548,
+        "image": "/images/campaign/viorina-f584d281183177f25d9c88b2-1024x819.webp",
+        "color": "Coral"
+      },
+      {
+        "id": "VD-lizhko-sofia-5154",
+        "label": "1900*800мм, Cocoa",
+        "price": 9548,
+        "image": "/images/campaign/viorina-2aa7494fd07aaff053cf93ee-1024x819.webp",
+        "color": "Cocoa"
+      },
+      {
+        "id": "VD-lizhko-sofia-5156",
+        "label": "1900*800мм, Torquoise",
+        "price": 9548,
+        "image": "/images/campaign/viorina-a4bafac67bce8919008e9438-1024x819.webp",
+        "color": "Torquoise"
+      },
+      {
+        "id": "VD-lizhko-sofia-5158",
+        "label": "1900*800мм, Light Grey",
+        "price": 9548,
+        "image": "/images/campaign/viorina-ac3a0f5fb5014ed3be1be0cf-1024x819.webp",
+        "color": "Light Grey"
+      },
+      {
+        "id": "VD-lizhko-sofia-5160",
+        "label": "1900*800мм, Lilac",
+        "price": 9548,
+        "image": "/images/campaign/viorina-82beb2882d48d3bf34b235f7-1024x819.webp",
+        "color": "Lilac"
+      },
+      {
+        "id": "VD-lizhko-sofia-5162",
+        "label": "1900*800мм, Light Pink",
+        "price": 9548,
+        "image": "/images/campaign/viorina-10da6d2b72a0f08aef80c489-1024x819.webp",
+        "color": "Light Pink"
+      },
+      {
+        "id": "VD-lizhko-sofia-5153",
+        "label": "1900*900мм, Coral",
+        "price": 9690,
+        "image": "/images/campaign/viorina-f584d281183177f25d9c88b2-1024x819.webp",
+        "color": "Coral"
+      },
+      {
+        "id": "VD-lizhko-sofia-5155",
+        "label": "1900*900мм, Cocoa",
+        "price": 9690,
+        "image": "/images/campaign/viorina-2aa7494fd07aaff053cf93ee-1024x819.webp",
+        "color": "Cocoa"
+      },
+      {
+        "id": "VD-lizhko-sofia-5157",
+        "label": "1900*900мм, Torquoise",
+        "price": 9690,
+        "image": "/images/campaign/viorina-a4bafac67bce8919008e9438-1024x819.webp",
+        "color": "Torquoise"
+      },
+      {
+        "id": "VD-lizhko-sofia-5159",
+        "label": "1900*900мм, Light Grey",
+        "price": 9690,
+        "image": "/images/campaign/viorina-ac3a0f5fb5014ed3be1be0cf-1024x819.webp",
+        "color": "Light Grey"
+      },
+      {
+        "id": "VD-lizhko-sofia-5161",
+        "label": "1900*900мм, Lilac",
+        "price": 9690,
+        "image": "/images/campaign/viorina-82beb2882d48d3bf34b235f7-1024x819.webp",
+        "color": "Lilac"
+      },
+      {
+        "id": "VD-lizhko-sofia-5163",
+        "label": "1900*900мм, Light Pink",
+        "price": 9690,
+        "image": "/images/campaign/viorina-10da6d2b72a0f08aef80c489-1024x819.webp",
+        "color": "Light Pink"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-sofia"
+  },
+  {
+    "id": "tokio",
+    "sourceId": "386",
+    "slug": "lizhko-tokio",
+    "name": "Tokio",
+    "family": "beds",
+    "size": "170 × 80 см",
+    "feature": "Ящик на колесах і бортик",
+    "description": "Дитяче ліжко з виїзним ящиком на колесах, ортопедичними ламелями та захисним бортиком. Спальне місце 1700 × 800 мм.",
+    "price": 6683,
+    "image": "/images/campaign/viorina-d69eaef7fb3c13cb7bb4c883-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-d69eaef7fb3c13cb7bb4c883-1024x1024.webp",
+      "/images/campaign/viorina-7ae7b4f9d83691da87bc90c8-1024x1024.webp",
+      "/images/campaign/viorina-05077d74a977c60ea03abd17-1024x1024.webp",
+      "/images/campaign/viorina-963b2e2a9cfbf680724ecb74-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-lizhko-tokio-4891",
+        "label": "Лаванда",
+        "price": 6683,
+        "image": "/images/campaign/viorina-d69eaef7fb3c13cb7bb4c883-1024x1024.webp",
+        "color": "Лаванда"
+      },
+      {
+        "id": "VD-lizhko-tokio-4892",
+        "label": "Білий",
+        "price": 6683,
+        "image": "/images/campaign/viorina-05077d74a977c60ea03abd17-1024x1024.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-lizhko-tokio-4893",
+        "label": "Сірий",
+        "price": 6683,
+        "image": "/images/campaign/viorina-963b2e2a9cfbf680724ecb74-1024x1024.webp",
+        "color": "Сірий"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-tokio"
+  },
+  {
+    "id": "valencia",
+    "sourceId": "1870",
+    "slug": "lizhko-valencia",
+    "name": "Valencia",
+    "family": "beds",
+    "size": "190 × 80 або 190 × 90 см",
+    "feature": "Велюрова частина спинки та ящик",
+    "description": "Дитяче ліжко з велюровою частиною спинки та ящиком для білизни. Спальне місце 1900 × 800 або 1900 × 900 мм.",
+    "price": 8420,
+    "image": "/images/campaign/viorina-e9de39303443a03eb1aad7d7-1024x683.webp",
+    "gallery": [
+      "/images/campaign/viorina-e9de39303443a03eb1aad7d7-1024x683.webp",
+      "/images/campaign/viorina-6e5d5c95943fbe33f0fd532c-1024x1024.webp",
+      "/images/campaign/viorina-09a09bf262948300e3acbb80-1024x683.webp",
+      "/images/campaign/viorina-11784c2155bec60288fecbf0-1024x683.webp",
+      "/images/campaign/viorina-6f3715281041f1118adca053-1024x683.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-valencia-4996",
+        "label": "Lilac 01, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-e9de39303443a03eb1aad7d7-1024x683.webp",
+        "color": "Lilac 01"
+      },
+      {
+        "id": "VD-valencia-4997",
+        "label": "Coral 02, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-09a09bf262948300e3acbb80-1024x683.webp",
+        "color": "Coral 02"
+      },
+      {
+        "id": "VD-valencia-4998",
+        "label": "Light Grey 03, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-11784c2155bec60288fecbf0-1024x683.webp",
+        "color": "Light Grey 03"
+      },
+      {
+        "id": "VD-valencia-4999",
+        "label": "Lime 04, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-6f3715281041f1118adca053-1024x683.webp",
+        "color": "Lime 04"
+      },
+      {
+        "id": "VD-valencia-5000",
+        "label": "Torquoise 05, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-ef0a2545511eedb45187dcc3-1024x683.webp",
+        "color": "Torquoise 05"
+      },
+      {
+        "id": "VD-valencia-5001",
+        "label": "Sky Blue 06, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-09ad636bfcb185459a937aa9-1024x683.webp",
+        "color": "Sky Blue 06"
+      },
+      {
+        "id": "VD-valencia-5002",
+        "label": "Dark Grey 07, 1900*800 мм",
+        "price": 8420,
+        "image": "/images/campaign/viorina-1735991f80bae7d8a2030269-1024x683.webp",
+        "color": "Dark Grey 07"
+      },
+      {
+        "id": "VD-valencia-5010",
+        "label": "Lilac 01, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-e9de39303443a03eb1aad7d7-1024x683.webp",
+        "color": "Lilac 01"
+      },
+      {
+        "id": "VD-valencia-5011",
+        "label": "Coral 02, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-09a09bf262948300e3acbb80-1024x683.webp",
+        "color": "Coral 02"
+      },
+      {
+        "id": "VD-valencia-5012",
+        "label": "Light Grey 03, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-11784c2155bec60288fecbf0-1024x683.webp",
+        "color": "Light Grey 03"
+      },
+      {
+        "id": "VD-valencia-5013",
+        "label": "Lime 04, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-6f3715281041f1118adca053-1024x683.webp",
+        "color": "Lime 04"
+      },
+      {
+        "id": "VD-valencia-5014",
+        "label": "Torquoise 05, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-ef0a2545511eedb45187dcc3-1024x683.webp",
+        "color": "Torquoise 05"
+      },
+      {
+        "id": "VD-valencia-5015",
+        "label": "Sky Blue 06, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-09ad636bfcb185459a937aa9-1024x683.webp",
+        "color": "Sky Blue 06"
+      },
+      {
+        "id": "VD-valencia-5016",
+        "label": "Dark Grey 07, 1900*900 мм",
+        "price": 8705,
+        "image": "/images/campaign/viorina-1735991f80bae7d8a2030269-1024x683.webp",
+        "color": "Dark Grey 07"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-valencia"
+  },
+  {
+    "id": "melisa",
+    "sourceId": "1996",
+    "slug": "lizhko-melisa",
+    "name": "Melisa",
+    "family": "beds",
+    "size": "190 × 90 см",
+    "feature": "Велюрова оббивка та ящик",
+    "description": "Дитяче ліжко з велюровою оббивкою Arteks, ящиком на виїзних роликах і додатковим захисним бортиком. Спальне місце 1900 × 900 мм.",
+    "price": 14648,
+    "image": "/images/campaign/viorina-51359bb00b8176cdf2c27617-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-51359bb00b8176cdf2c27617-1024x1024.webp",
+      "/images/campaign/viorina-d0073e61c4201b26d4a55826-1024x1024.webp",
+      "/images/campaign/viorina-7edbd4629d21e6957ce87e60-1024x1024.webp",
+      "/images/campaign/viorina-989c66d6448142abed9f4a15-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-melisa-4741",
+        "label": "Rose",
+        "price": 14648,
+        "image": "/images/campaign/viorina-51359bb00b8176cdf2c27617-1024x1024.webp",
+        "color": "Rose"
+      },
+      {
+        "id": "VD-melisa-4743",
+        "label": "Cool grey",
+        "price": 14648,
+        "image": "/images/campaign/viorina-7edbd4629d21e6957ce87e60-1024x1024.webp",
+        "color": "Cool grey"
+      },
+      {
+        "id": "VD-melisa-4745",
+        "label": "Coral",
+        "price": 14648,
+        "image": "/images/campaign/viorina-989c66d6448142abed9f4a15-1024x1024.webp",
+        "color": "Coral"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-melisa"
+  },
+  {
+    "id": "bedroom-three",
+    "sourceId": "1824",
+    "slug": "lizhko-kimnata-bed-room-3",
+    "name": "BED-ROOM №3",
+    "family": "rooms",
+    "size": "190 × 80 см",
+    "feature": "Додаткові елементи — на вибір",
+    "description": "Ліжко-кімната BED-ROOM 3 зі спальним місцем 1900 × 800 мм. Можна доукомплектувати односпальним ліжком або письмовим столом.",
+    "price": 12480,
+    "image": "/images/campaign/viorina-99f880e234ab2ed99d4c5df6-1024x819.webp",
+    "gallery": [
+      "/images/campaign/viorina-99f880e234ab2ed99d4c5df6-1024x819.webp",
+      "/images/campaign/viorina-970c315dc87f811ca455aaf9-1024x819.webp",
+      "/images/campaign/viorina-341b65e53ebebf9e54ca604a-1024x819.webp",
+      "/images/campaign/viorina-a78dc47e23b100be040050ef-1024x819.webp",
+      "/images/campaign/viorina-a4d6e4bb84a848a67514313b-1024x819.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-bed-room-3-4546",
+        "label": "Білий, Білий",
+        "price": 12480,
+        "image": "/images/campaign/viorina-99f880e234ab2ed99d4c5df6-1024x819.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-bed-room-3-4547",
+        "label": "Тахо, Білий",
+        "price": 12480,
+        "image": "/images/campaign/viorina-341b65e53ebebf9e54ca604a-1024x819.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-bed-room-3-4548",
+        "label": "Білий, Сірий",
+        "price": 12480,
+        "image": "/images/campaign/viorina-a78dc47e23b100be040050ef-1024x819.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-bed-room-3-4549",
+        "label": "Тахо, Сірий",
+        "price": 12480,
+        "image": "/images/campaign/viorina-a4d6e4bb84a848a67514313b-1024x819.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-bed-room-3-4550",
+        "label": "Білий, Графіт",
+        "price": 12480,
+        "image": "/images/campaign/viorina-8e6caf81363fe167982198cc-1024x819.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-bed-room-3-4551",
+        "label": "Тахо, Графіт",
+        "price": 12480,
+        "image": "/images/campaign/viorina-259dff70c2f7cf5ef873220f-1024x819.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-bed-room-3-4554",
+        "label": "Білий, Лаванда",
+        "price": 12480,
+        "image": "/images/campaign/viorina-9f14a484836149b0ffe87971-1024x819.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-bed-room-3-4555",
+        "label": "Тахо, Лаванда",
+        "price": 12480,
+        "image": "/images/campaign/viorina-8abe8005eb9bc0989bc2ce60-1024x819.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-bed-room-3-4556",
+        "label": "Білий, Тахо",
+        "price": 12480,
+        "image": "/images/campaign/viorina-970c315dc87f811ca455aaf9-1024x819.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-bed-room-3-4557",
+        "label": "Тахо, Тахо",
+        "price": 12480,
+        "image": "/images/campaign/viorina-4309c8814a8efb3c37217651-1024x819.webp",
+        "color": "Тахо"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/lizhko-kimnata-bed-room-3"
+  },
+  {
+    "id": "teenager-chest-white",
+    "sourceId": "2264",
+    "slug": "komod-teenager-u-bilomu-korpusi",
+    "name": "Комод Teenager · білий корпус",
+    "family": "storage",
+    "size": "Колекція Teenager",
+    "feature": "Телескопічні направляючі",
+    "description": "Комод із колекції Teenager у білому корпусі з телескопічними направляючими L-400 мм.",
+    "price": 5544,
+    "image": "/images/campaign/viorina-77f89864a612696dad3e4582-819x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-77f89864a612696dad3e4582-819x1024.webp",
+      "/images/campaign/viorina-0106fb01c92ac946aa41b1ff-1024x724.webp",
+      "/images/campaign/viorina-31775c61897d4d21dd2c47de-819x1024.webp",
+      "/images/campaign/viorina-9f65c80b40b07f0165ee9151-819x1024.webp",
+      "/images/campaign/viorina-77d408f66e4e5c09a8a24f79-819x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-komod-teenager-u-bilomu-korpusi-91",
+        "label": "Тахо",
+        "price": 5544,
+        "image": "/images/campaign/viorina-77f89864a612696dad3e4582-819x1024.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-komod-teenager-u-bilomu-korpusi-88",
+        "label": "Графіт",
+        "price": 5544,
+        "image": "/images/campaign/viorina-31775c61897d4d21dd2c47de-819x1024.webp",
+        "color": "Графіт"
+      },
+      {
+        "id": "VD-komod-teenager-u-bilomu-korpusi-89",
+        "label": "Білий",
+        "price": 5544,
+        "image": "/images/campaign/viorina-9f65c80b40b07f0165ee9151-819x1024.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-komod-teenager-u-bilomu-korpusi-90",
+        "label": "Сірий",
+        "price": 5544,
+        "image": "/images/campaign/viorina-77d408f66e4e5c09a8a24f79-819x1024.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-komod-teenager-u-bilomu-korpusi-92",
+        "label": "Лаванда",
+        "price": 5544,
+        "image": "/images/campaign/viorina-4136f6605b1311dfe2fcb302-819x1024.webp",
+        "color": "Лаванда"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/komod-teenager-u-bilomu-korpusi"
+  },
+  {
+    "id": "teenager-chest-oak",
+    "sourceId": "2251",
+    "slug": "komod-teenager-u-korpusi-dub-takho",
+    "name": "Комод Teenager · Дуб Тахо",
+    "family": "storage",
+    "size": "Колекція Teenager",
+    "feature": "Телескопічні направляючі",
+    "description": "Комод із колекції Teenager у корпусі «Дуб Тахо» з телескопічними направляючими L-400 мм.",
+    "price": 5544,
+    "image": "/images/campaign/viorina-d0060a57b32b43b341700919-819x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-d0060a57b32b43b341700919-819x1024.webp",
+      "/images/campaign/viorina-0106fb01c92ac946aa41b1ff-1024x724.webp",
+      "/images/campaign/viorina-8ccd713bc5cd6209510baca0-819x1024.webp",
+      "/images/campaign/viorina-4f20c47603106f5c7f8a6998-819x1024.webp",
+      "/images/campaign/viorina-65ae5c9fe7f823e2942b79a5-819x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-komod-teenager-u-korpusi-taho-95",
+        "label": "Білий",
+        "price": 5544,
+        "image": "/images/campaign/viorina-d0060a57b32b43b341700919-819x1024.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-komod-teenager-u-korpusi-taho-94",
+        "label": "Графіт",
+        "price": 5544,
+        "image": "/images/campaign/viorina-8ccd713bc5cd6209510baca0-819x1024.webp",
+        "color": "Графіт"
+      },
+      {
+        "id": "VD-komod-teenager-u-korpusi-taho-96",
+        "label": "Тахо",
+        "price": 5544,
+        "image": "/images/campaign/viorina-4f20c47603106f5c7f8a6998-819x1024.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-komod-teenager-u-korpusi-taho-97",
+        "label": "Сірий",
+        "price": 5544,
+        "image": "/images/campaign/viorina-65ae5c9fe7f823e2942b79a5-819x1024.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-komod-teenager-u-korpusi-taho-98",
+        "label": "Лаванда",
+        "price": 5544,
+        "image": "/images/campaign/viorina-394e169e406dbbb223c70e32-819x1024.webp",
+        "color": "Лаванда"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/komod-teenager-u-korpusi-dub-takho"
+  },
+  {
+    "id": "drive-chest",
+    "sourceId": "134",
+    "slug": "komod-3-draiv",
+    "name": "Комод Drive",
+    "family": "storage",
+    "size": "Колекція Drive",
+    "feature": "Три шухляди",
+    "description": "Білий комод із трьома шухлядами на телескопічних направляючих і яскравим принтом на фасадах. Для дітей віком 4–12 років.",
+    "price": 5750,
+    "image": "/images/campaign/viorina-1bdada8b2b1bb43c3a1a6548-757x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-1bdada8b2b1bb43c3a1a6548-757x1024.webp",
+      "/images/campaign/viorina-62d5ae29a211742cd4deffee-1024x1024.webp",
+      "/images/campaign/viorina-317ec25acfc6893394a40324.webp",
+      "/images/campaign/viorina-073666a325c3181030447ac9.webp",
+      "/images/campaign/viorina-00cac9245d7bf68c17da6699.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-komod-3-drajv-6267",
+        "label": "Без фотодруку",
+        "price": 5750,
+        "image": "/images/campaign/viorina-1bdada8b2b1bb43c3a1a6548-757x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6268",
+        "label": "КС03",
+        "price": 5750,
+        "image": "/images/campaign/viorina-317ec25acfc6893394a40324.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6269",
+        "label": "КС04",
+        "price": 5750,
+        "image": "/images/campaign/viorina-073666a325c3181030447ac9.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6270",
+        "label": "КС06",
+        "price": 5750,
+        "image": "/images/campaign/viorina-00cac9245d7bf68c17da6699.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6271",
+        "label": "КС11",
+        "price": 5750,
+        "image": "/images/campaign/viorina-bc81e6203fbb024adef7a383.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6272",
+        "label": "КС12",
+        "price": 5750,
+        "image": "/images/campaign/viorina-e3c8c1ba3a5e78d083e93354.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-komod-3-drajv-6273",
+        "label": "КС16",
+        "price": 5750,
+        "image": "/images/campaign/viorina-685ffdf05944cda7ab5f1667.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/komod-3-draiv"
+  },
+  {
+    "id": "drive-wardrobe",
+    "sourceId": "168",
+    "slug": "shafa-draiv",
+    "name": "Шафа Drive",
+    "family": "storage",
+    "size": "Колекція Drive",
+    "feature": "Дві секції дверцят",
+    "description": "Біла дитяча шафа з двома секціями дверцят і принтом на вибір. Для дітей віком 4–12 років.",
+    "price": 7625,
+    "image": "/images/campaign/viorina-5b5f46c628666ae0fc54ba1e.webp",
+    "gallery": [
+      "/images/campaign/viorina-5b5f46c628666ae0fc54ba1e.webp",
+      "/images/campaign/viorina-32fbe48b8b08ee1fce11fe20-683x1024.webp",
+      "/images/campaign/viorina-a009d3bf7df5086a46002131-683x1024.webp",
+      "/images/campaign/viorina-7076975e6d6fe42758d69f2e-683x1024.webp",
+      "/images/campaign/viorina-8d52e7666fb4c8b131c3050f-683x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-shafa-drajv-6262",
+        "label": "Без фотодруку",
+        "price": 7625,
+        "image": "/images/campaign/viorina-5b5f46c628666ae0fc54ba1e.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6256",
+        "label": "КС03",
+        "price": 7625,
+        "image": "/images/campaign/viorina-a009d3bf7df5086a46002131-683x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6257",
+        "label": "КС04",
+        "price": 7625,
+        "image": "/images/campaign/viorina-7076975e6d6fe42758d69f2e-683x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6258",
+        "label": "КС06",
+        "price": 7625,
+        "image": "/images/campaign/viorina-32fbe48b8b08ee1fce11fe20-683x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6259",
+        "label": "КС11",
+        "price": 7625,
+        "image": "/images/campaign/viorina-8d52e7666fb4c8b131c3050f-683x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6260",
+        "label": "КС12",
+        "price": 7625,
+        "image": "/images/campaign/viorina-01431a191c893d0ab3024fff-683x1024.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-shafa-drajv-6261",
+        "label": "КС16",
+        "price": 7625,
+        "image": "/images/campaign/viorina-4c5d46323859cbcbfcf7bb4d-683x1024.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/shafa-draiv"
+  },
+  {
+    "id": "teenager-wardrobe-white",
+    "sourceId": "2293",
+    "slug": "shafa-teenager-u-bilomu-korpusi",
+    "name": "Шафа Teenager · білий корпус",
+    "family": "storage",
+    "size": "Колекція Teenager",
+    "feature": "Полиці та штанга для одягу",
+    "description": "Шафа з колекції Teenager у білому корпусі з полицями та штангою для одягу.",
+    "price": 8316,
+    "image": "/images/campaign/viorina-c05155c117db94e95536e699-1024x768.webp",
+    "gallery": [
+      "/images/campaign/viorina-c05155c117db94e95536e699-1024x768.webp",
+      "/images/campaign/viorina-9130531d122e651e85367592-1024x768.webp",
+      "/images/campaign/viorina-625d4c8e9e597e34551fd091-1024x768.webp",
+      "/images/campaign/viorina-6929643bf6c3cb160289d77f-1024x768.webp",
+      "/images/campaign/viorina-29bd65cff89a46e31cfebb52-1024x768.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-shafa-teenager-korpus-u-bilomu-korpusi-79",
+        "label": "Тахо",
+        "price": 8316,
+        "image": "/images/campaign/viorina-c05155c117db94e95536e699-1024x768.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-shafa-teenager-korpus-u-bilomu-korpusi-76",
+        "label": "Графіт",
+        "price": 8316,
+        "image": "/images/campaign/viorina-9130531d122e651e85367592-1024x768.webp",
+        "color": "Графіт"
+      },
+      {
+        "id": "VD-shafa-teenager-korpus-u-bilomu-korpusi-77",
+        "label": "Сірий",
+        "price": 8316,
+        "image": "/images/campaign/viorina-625d4c8e9e597e34551fd091-1024x768.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-shafa-teenager-korpus-u-bilomu-korpusi-78",
+        "label": "Білий",
+        "price": 8316,
+        "image": "/images/campaign/viorina-6929643bf6c3cb160289d77f-1024x768.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-shafa-teenager-korpus-u-bilomu-korpusi-80",
+        "label": "Лаванда",
+        "price": 8316,
+        "image": "/images/campaign/viorina-29bd65cff89a46e31cfebb52-1024x768.webp",
+        "color": "Лаванда"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/shafa-teenager-u-bilomu-korpusi"
+  },
+  {
+    "id": "teenager-wardrobe-oak",
+    "sourceId": "2275",
+    "slug": "shafa-teenager-u-korpusi-dub-takho",
+    "name": "Шафа Teenager · Дуб Тахо",
+    "family": "storage",
+    "size": "Колекція Teenager",
+    "feature": "Полиці та штанга для одягу",
+    "description": "Шафа з колекції Teenager у корпусі «Дуб Тахо» з полицями та штангою для одягу.",
+    "price": 8316,
+    "image": "/images/campaign/viorina-91134c59f60d4b3ef9c7efb9-1024x768.webp",
+    "gallery": [
+      "/images/campaign/viorina-91134c59f60d4b3ef9c7efb9-1024x768.webp",
+      "/images/campaign/viorina-29c54046847c8ea012415769-1024x768.webp",
+      "/images/campaign/viorina-1ba637ac31639a2b4aabb66d-1024x768.webp",
+      "/images/campaign/viorina-e94906d4a392b3d384e30bba-1024x768.webp",
+      "/images/campaign/viorina-d335dfda8c415926aa930cee-1024x768.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-shafa-teenager-u-korpusi-taho-83",
+        "label": "Білий",
+        "price": 8316,
+        "image": "/images/campaign/viorina-91134c59f60d4b3ef9c7efb9-1024x768.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-shafa-teenager-u-korpusi-taho-82",
+        "label": "Графіт",
+        "price": 8316,
+        "image": "/images/campaign/viorina-29c54046847c8ea012415769-1024x768.webp",
+        "color": "Графіт"
+      },
+      {
+        "id": "VD-shafa-teenager-u-korpusi-taho-84",
+        "label": "Тахо",
+        "price": 8316,
+        "image": "/images/campaign/viorina-1ba637ac31639a2b4aabb66d-1024x768.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-shafa-teenager-u-korpusi-taho-85",
+        "label": "Сірий",
+        "price": 8316,
+        "image": "/images/campaign/viorina-e94906d4a392b3d384e30bba-1024x768.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-shafa-teenager-u-korpusi-taho-86",
+        "label": "Лаванда",
+        "price": 8316,
+        "image": "/images/campaign/viorina-d335dfda8c415926aa930cee-1024x768.webp",
+        "color": "Лаванда"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/shafa-teenager-u-korpusi-dub-takho"
+  },
+  {
+    "id": "london-desk",
+    "sourceId": "418",
+    "slug": "stil-london",
+    "name": "Стіл London",
+    "family": "desks",
+    "size": "Лівий або правий монтаж",
+    "feature": "Шухляда та відкрита ніша",
+    "description": "Сучасний письмовий стіл із шухлядою та відкритою нішею. Монтується ліворуч або праворуч.",
+    "price": 5980,
+    "image": "/images/campaign/viorina-b8b7b0ec8efe901808e5a22c-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-b8b7b0ec8efe901808e5a22c-1024x1024.webp",
+      "/images/campaign/viorina-fdf12e292215a74286a312ca-1024x1024.webp",
+      "/images/campaign/viorina-b63e8a77c7921e12fc61a149-1024x1024.webp",
+      "/images/campaign/viorina-f33847ab28370ae0adfe4a69-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-stil-london-4343",
+        "label": "Білий",
+        "price": 5980,
+        "image": "/images/campaign/viorina-b8b7b0ec8efe901808e5a22c-1024x1024.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-london-4344",
+        "label": "Сірий",
+        "price": 5980,
+        "image": "/images/campaign/viorina-b63e8a77c7921e12fc61a149-1024x1024.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-stil-london-4345",
+        "label": "Графіт",
+        "price": 5980,
+        "image": "/images/campaign/viorina-f33847ab28370ae0adfe4a69-1024x1024.webp",
+        "color": "Графіт"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/stil-london"
+  },
+  {
+    "id": "chester-desk",
+    "sourceId": "49",
+    "slug": "stil-pysmovyi-chester",
+    "name": "Стіл Chester",
+    "family": "desks",
+    "size": "Лівий або правий монтаж",
+    "feature": "Телескопічні направляючі",
+    "description": "Письмовий стіл із місткими шухлядами на телескопічних направляючих. Монтується ліворуч або праворуч.",
+    "price": 7392,
+    "image": "/images/campaign/viorina-6202ba86f79680eb6721454f.webp",
+    "gallery": [
+      "/images/campaign/viorina-6202ba86f79680eb6721454f.webp",
+      "/images/campaign/viorina-f809bc430ed5bb53d5ca5593-1005x1024.webp",
+      "/images/campaign/viorina-dd82120d6bd3736b7f7c9233-1005x1024.webp",
+      "/images/campaign/viorina-aa6696e642788a95d84954a0-1006x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-stil-pismovij-chester-6452",
+        "label": "Блекрок",
+        "price": 7392,
+        "image": "/images/campaign/viorina-6202ba86f79680eb6721454f.webp",
+        "color": "Блекрок"
+      },
+      {
+        "id": "VD-stil-pismovij-chester-6453",
+        "label": "Сіра глина",
+        "price": 7392,
+        "image": "/images/campaign/viorina-dd82120d6bd3736b7f7c9233-1005x1024.webp",
+        "color": "Сіра глина"
+      },
+      {
+        "id": "VD-stil-pismovij-chester-6454",
+        "label": "Білий",
+        "price": 7392,
+        "image": "/images/campaign/viorina-aa6696e642788a95d84954a0-1006x1024.webp",
+        "color": "Білий"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/stil-pysmovyi-chester"
+  },
+  {
+    "id": "teenager-desk",
+    "sourceId": "2322",
+    "slug": "stil-pysmovyi-teenager-u-bilomu-korpusi",
+    "name": "Стіл Teenager · білий корпус",
+    "family": "desks",
+    "size": "Колекція Teenager",
+    "feature": "Пенал ліворуч або праворуч",
+    "description": "Письмовий стіл із колекції Teenager у білому корпусі. Пенал монтується ліворуч або праворуч.",
+    "price": 6825,
+    "image": "/images/campaign/viorina-077cb795d8ecfc39f8b1a1e9-819x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-077cb795d8ecfc39f8b1a1e9-819x1024.webp",
+      "/images/campaign/viorina-ecce8ee03b84395cc5c3582a-1024x724.webp",
+      "/images/campaign/viorina-e88b72de720e951d57d45671-819x1024.webp",
+      "/images/campaign/viorina-3f3542ac3d6fd2b23df64d7a-819x1024.webp",
+      "/images/campaign/viorina-4dc2077eade704488a9ce5f4-819x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-stil-pismovij-64",
+        "label": "Тахо",
+        "price": 6825,
+        "image": "/images/campaign/viorina-077cb795d8ecfc39f8b1a1e9-819x1024.webp",
+        "color": "Тахо"
+      },
+      {
+        "id": "VD-stil-pismovij-65",
+        "label": "Білий",
+        "price": 6825,
+        "image": "/images/campaign/viorina-e88b72de720e951d57d45671-819x1024.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-66",
+        "label": "Графіт",
+        "price": 6825,
+        "image": "/images/campaign/viorina-3f3542ac3d6fd2b23df64d7a-819x1024.webp",
+        "color": "Графіт"
+      },
+      {
+        "id": "VD-stil-pismovij-67",
+        "label": "Сірий",
+        "price": 6825,
+        "image": "/images/campaign/viorina-4dc2077eade704488a9ce5f4-819x1024.webp",
+        "color": "Сірий"
+      },
+      {
+        "id": "VD-stil-pismovij-68",
+        "label": "Лаванда",
+        "price": 6825,
+        "image": "/images/campaign/viorina-304514956013edd93f2c9a73-819x1024.webp",
+        "color": "Лаванда"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/stil-pysmovyi-teenager-u-bilomu-korpusi"
+  },
+  {
+    "id": "bedroom-desk",
+    "sourceId": "1847",
+    "slug": "stil-pysmovyi-bed-room-3",
+    "name": "Стіл BED-ROOM №3",
+    "family": "desks",
+    "size": "Колекція BED-ROOM №3",
+    "feature": "Шухляди з телескопічними направляючими",
+    "description": "Письмовий стіл із колекції BED-ROOM 3 із шухлядами на телескопічних направляючих.",
+    "price": 5525,
+    "image": "/images/campaign/viorina-4a7526453adcf688215490f6-1024x687.webp",
+    "gallery": [
+      "/images/campaign/viorina-4a7526453adcf688215490f6-1024x687.webp",
+      "/images/campaign/viorina-43a2859e8efc3c457b8176e1-1024x819.webp",
+      "/images/campaign/viorina-ec455fd047a445783a7a89ea-1024x819.webp",
+      "/images/campaign/viorina-83fb45434e661f80efaefcb2-1024x687.webp",
+      "/images/campaign/viorina-65aa58bceb97087f22ce9ff3-1024x819.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4619",
+        "label": "Білий, Дуб тахо",
+        "price": 5525,
+        "image": "/images/campaign/viorina-4a7526453adcf688215490f6-1024x687.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4620",
+        "label": "Дуб тахо, Дуб тахо",
+        "price": 5525,
+        "image": "/images/campaign/viorina-ec455fd047a445783a7a89ea-1024x819.webp",
+        "color": "Дуб тахо"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-1453",
+        "label": "Білий, Білий",
+        "price": 5525,
+        "image": "/images/campaign/viorina-83fb45434e661f80efaefcb2-1024x687.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4621",
+        "label": "Дуб тахо, Білий",
+        "price": 5525,
+        "image": "/images/campaign/viorina-65aa58bceb97087f22ce9ff3-1024x819.webp",
+        "color": "Дуб тахо"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-1454",
+        "label": "Білий, Сірий",
+        "price": 5525,
+        "image": "/images/campaign/viorina-0a5664b1a6d1bb6267f6c219-1024x687.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4622",
+        "label": "Дуб тахо, Сірий",
+        "price": 5525,
+        "image": "/images/campaign/viorina-3155ef946b4066fc2f1430f6-1024x819.webp",
+        "color": "Дуб тахо"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-1456",
+        "label": "Білий, Лаванда",
+        "price": 5525,
+        "image": "/images/campaign/viorina-567ce9c12d0dcbae1cc5b64b-1024x687.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4624",
+        "label": "Дуб тахо, Лаванда",
+        "price": 5525,
+        "image": "/images/campaign/viorina-d05bad973b82632f55dbcc35-1024x819.webp",
+        "color": "Дуб тахо"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4626",
+        "label": "Білий, Графіт",
+        "price": 5525,
+        "image": "/images/campaign/viorina-8663c4183ec32372ba6f41fc-1024x687.webp",
+        "color": "Білий"
+      },
+      {
+        "id": "VD-stil-pismovij-bed-room-3-4627",
+        "label": "Дуб тахо, Графіт",
+        "price": 5525,
+        "image": "/images/campaign/viorina-43a2859e8efc3c457b8176e1-1024x819.webp",
+        "color": "Дуб тахо"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/stil-pysmovyi-bed-room-3"
+  },
+  {
+    "id": "boy-chair",
+    "sourceId": "407",
+    "slug": "krislo-boy",
+    "name": "Крісло Boy",
+    "family": "chairs",
+    "size": "190 × 80 см",
+    "feature": "Велюр і ящик для білизни",
+    "description": "Розкладне крісло-ліжко з велюровою оббивкою та ящиком для білизни. Спальне місце 1900 × 800 мм.",
+    "price": 8200,
+    "image": "/images/campaign/viorina-d5ab3437b9dbf3fc57deb5c2-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-d5ab3437b9dbf3fc57deb5c2-1024x1024.webp",
+      "/images/campaign/viorina-d1c5b22aba611f4a6fa897fb-1024x1024.webp",
+      "/images/campaign/viorina-d1484c2fafa68c3da47a01ee-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-krislo-lizhkoboy-4629",
+        "label": "Light Grey",
+        "price": 8200,
+        "image": "/images/campaign/viorina-d5ab3437b9dbf3fc57deb5c2-1024x1024.webp",
+        "color": "Light Grey"
+      },
+      {
+        "id": "VD-krislo-lizhkoboy-5591",
+        "label": "Grey",
+        "price": 8200,
+        "image": "/images/campaign/viorina-d1484c2fafa68c3da47a01ee-1024x1024.webp",
+        "color": "Grey"
+      },
+      {
+        "id": "VD-krislo-lizhkoboy-5592",
+        "label": "Navy",
+        "price": 8200,
+        "image": "/images/campaign/viorina-d1c5b22aba611f4a6fa897fb-1024x1024.webp",
+        "color": "Navy"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/krislo-boy"
+  },
+  {
+    "id": "princess-chair",
+    "sourceId": "432",
+    "slug": "krislo-princess",
+    "name": "Крісло Princess",
+    "family": "chairs",
+    "size": "190 × 80 см",
+    "feature": "Велюр і декоративні гудзики",
+    "description": "Розкладне крісло-ліжко з велюровою оббивкою та декоративними гудзиками на спинці. Спальне місце 1900 × 800 мм.",
+    "price": 8200,
+    "image": "/images/campaign/viorina-8adf8ffe148d70d8cb88c9ba-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-8adf8ffe148d70d8cb88c9ba-1024x1024.webp",
+      "/images/campaign/viorina-c52afd7286abb637a0c52b4f-1024x1024.webp",
+      "/images/campaign/viorina-4d4b5f7fd22174a87eaf6034-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-krislo-princess-4338",
+        "label": "dusty rose ( рожевий )",
+        "price": 8200,
+        "image": "/images/campaign/viorina-8adf8ffe148d70d8cb88c9ba-1024x1024.webp",
+        "color": "dusty rose ( рожевий )"
+      },
+      {
+        "id": "VD-krislo-princess-4340",
+        "label": "grey ( сірий )",
+        "price": 8200,
+        "image": "/images/campaign/viorina-4d4b5f7fd22174a87eaf6034-1024x1024.webp",
+        "color": "grey ( сірий )"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/krislo-princess"
+  },
+  {
+    "id": "richi-chair",
+    "sourceId": "516",
+    "slug": "krislo-richi",
+    "name": "Крісло Richi",
+    "family": "chairs",
+    "size": "190 × 80 см",
+    "feature": "Ящик на колесах",
+    "description": "Дитяче розкладне крісло-ліжко з велюровою оббивкою та ящиком для білизни на колесах. Спальне місце 1900 × 800 мм.",
+    "price": 9900,
+    "image": "/images/campaign/viorina-79c0de9e190bd5d91dbecaf3-1024x1024.webp",
+    "gallery": [
+      "/images/campaign/viorina-79c0de9e190bd5d91dbecaf3-1024x1024.webp",
+      "/images/campaign/viorina-7f9e2ed07ac9ee48083f99c0-1024x1024.webp",
+      "/images/campaign/viorina-c21de38f864a27e046778083-1024x1024.webp",
+      "/images/campaign/viorina-7ca92403de2302843cf322bb-1024x1024.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-krislo-rozkladne-richi-4235",
+        "label": "navy",
+        "price": 9900,
+        "image": "/images/campaign/viorina-79c0de9e190bd5d91dbecaf3-1024x1024.webp",
+        "color": "navy"
+      },
+      {
+        "id": "VD-krislo-rozkladne-richi-4236",
+        "label": "grey",
+        "price": 9900,
+        "image": "/images/campaign/viorina-c21de38f864a27e046778083-1024x1024.webp",
+        "color": "grey"
+      },
+      {
+        "id": "VD-krislo-rozkladne-richi-4234",
+        "label": "dusty rose",
+        "price": 9900,
+        "image": "/images/campaign/viorina-7ca92403de2302843cf322bb-1024x1024.webp",
+        "color": "dusty rose"
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/krislo-richi"
+  },
+  {
+    "id": "polish-mattress",
+    "sourceId": "1578",
+    "slug": "matrats-polskyi-120-mm",
+    "name": "Матрац «Польський»",
+    "family": "mattresses",
+    "size": "Висота 12 см",
+    "feature": "Пінополіуретан і кокосове волокно",
+    "description": "Матрац товщиною 120 мм: пінополіуретан і кокосове волокно в жакардовому чохлі з синтепоном.",
+    "price": 3032,
+    "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+    "gallery": [
+      "/images/campaign/viorina-912b095e64da15db169e1ee2.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-matrac-polskij-2079",
+        "label": "1400*700мм",
+        "price": 3032,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2080",
+        "label": "1550*700мм",
+        "price": 3437,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2081",
+        "label": "1600*800мм",
+        "price": 3775,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2082",
+        "label": "1700*800мм",
+        "price": 3843,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2084",
+        "label": "1800*800мм",
+        "price": 3880,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2085",
+        "label": "1900*800мм",
+        "price": 3880,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2087",
+        "label": "2000*800мм",
+        "price": 3920,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2086",
+        "label": "1900*900мм",
+        "price": 4074,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2088",
+        "label": "2000*900мм",
+        "price": 4077,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-polskij-2083",
+        "label": "1700*900мм",
+        "price": 4228,
+        "image": "/images/campaign/viorina-912b095e64da15db169e1ee2.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/matrats-polskyi-120-mm"
+  },
+  {
+    "id": "sonia-two",
+    "sourceId": "1555",
+    "slug": "matrats-sonia-2-70-mm",
+    "name": "Матрац «Соня 2»",
+    "family": "mattresses",
+    "size": "Висота 7 см",
+    "feature": "Пінополіуретан і кокосове волокно",
+    "description": "Матрац товщиною 70 мм: пінополіуретан 50 мм, кокосове волокно та жакард із синтепоном.",
+    "price": 1257,
+    "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+    "gallery": [
+      "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-matrac-sonya-2-70mm-2112",
+        "label": "1200*600мм",
+        "price": 1257,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2113",
+        "label": "1400*700мм",
+        "price": 2135,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2114",
+        "label": "1550*700мм",
+        "price": 2270,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2116",
+        "label": "1600*800мм",
+        "price": 2473,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2117",
+        "label": "1700*800мм",
+        "price": 2540,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2118",
+        "label": "1700*900мм",
+        "price": 2794,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2119",
+        "label": "1800*800мм",
+        "price": 2834,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2120",
+        "label": "1900*800мм",
+        "price": 2834,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2-70mm-2121",
+        "label": "1900*900мм",
+        "price": 2976,
+        "image": "/images/campaign/viorina-d2b6efce567b94dd4c6bd0fa.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/matrats-sonia-2-70-mm"
+  },
+  {
+    "id": "sonia-plus",
+    "sourceId": "1566",
+    "slug": "matrats-sonia-2-110-mm",
+    "name": "Матрац «Соня 2+»",
+    "family": "mattresses",
+    "size": "Висота 11 см",
+    "feature": "Пінополіуретан і кокосове волокно",
+    "description": "Матрац товщиною 110 мм: пінополіуретан 100 мм, кокосове волокно та жакард із синтепоном.",
+    "price": 2674,
+    "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+    "gallery": [
+      "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp"
+    ],
+    "variants": [
+      {
+        "id": "VD-matrac-sonya-2plus-2089",
+        "label": "1400*700мм",
+        "price": 2674,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2090",
+        "label": "1550*700мм",
+        "price": 2904,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2092",
+        "label": "1600*800мм",
+        "price": 3175,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2093",
+        "label": "1700*800мм",
+        "price": 3185,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2095",
+        "label": "1800*800мм",
+        "price": 3380,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2096",
+        "label": "1900*800мм",
+        "price": 3380,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2098",
+        "label": "2000*800мм",
+        "price": 3420,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2094",
+        "label": "1700*900мм",
+        "price": 3504,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2097",
+        "label": "1900*900мм",
+        "price": 3549,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      },
+      {
+        "id": "VD-matrac-sonya-2plus-2099",
+        "label": "2000*900мм",
+        "price": 3557,
+        "image": "/images/campaign/viorina-668edc3e9a0a5dfc85bae9f6.webp",
+        "color": ""
+      }
+    ],
+    "source": "https://babykangaroo.shop/product/matrats-sonia-2-110-mm"
   }
 ];

@@ -4,7 +4,7 @@
     <button class="cp-save" type="button" data-cp-save="<%= item.id %>" aria-label="Зберегти <%= item.name %>" aria-pressed="false"><i data-lucide="heart"></i></button>
     <% if (item.family === 'cars') { %><span class="cp-card__tag">Матрац у комплекті</span><% } %>
   </div>
-  <div class="cp-card__body"><span class="cp-kicker">VIORINA DEKO · <%= item.family === 'cars' ? 'ЛІЖКО-МАШИНКА' : item.family === 'rooms' ? 'ЛІЖКО-КІМНАТА' : 'ЛІЖКО З ЯЩИКОМ' %></span>
+  <div class="cp-card__body"><span class="cp-kicker">VIORINA DEKO · <%= campaignFamilies[item.family].singular %></span>
     <h3><a href="/campaign-product.html?model=<%= item.id %>" data-cp-product-link><%= item.name %></a></h3>
     <p class="cp-card__size"><i data-lucide="layout-grid"></i><%= item.size %></p>
     <p class="cp-card__feature"><%= item.feature %></p>

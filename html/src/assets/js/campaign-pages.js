@@ -11,6 +11,7 @@ import { initCampaignState } from './components/campaign-state.js';
 import { CampaignCollection } from './components/campaign-collection.js';
 import { initCampaignProduct } from './components/campaign-product.js';
 import { initCampaignRoom } from './components/campaign-room.js';
+import { CampaignPagination } from './components/campaign-pagination.js';
 
 initDialogs();
 initMobileNav();
@@ -20,4 +21,7 @@ if (collection) new CampaignCollection(collection).init();
 const product = document.querySelector('[data-cp-product-root]');
 if (product) initCampaignProduct(product);
 if (document.querySelector('[data-cp-room-finish]')) initCampaignRoom();
+document.querySelectorAll('[data-cp-shelf]').forEach(shelf => {
+  new CampaignPagination(shelf).setItems([...shelf.querySelectorAll('[data-cp-card]')]);
+});
 refreshIcons();

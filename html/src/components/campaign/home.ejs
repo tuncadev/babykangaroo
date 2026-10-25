@@ -10,5 +10,8 @@
     <a class="cp-story cp-story--room" href="/campaign-room.html"><div class="cp-story__text"><span class="cp-kicker">03 · БІЛЬШЕ МІСЦЯ ДЛЯ ДИТИНСТВА</span><h3>Коли кімната одна, а задумів багато.</h3><p>Ліжко, висувний стіл і зберігання в одній композиції.</p></div><img src="<%= campaignProducts[8].image %>" alt="Біле ліжко-кімната BED-ROOM №5 із сірими фасадами" width="620" height="440" loading="lazy" /><span class="cp-story__link">Роздивитися рішення <i data-lucide="arrow-right"></i></span></a>
   </div>
 </section>
+<%- include('categories.ejs') %>
+<% const familyKeys = Object.keys(campaignFamilies).filter(key => key !== 'all'); const homePicks = [0,1].flatMap(index => familyKeys.map(key => campaignProducts.filter(item => item.family === key)[index]).filter(Boolean)); %>
+<%- include('shelf.ejs', { eyebrow: 'ВІД МРІЇ — ДО КОНКРЕТНОЇ МОДЕЛІ', title: 'Придивіться ближче.', intro: 'Різні форми, кольори й можливості. Зберігайте те, що сподобалося, або відкривайте модель, щоб обрати комплектацію.', items: homePicks, link: '/campaign-collection.html?family=all', linkText: 'До всіх меблів' }) %>
 <section class="cp-editorial"><div class="container cp-editorial__inner"><span class="cp-editorial__number">Не лише<br /><em>гарне фото.</em></span><div><span class="cp-kicker">ОБИРАТИ МЕБЛІ МОЖНА СПОКІЙНО</span><h2>Спочатку розмір.<br />Потім — улюблений колір.</h2><p>У добірці можна порівняти моделі. На сторінці ліжка — обрати точний варіант і побачити його ціну. Без здогадок, що входить у комплект.</p><a class="cp-underlink" href="/campaign-collection.html#selection">Порівняти ліжка <i data-lucide="arrow-right"></i></a></div></div></section>
 <%- include('help.ejs') %>
