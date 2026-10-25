@@ -1,0 +1,22 @@
+<% const h = landing.hero; %>
+<section class="lp-hero lp-hero--<%= h.variant %>">
+  <div class="container lp-hero__inner">
+    <div class="lp-hero__copy">
+      <span class="eyebrow"><%= h.eyebrow %></span>
+      <h1><%= h.title %></h1>
+      <p><%= h.lead %></p>
+      <% if (h.price) { %><p class="lp-hero__price"><%= h.price %></p><% } %>
+      <% if (h.countdown) { %><p class="lp-hero__countdown"><i data-lucide="clock"></i><span><b>02</b> дні <b>14</b> год <b>36</b> хв</span><small><%= h.countdown %></small></p><% } %>
+      <div class="lp-hero__actions">
+        <a class="button button-primary" href="<%= href(lead ? '/product.html?id=' + lead.id : '/catalog-1.html', 'hero') %>"><span><%= h.cta %></span><i data-lucide="arrow-right"></i></a>
+        <% if (h.variant === 'trust') { %><a class="text-link" href="#lp-facts">Як це працює</a><% } %>
+      </div>
+    </div>
+    <figure class="lp-hero__media<%= h.variant === 'post' ? ' lp-post' : '' %>">
+      <% if (h.variant === 'post') { %><figcaption class="lp-post__head"><span class="lp-post__avatar">BK</span><b>babykangaroo.shop</b><small>Instagram</small></figcaption><% } %>
+      <img src="<%= h.image %>" alt="" />
+      <% if (h.variant === 'spotlight') { %><span class="lp-hero__play"><i data-lucide="play"></i> з нашого Reels</span><% } %>
+      <% if (h.variant === 'post') { %><span class="lp-post__actions"><i data-lucide="heart"></i><i data-lucide="message-circle"></i><i data-lucide="send"></i></span><% } %>
+    </figure>
+  </div>
+</section>

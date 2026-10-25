@@ -1,0 +1,4 @@
+<section class="section lp-steps"><div class="container">
+  <h2><%= section.title %></h2>
+  <ol><% section.items.forEach(([title, text], i) => { %><li><span><%= String(i + 1).padStart(2, '0') %></span><h3><%= title %></h3><p><%= text %></p></li><% }) %></ol>
+</div></section>

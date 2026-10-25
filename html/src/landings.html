@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Лендинги для Instagram — BabyKangaroo</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/assets/js/landing-pages.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <%- include('components/header.ejs') %>
+    <main id="main" class="lp">
+      <section class="section"><div class="container">
+        <span class="eyebrow">ДЛЯ ВЛАСНИКА · ЧЕРНЕТКИ ДИЗАЙНУ</span>
+        <h1>10 лендингів для відвідувачів з Instagram</h1>
+        <p class="lp-rule">Товари на кожній сторінці обираються правилом (новинки, категорія, ціна, рейтинг), а не вручну. Усі посилання несуть utm_source=instagram, кампанію сторінки й мітку поста.</p>
+        <ol class="lp-index">
+          <% landings.forEach((landing, i) => { %><li><a href="/<%= landing.file %>"><span class="lp-index__no"><%= i + 1 %></span><span><b><%= landing.name %></b><small><%= landing.when %></small><small>Кампанія: <code><%= landing.campaign %></code> · <%= landing.rule.label %></small></span><i data-lucide="arrow-right"></i></a></li><% }) %>
+        </ol>
+      </div></section>
+    </main>
+    <%- include('components/footer.ejs') %>
+    <%- include('components/dialogs.ejs') %>
+    <div class="toast" role="status" data-toast></div>
+  </body>
+</html>

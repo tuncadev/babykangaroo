@@ -1,0 +1,9 @@
+<section class="section lp-tabs" data-lp-tabs><div class="container">
+  <h2><%= title %></h2>
+  <div class="lp-tabs__list" role="tablist"><% tabs.forEach((tab, i) => { %><button type="button" role="tab" id="lp-tab-<%= i %>" aria-controls="lp-panel-<%= i %>" aria-selected="<%= i === 0 %>" tabindex="<%= i === 0 ? 0 : -1 %>"><%= tab.label %></button><% }) %></div>
+  <% tabs.forEach((tab, i) => { %><div class="lp-tabs__panel" role="tabpanel" id="lp-panel-<%= i %>" aria-labelledby="lp-tab-<%= i %>" <%= i ? 'hidden' : '' %>>
+    <% if (tab.items.length) { %><ol class="lp-grid"><% tab.items.forEach((product) => { %><li><%- include('../product-card-template.ejs', { product, variant: 'default', badge: '', money }) %></li><% }) %></ol>
+    <% } else { %><p class="lp-empty">У цій групі поки немає товарів. <a href="<%= href('/catalog-1.html', 'empty') %>">Весь каталог</a>.</p><% } %>
+  </div><% }) %>
+  <p class="lp-rule">Правило добірки: <%= landing.rule.label %></p>
+</div></section>

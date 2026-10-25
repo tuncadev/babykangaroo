@@ -1,0 +1,16 @@
+<%# Instagram landing page (data: assets/data/landings.js). Sections render from the page config; products come from the page's rule. %>
+<% const picks = selectProducts(landing.rule, products); const lead = landing.rule.type === 'product' ? products.find(p => p.id === landing.rule.id) : null; const href = (path, content) => landingHref(path, landing, content); %>
+<div class="lp lp--<%= landing.hero.variant %>" data-landing="<%= landing.slug %>">
+  <%- include('hero.ejs', { landing, lead, href }) %>
+  <% landing.sections.forEach((section, index) => { %>
+    <% if (section.type === 'products') { %><%- include('products.ejs', { landing, section, picks, href, index }) %>
+    <% } else if (section.type === 'facts') { %><%- include('facts.ejs', { section, landingFact }) %>
+    <% } else if (section.type === 'steps') { %><%- include('steps.ejs', { section }) %>
+    <% } else if (section.type === 'checklist') { %><%- include('checklist.ejs', { section }) %>
+    <% } else if (section.type === 'spec') { %><%- include('spec.ejs', { lead, href, money }) %>
+    <% } else if (section.type === 'budget') { %><%- include('tabs.ejs', { landing, href, money, tabs: landing.rule.tabs.map(([label, min, max]) => ({ label, items: selectProducts({ type: 'price', limit: landing.rule.limit }, products, { min, max }) })), title: 'Подарунок за бюджетом' }) %>
+    <% } else if (section.type === 'age') { %><%- include('tabs.ejs', { landing, href, money, tabs: landing.rule.tabs.map(([label, cats]) => ({ label, items: selectProducts({ type: 'category', limit: landing.rule.limit }, products, { categories: cats }) })), title: 'Меблі для цього віку' }) %>
+    <% } else if (section.type === 'cta') { %><%- include('cta.ejs', { section, href }) %><% } %>
+  <% }) %>
+  <a class="lp-sticky button button-primary" href="<%= href('/catalog-1.html', 'sticky') %>"><span><%= landing.hero.cta %></span><i data-lucide="arrow-right"></i></a>
+</div>
