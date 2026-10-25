@@ -4,7 +4,7 @@ Mailboxes: GMAIL_IMAP_USER + GMAIL_APP_PASSWORD (a Google app password; shop@bab
 2026-10-19) and optionally GMAIL_IMAP_USER_2 + GMAIL_APP_PASSWORD_2, in the project's wp/.env (or
 /home/strangedenial/.codex/.env). Every mailbox with a password is searched; the same message in two mailboxes
 (same Message-ID) is collected once. babykangaroomebel@gmail.com forwards Viorina mail to
-tunca.development@gmail.com. Messages are fetched with BODY.PEEK, so nothing is
+shop@babykangaroo.shop. Messages are fetched with BODY.PEEK, so nothing is
 marked as read. Each new message becomes .agents/artifacts/viorina-updates/inbox/<date>_<id>/
 with message.eml, body.txt, attachments/ and linked price lists.
 """
