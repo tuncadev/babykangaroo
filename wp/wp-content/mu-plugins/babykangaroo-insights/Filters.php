@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 final class Filters
 {
     public const PRESETS = ['today' => 'Сьогодні', 'yesterday' => 'Вчора', '7' => '7 днів', '30' => '30 днів', '90' => '90 днів', 'month' => 'Цей місяць', 'last-month' => 'Минулий місяць', '365' => 'Рік'];
-    public const KEYS = ['group', 'source', 'device', 'campaign', 'landing', 'status', 'botgroup', 'pattern', 'by'];
+    public const KEYS = ['group', 'source', 'device', 'campaign', 'content', 'landing', 'status', 'botgroup', 'pattern', 'by'];
 
     public string $from;
     public string $to;

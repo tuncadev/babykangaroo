@@ -10,8 +10,8 @@ defined('ABSPATH') || exit;
  */
 final class TrafficRepository
 {
-    public const BY = ['source' => 'Джерело', 'group' => 'Група', 'campaign' => 'Кампанія', 'landing' => 'Сторінка входу', 'device' => 'Пристрій', 'day' => 'День'];
-    private const COLUMN = ['source' => 'source', 'group' => 'grp', 'campaign' => 'campaign', 'landing' => 'path', 'device' => 'device', 'day' => 'day'];
+    public const BY = ['source' => 'Джерело', 'group' => 'Група', 'campaign' => 'Кампанія', 'content' => 'Пост / варіант', 'landing' => 'Сторінка входу', 'device' => 'Пристрій', 'day' => 'День'];
+    private const COLUMN = ['source' => 'source', 'group' => 'grp', 'campaign' => 'campaign', 'content' => 'content', 'landing' => 'path', 'device' => 'device', 'day' => 'day'];
 
     /** A human visit (hits) or add-to-cart (carts) of a validated source. */
     public function human(array $source, int $hits, int $carts): bool
@@ -22,7 +22,7 @@ final class TrafficRepository
         if (!isset(Sources::GROUPS[$group]) || $name === '' || !isset(Sources::DEVICES[$device])) {
             return false;
         }
-        $this->upsert('human', $group, $name, '', Sources::slug($source['campaign'] ?? '', 60), Sources::path($source['landing'] ?? '/'), $device, $hits, $carts);
+        $this->upsert('human', $group, $name, '', Sources::slug($source['campaign'] ?? '', 60), Sources::slug($source['content'] ?? '', 60), Sources::path($source['landing'] ?? '/'), $device, $hits, $carts);
         return true;
     }
 
@@ -36,17 +36,17 @@ final class TrafficRepository
         if (!isset(Sources::BOT_GROUPS[$group]) || !isset(Sources::STATUSES[$status]) || $name === '' || $hits < 1) {
             return false;
         }
-        $this->upsert('bot', $group, $name, $status, '', Sources::path($row['path'] ?? '/'), '', $hits, 0);
+        $this->upsert('bot', $group, $name, $status, '', '', Sources::path($row['path'] ?? '/'), '', $hits, 0);
         return true;
     }
 
-    private function upsert(string $kind, string $group, string $source, string $status, string $campaign, string $path, string $device, int $hits, int $carts): void
+    private function upsert(string $kind, string $group, string $source, string $status, string $campaign, string $content, string $path, string $device, int $hits, int $carts): void
     {
         global $wpdb;
         $wpdb->query($wpdb->prepare(
-            'INSERT INTO ' . Schema::traffic() . ' (day, kind, grp, source, status, campaign, path, device, hits, carts) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %d, %d)
+            'INSERT INTO ' . Schema::traffic() . ' (day, kind, grp, source, status, campaign, content, path, device, hits, carts) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %d, %d)
              ON DUPLICATE KEY UPDATE hits = hits + VALUES(hits), carts = carts + VALUES(carts), grp = VALUES(grp)',
-            StatsRepository::today(), $kind, $group, $source, $status, $campaign, $path, $device, $hits, $carts
+            StatsRepository::today(), $kind, $group, $source, $status, $campaign, $content, $path, $device, $hits, $carts
         ));
     }
 
@@ -56,7 +56,7 @@ final class TrafficRepository
         global $wpdb;
         $sql = $wpdb->prepare(' WHERE kind = %s AND day BETWEEN %s AND %s', $kind, $filters->from, $filters->to);
         $map = $kind === 'human'
-            ? ['group' => 'grp', 'source' => 'source', 'device' => 'device', 'campaign' => 'campaign']
+            ? ['group' => 'grp', 'source' => 'source', 'device' => 'device', 'campaign' => 'campaign', 'content' => 'content']
             : ['botgroup' => 'grp', 'source' => 'source', 'status' => 'status'];
         foreach ($map as $key => $column) {
             if ($filters->get($key) !== '') { $sql .= $wpdb->prepare(" AND $column = %s", $filters->get($key)); }
@@ -106,6 +106,18 @@ final class TrafficRepository
         return array_map(static fn (array $row): array => ['key' => (string) $row['k'], 'group' => (string) $row['grp'], 'source' => (string) $row['src'], 'hits' => (int) $row['hits'], 'carts' => (int) $row['carts'], 'mobile' => (int) $row['mobile'], 'sources' => (int) $row['sources']], $rows);
     }
 
+    /**
+     * Human visits and add-to-carts per post: source × campaign × content (utm_content), for the «Пости» funnel.
+     * @return list<array{source: string, group: string, campaign: string, content: string, hits: int, carts: int, mobile: int}>
+     */
+    public function posts(Filters $filters, int $limit = 500): array
+    {
+        global $wpdb;
+        $rows = $wpdb->get_results('SELECT source, MAX(grp) AS grp, campaign, content, SUM(hits) AS hits, SUM(carts) AS carts, SUM(CASE WHEN device <> \'desktop\' THEN hits ELSE 0 END) AS mobile
+             FROM ' . Schema::traffic() . $this->where('human', $filters) . ' GROUP BY source, campaign, content ORDER BY hits DESC LIMIT ' . (int) $limit, ARRAY_A) ?: [];
+        return array_map(static fn (array $row): array => ['source' => (string) $row['source'], 'group' => (string) $row['grp'], 'campaign' => (string) $row['campaign'], 'content' => (string) $row['content'], 'hits' => (int) $row['hits'], 'carts' => (int) $row['carts'], 'mobile' => (int) $row['mobile']], $rows);
+    }
+
     /** @return array<string, array<string, int>> landing page => [group => hits] plus '_carts' */
     public function landingMatrix(Filters $filters, int $limit = 200): array
     {
@@ -146,7 +158,7 @@ final class TrafficRepository
     public function values(string $kind, Filters $filters, string $column): array
     {
         global $wpdb;
-        $column = in_array($column, ['source', 'campaign'], true) ? $column : 'source';
+        $column = in_array($column, ['source', 'campaign', 'content'], true) ? $column : 'source';
         return array_values(array_filter($wpdb->get_col($wpdb->prepare('SELECT DISTINCT ' . $column . ' FROM ' . Schema::traffic() . ' WHERE kind = %s AND day BETWEEN %s AND %s ORDER BY ' . $column, $kind, $filters->from, $filters->to)) ?: []));
     }
 

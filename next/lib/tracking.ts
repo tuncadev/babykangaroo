@@ -45,7 +45,12 @@ const SOURCE = 'bk-source';
  * an add-to-cart can carry it to the order. Nothing about the person is sent or stored.
  */
 export function trackVisit() {
-  if (session((storage) => storage.getItem(SOURCE))) return;
+  // A tagged link (UTM or ad click ID) is a new arrival even in a tab that already has a source, e.g. a tile on /ig.
+  let tagged = false;
+  try { tagged = /[?&](utm_[a-z]+|gclid|gbraid|wbraid|fbclid)=/.test(location.search); } catch {}
+  if (!tagged && session((storage) => storage.getItem(SOURCE))) return;
+  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) === location.href) return;
+  if (tagged) session((storage) => storage.setItem(`${SOURCE}-url`, location.href));
   session((storage) => storage.setItem(SOURCE, '{}'));
   void fetch('/api/visit', { method: 'POST', body: JSON.stringify({ referrer: document.referrer, url: location.href }), headers: { 'Content-Type': 'application/json' }, keepalive: true })
     .then((response) => (response.ok ? response.json() : null))

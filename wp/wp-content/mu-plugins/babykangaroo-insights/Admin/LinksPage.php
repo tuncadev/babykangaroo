@@ -25,7 +25,7 @@ final class LinksPage implements Page
         echo '</select></label><label class="bki-field"><b>Тип</b><select data-k="utm_medium">';
         foreach ($mediums as $value => $label) { echo '<option value="' . esc_attr($value) . '">' . esc_html($label) . '</option>'; }
         echo '</select></label></div><div class="bki-inline"><label class="bki-field"><b>Кампанія</b><input type="text" data-k="utm_campaign" placeholder="black-friday-2026"><small>Латиниця, цифри й дефіси.</small></label>'
-            . '<label class="bki-field"><b>Варіант (необов’язково)</b><input type="text" data-k="utm_content" placeholder="video-1"></label></div>';
+            . '<label class="bki-field"><b>Пост / варіант</b><input type="text" data-k="utm_content" placeholder="story-2026-11-03-krovatka"><small>Окрема мітка для кожного поста, сторіс чи оголошення — так «Пости й оголошення» покажуть результат кожного.</small></label></div>';
         echo '<label class="bki-field"><b>Готове посилання</b><span class="bki-link-out"><input type="text" readonly data-out><button type="button" class="button button-primary" data-copy>Копіювати</button></span></label></section>';
         echo '<section class="bki-panel"><div class="bki-panel__head"><h2>Поради</h2></div><ul class="bki-legend-list">'
             . '<li><b>Instagram</b><small>Instagram часто приховує, звідки прийшов відвідувач. З міткою біо, сторіз і реклама рахуються точно.</small></li>'

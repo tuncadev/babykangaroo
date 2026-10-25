@@ -6,7 +6,7 @@
 if (!defined('ABSPATH')) {
     exit;
 }
-foreach (['Schema', 'Settings', 'Sources', 'Filters', 'StatsRepository', 'TrafficRepository', 'ProbeRepository', 'LiveVisitors', 'OrderAttribution', 'RestController', 'OrderTracking'] as $class) {
+foreach (['Schema', 'Settings', 'Sources', 'Filters', 'StatsRepository', 'TrafficRepository', 'ProbeRepository', 'LiveVisitors', 'OrderAttribution', 'RestController', 'OrderTracking', 'IgLinks'] as $class) {
     require_once __DIR__ . "/babykangaroo-insights/$class.php";
 }
 add_action('plugins_loaded', static function (): void {
@@ -17,6 +17,8 @@ add_action('plugins_loaded', static function (): void {
     $traffic = new \BabyKangaroo\Insights\TrafficRepository();
     $probes = new \BabyKangaroo\Insights\ProbeRepository();
     $orders = new \BabyKangaroo\Insights\OrderAttribution();
+    $ig = new \BabyKangaroo\Insights\IgLinks();
+    $ig->register();
     (new \BabyKangaroo\Insights\RestController($settings, $stats, $live, $traffic, $probes))->register();
     if (class_exists('WooCommerce')) {
         (new \BabyKangaroo\Insights\OrderTracking($settings, $stats))->register();
@@ -32,9 +34,9 @@ add_action('plugins_loaded', static function (): void {
         wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'bk_insights_prune');
     }
     if (is_admin()) {
-        foreach (['Page', 'Ui', 'Services', 'DashboardPage', 'SourcesPage', 'AiPage', 'PagesPage', 'OrdersPage', 'ProductsPage', 'SecurityPage', 'LinksPage', 'SettingsPage', 'Menu'] as $class) {
+        foreach (['Page', 'Ui', 'Services', 'DashboardPage', 'SourcesPage', 'AiPage', 'PagesPage', 'OrdersPage', 'ProductsPage', 'SecurityPage', 'LinksPage', 'PostsPage', 'IgPage', 'SettingsPage', 'Menu'] as $class) {
             require_once __DIR__ . "/babykangaroo-insights/Admin/$class.php";
         }
-        (new \BabyKangaroo\Insights\Admin\Menu(new \BabyKangaroo\Insights\Admin\Services($settings, $stats, $live, $traffic, $probes, $orders)))->register();
+        (new \BabyKangaroo\Insights\Admin\Menu(new \BabyKangaroo\Insights\Admin\Services($settings, $stats, $live, $traffic, $probes, $orders, $ig)))->register();
     }
 });

@@ -5,7 +5,8 @@
 export const SOURCE_GROUPS = ['ai', 'search', 'social', 'messenger', 'shopping', 'ads', 'email', 'campaign', 'referral', 'direct'] as const;
 export type SourceGroup = (typeof SOURCE_GROUPS)[number];
 export type Device = 'mobile' | 'tablet' | 'desktop';
-export type VisitSource = { group: SourceGroup; source: string; campaign: string; landing: string; device: Device };
+/** content: utm_content, the post, story or ad that carried the link (owner request 2026-10-25). */
+export type VisitSource = { group: SourceGroup; source: string; campaign: string; content: string; landing: string; device: Device };
 
 type Rule = [pattern: RegExp, source: string, group: SourceGroup];
 
@@ -71,8 +72,8 @@ export function classifySource(input: { referrer: string; url: string; agent: st
   try { referrerHost = input.referrer ? new URL(input.referrer).hostname.toLowerCase().replace(/^www\.|^m\.|^l\.|^lm\.|^out\./, '') : ''; } catch {}
   const params = landing.searchParams;
   const device = deviceOf(input.agent);
-  const base = { landing: landing.pathname.slice(0, 190) || '/', device };
   const campaign = clean(params.get('utm_campaign'), 60);
+  const base = { landing: landing.pathname.slice(0, 190) || '/', device, content: clean(params.get('utm_content'), 60) };
   const utmSource = clean(params.get('utm_source'), 40);
   const medium = clean(params.get('utm_medium'), 30);
 
@@ -106,5 +107,5 @@ export function validSource(value: unknown): VisitSource | null {
   const source = clean(text('source', 40), 40);
   const landing = text('landing', 190);
   if (!source || !landing.startsWith('/')) return null;
-  return { group, source, campaign: clean(text('campaign', 60), 60), landing, device };
+  return { group, source, campaign: clean(text('campaign', 60), 60), content: clean(text('content', 60), 60), landing, device };
 }

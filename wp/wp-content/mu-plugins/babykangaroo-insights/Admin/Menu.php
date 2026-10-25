@@ -12,11 +12,13 @@ final class Menu
     /** @var array<string, Page> */
     private array $pages = [];
     private SettingsPage $settings;
+    private IgPage $ig;
 
     public function __construct(private readonly Services $services)
     {
         $this->settings = new SettingsPage($services);
-        foreach ([new DashboardPage($services), new SourcesPage($services), new AiPage($services), new PagesPage($services), new OrdersPage($services), new ProductsPage($services), new SecurityPage($services), new LinksPage(), $this->settings] as $page) {
+        $this->ig = new IgPage($services->igLinks);
+        foreach ([new DashboardPage($services), new SourcesPage($services), new PostsPage($services), new AiPage($services), new PagesPage($services), new OrdersPage($services), new ProductsPage($services), new SecurityPage($services), new LinksPage(), $this->ig, $this->settings] as $page) {
             $this->pages[$page->slug()] = $page;
             Ui::$pages[$page->slug()] = $page->title();
         }
@@ -27,6 +29,7 @@ final class Menu
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_post_bk_insights_save', [$this->settings, 'save']);
         add_action('admin_post_bk_insights_purge', [$this->settings, 'purge']);
+        $this->ig->register();
         add_action('admin_post_bk_insights_export', [$this, 'export']);
         add_action('wp_ajax_bk_insights_live', [$this, 'live']);
     }
