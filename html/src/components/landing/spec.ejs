@@ -1,0 +1,11 @@
+<% if (lead) { %><section class="section lp-spec"><div class="container lp-spec__inner">
+  <img src="<%= lead.image %>" alt="<%= lead.name %> — <%= lead.color %>" loading="lazy" />
+  <div>
+    <span class="eyebrow"><%= lead.categoryLabel.toUpperCase() %></span>
+    <h2><%= lead.name %></h2>
+    <p><%= lead.description %></p>
+    <p class="lp-spec__price">від <%= money(lead.price) %></p>
+    <div class="lp-spec__swatches" aria-label="Кольори"><% lead.swatches.forEach((color) => { %><i style="background:<%= color %>"></i><% }) %></div>
+    <a class="button button-dark" href="<%= href('/product.html?id=' + lead.id, 'spec') %>"><span>Обрати варіант</span><i data-lucide="arrow-right"></i></a>
+  </div>
+</div></section><% } %>

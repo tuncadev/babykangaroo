@@ -1,0 +1,18 @@
+/* Real-data and lifecycle adjustments to the approved html campaign.css reference. */
+.cp-multiline { white-space: pre-line; }
+.cp a.button { text-decoration: none; }
+.cp-buy .bk-purchase { gap: 15px; }
+.cp-buy .bk-purchase__field > span { font-size: 13px; font-weight: 750; margin-bottom: 8px; }
+.cp-buy .bk-select__trigger { border-color: var(--dawn-line); border-radius: 9px; min-height: 48px; }
+.cp-buy .bk-purchase__price { font-size: 27px; font-weight: 800; line-height: 1.4; letter-spacing: -.04em; }
+.cp-buy .bk-purchase > .button[type="submit"] { width: 100%; background: var(--red-strong); color: #fff; }
+.cp-buy .bk-purchase > .button[type="submit"]:disabled { opacity: .5; }
+.cp-buy .bk-purchase__addons { margin: 0; padding: 16px; border: 1px solid var(--dawn-line); border-radius: 9px; }
+.cp-live-description { display: grid; grid-template-columns: .8fr 1.2fr; gap: 44px; }
+.cp .commerce-error { font-size: 14px; }
+.cp-product-mobile-head h1, .cp-buy h1, .cp-card h3 { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .cp-live-description { grid-template-columns: 1fr; gap: 24px; }
+  .cp-buy .bk-purchase__field > span { font-size: 14px; }
+  .cp-compare-bar { flex-wrap: wrap; }
+}

@@ -1,0 +1,14 @@
+<article class="cp-card" data-cp-card data-model="<%= item.id %>" data-family="<%= item.family %>" <%= typeof initialFamily !== 'undefined' && item.family !== initialFamily ? 'hidden' : '' %>>
+  <div class="cp-card__image">
+    <a href="/campaign-product.html?model=<%= item.id %>" aria-label="Переглянути <%= item.name %>" data-cp-product-link><img src="<%= item.image %>" alt="<%= item.name %>" loading="lazy" width="620" height="460" /></a>
+    <button class="cp-save" type="button" data-cp-save="<%= item.id %>" aria-label="Зберегти <%= item.name %>" aria-pressed="false"><i data-lucide="heart"></i></button>
+    <% if (item.family === 'cars') { %><span class="cp-card__tag">Матрац у комплекті</span><% } %>
+  </div>
+  <div class="cp-card__body"><span class="cp-kicker">VIORINA DEKO · <%= campaignFamilies[item.family].singular %></span>
+    <h3><a href="/campaign-product.html?model=<%= item.id %>" data-cp-product-link><%= item.name %></a></h3>
+    <p class="cp-card__size"><i data-lucide="layout-grid"></i><%= item.size %></p>
+    <p class="cp-card__feature"><%= item.feature %></p>
+    <div class="cp-card__bottom"><strong data-cp-card-price>від <%= money(item.price) %></strong><a href="/campaign-product.html?model=<%= item.id %>" class="cp-round-link" aria-label="Обрати <%= item.name %>" data-cp-product-link><i data-lucide="arrow-right"></i></a></div>
+    <% if (typeof compare !== 'undefined' && compare) { %><label class="cp-compare-choice"><input type="checkbox" data-cp-compare="<%= item.id %>" /> Порівняти модель</label><% } %>
+  </div>
+</article>

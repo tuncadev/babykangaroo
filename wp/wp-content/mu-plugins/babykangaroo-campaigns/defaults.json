@@ -1,0 +1,109 @@
+{
+  "heroEyebrow": "ДИТЯЧІ МЕБЛІ · VIORINA DEKO",
+  "heroTitle": "Маленька кімната.",
+  "heroAccent": "Великі мрії.",
+  "heroLead": "Ліжко, яке дитина обере сама.\nІ деталі, які важливі вам.",
+  "featuredSlug": "space-0507",
+  "roomWhiteSlug": "lizhko-kimnata-bed-room-5-bilyi-korpus",
+  "roomOakSlug": "lizhko-kimnata-bed-room-5-korpus-dub-takho",
+  "roomTitle": "Місце для снів.\nМісце для справ.",
+  "roomAccent": "Місце бути собою.",
+  "roomLead": "Ліжко-кімната з висувним столом. Одна композиція для різних моментів дитячого дня.",
+  "families": {
+    "all": {
+      "label": "Усі меблі",
+      "singular": "МЕБЛІ ДЛЯ ДИТЯЧОЇ",
+      "title": "Для кожного куточка.",
+      "accent": "І кожної мрії.",
+      "intro": "Ліжка, столи, зберігання й затишні місця для відпочинку. Зберіть власну добірку для дитячої.",
+      "note": "Оберіть меблі для своєї кімнати",
+      "imageSlug": "lizhko-kimnata-bed-room-5-bilyi-korpus",
+      "terms": []
+    },
+    "cars": {
+      "label": "Ліжка-машинки",
+      "singular": "ЛІЖКО-МАШИНКА",
+      "title": "Його перша",
+      "accent": "власна машинка.",
+      "intro": "SPACE, ELIT та PREMIUM. Порівняйте дизайн, розмір і комплектацію — та знайдіть свою машинку.",
+      "note": "Матрац уже в комплекті",
+      "imageSlug": "lizhko-avtomobil-elit-e-5",
+      "terms": [
+        "lizhka-mashynky"
+      ]
+    },
+    "beds": {
+      "label": "Ліжка з ящиками",
+      "singular": "ЛІЖКО З ЯЩИКОМ",
+      "title": "Власний куточок.",
+      "accent": "Для великих снів.",
+      "intro": "Brooklyn, Kinder Cool, Sofia та інші моделі з місцем для зберігання. Оберіть форму, розмір і своє поєднання кольорів.",
+      "note": "Місце для сну. Місце для речей.",
+      "imageSlug": "lizhko-brooklyn",
+      "terms": [
+        "dytiachi-lizhka",
+        "lizhko-bed-room"
+      ]
+    },
+    "rooms": {
+      "label": "Ліжка-кімнати",
+      "singular": "ЛІЖКО-КІМНАТА",
+      "title": "Більше задумів.",
+      "accent": "В одній кімнаті.",
+      "intro": "Рішення BED-ROOM №3 та №5. Порівняйте композиції, кольори корпусу й комплектації для вашої дитячої.",
+      "note": "Оберіть композицію та свою комплектацію",
+      "imageSlug": "lizhko-kimnata-bed-room-5-bilyi-korpus",
+      "terms": [
+        "lizhka-kimnaty"
+      ]
+    },
+    "storage": {
+      "label": "Шафи та комоди",
+      "singular": "ЗБЕРІГАННЯ",
+      "title": "Кожній улюбленій речі —",
+      "accent": "своє місце.",
+      "intro": "Шафи й комоди Teenager та Drive. Для одягу, іграшок і маленьких колекцій, які ростуть разом із дитиною.",
+      "note": "Шафи та комоди в різних поєднаннях кольорів",
+      "imageSlug": "komod-teenager-u-bilomu-korpusi",
+      "terms": [
+        "zberihannia"
+      ]
+    },
+    "desks": {
+      "label": "Письмові столи",
+      "singular": "ПИСЬМОВИЙ СТІЛ",
+      "title": "Місце для справ.",
+      "accent": "І нових відкриттів.",
+      "intro": "London, Chester, Teenager та BED-ROOM. Порівняйте зберігання й варіанти монтажу, перш ніж обрати свій стіл.",
+      "note": "Для навчання, малювання та власних проєктів",
+      "imageSlug": "stil-london",
+      "terms": [
+        "stoly"
+      ]
+    },
+    "chairs": {
+      "label": "Крісла-ліжка",
+      "singular": "КРІСЛО-ЛІЖКО",
+      "title": "Для книжки вдень.",
+      "accent": "Для снів уночі.",
+      "intro": "Розкладні крісла Boy, Princess та Richi. Власне місце для відпочинку зі спальним місцем 190 × 80 см.",
+      "note": "Розкладні моделі з велюровою оббивкою",
+      "imageSlug": "krislo-princess",
+      "terms": [
+        "krisla"
+      ]
+    },
+    "mattresses": {
+      "label": "Матраци",
+      "singular": "МАТРАЦ",
+      "title": "Почнімо з розміру.",
+      "accent": "І потрібної висоти.",
+      "intro": "«Польський», «Соня 2» та «Соня 2+». Оберіть точний розмір у комплектації й перевірте вимоги виробника вашого ліжка.",
+      "note": "Різні розміри та висота 7, 11 або 12 см",
+      "imageSlug": "matrats-polskyi-120-mm",
+      "terms": [
+        "matratsy"
+      ]
+    }
+  }
+}

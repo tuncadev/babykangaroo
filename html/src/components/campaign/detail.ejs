@@ -1,0 +1,19 @@
+<section class="cp-product-layout container" data-cp-detail="<%= item.id %>">
+  <div class="cp-product-mobile-head"><span class="cp-kicker">VIORINA DEKO</span><h1><%= item.name %></h1><div><strong data-cp-mobile-price><%= money(item.price) %></strong><span><%= item.feature %></span></div></div>
+  <div class="cp-gallery"><div class="cp-gallery__main"><img src="<%= item.image %>" alt="<%= item.name %>" data-cp-main-image width="1000" height="800" /><button type="button" class="cp-save" data-cp-save="<%= item.id %>" aria-pressed="false" aria-label="Зберегти <%= item.name %>"><i data-lucide="heart"></i></button></div>
+    <div class="cp-thumbs" aria-label="Фотографії моделі"><% item.gallery.forEach((image, i) => { %><button type="button" data-cp-photo="<%= image %>" aria-label="Фото <%= i + 1 %> моделі <%= item.name %>" aria-pressed="<%= i === 0 %>"><img src="<%= image %>" alt="" width="110" height="90" /></button><% }) %></div>
+    <p class="cp-photo-note">На фото можуть бути інші кольори й додаткові елементи. Орієнтуйтеся на обраний варіант і його комплектацію.</p>
+  </div>
+  <div class="cp-buy"><span class="cp-kicker">VIORINA DEKO · <%= campaignFamilies[item.family].singular %></span>
+    <h1><%= item.name %></h1><p class="cp-buy__intro"><%= item.description %></p>
+    <div class="cp-buy__features"><span><i data-lucide="layout-grid"></i><%= item.size %></span><span><i data-lucide="check"></i><%= item.feature %></span></div>
+    <form data-cp-buy-form><label class="cp-label" for="variant-<%= item.id %>">Ваша комплектація</label><select id="variant-<%= item.id %>" name="variant" data-cp-variant><% item.variants.forEach((variant) => { %><option value="<%= variant.id %>"><%= variant.label %> — <%= money(variant.price) %></option><% }) %></select>
+      <p class="cp-selection-note">Ціна й фото оновлюються для обраного варіанта.</p>
+      <div class="cp-price-row"><strong data-cp-price><%= money(item.price) %></strong><span>за обрану комплектацію</span></div>
+      <button type="submit" class="button button-primary cp-add">Додати до кошика <i data-lucide="shopping-bag"></i></button>
+    </form>
+    <p class="cp-buy__delivery"><i data-lucide="truck"></i> До відділення Нової пошти — безкоштовно</p>
+    <div class="cp-buy__payments"><i data-lucide="credit-card"></i><span>Карткою · Apple Pay · Google Pay · Післяплата</span></div>
+    <a class="cp-question" href="mailto:shop@babykangaroo.shop?subject=<%= encodeURIComponent('Питання про ' + item.name) %>"><i data-lucide="message-circle"></i> Запитати про цю модель</a>
+  </div>
+</section>

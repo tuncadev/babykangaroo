@@ -15,6 +15,9 @@ import { account } from "./src/assets/data/account.js";
 import { menuCategories, menuVariants, products as productCount } from "./src/assets/data/menu.js";
 import { logoExamples } from "./src/assets/data/logos.js";
 import { contactReasons, contactChannels, contactVariants, shopContacts } from "./src/assets/data/contact.js";
+import { landings, selectProducts, landingFact, landingHref } from "./src/assets/data/landings.js";
+import { campaignProducts } from "./src/assets/data/campaign-catalog.js";
+import { campaignFamilies } from "./src/assets/data/campaign-families.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -88,7 +91,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts, campaignFamilies },
             { filename: `${root}/index.html` },
           );
         },
@@ -137,6 +140,21 @@ export default defineConfig({
         contact3: `${root}/contact-3.html`,
         contact4: `${root}/contact-4.html`,
         contact5: `${root}/contact-5.html`,
+        landings: `${root}/landings.html`,
+        campaigns: `${root}/campaigns.html`,
+        campaignCollection: `${root}/campaign-collection.html`,
+        campaignProduct: `${root}/campaign-product.html`,
+        campaignRoom: `${root}/campaign-room.html`,
+        landing1: `${root}/landing-1.html`,
+        landing2: `${root}/landing-2.html`,
+        landing3: `${root}/landing-3.html`,
+        landing4: `${root}/landing-4.html`,
+        landing5: `${root}/landing-5.html`,
+        landing6: `${root}/landing-6.html`,
+        landing7: `${root}/landing-7.html`,
+        landing8: `${root}/landing-8.html`,
+        landing9: `${root}/landing-9.html`,
+        landing10: `${root}/landing-10.html`,
         notFound: `${root}/404.html`,
         accountLogin: `${root}/account-login.html`,
         account: `${root}/account.html`,

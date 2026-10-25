@@ -20,7 +20,7 @@ function linkedChoices(options: ProductOptions): Record<string, string> {
   }));
 }
 
-export default function PurchaseForm({ product, onAdded, onImage }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void }) {
+export default function PurchaseForm({ product, onAdded, onImage, onPrice }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void; onPrice?: (price: number | null) => void }) {
   const { mutate, busy, error: cartError, openCart } = useCommerce();
   const [data, setData] = useState<ProductOptions | null>(null);
   const [selection, setSelection] = useState<Record<string,string>>({});
@@ -47,12 +47,13 @@ export default function PurchaseForm({ product, onAdded, onImage }: { product: P
   useEffect(() => { if (choice) { setQuantity(Math.max(1, choice.minQuantity)); if (choice.image) onImage(choice.image); } }, [choice, onImage]);
   // Keep only add-ons still offered for the selected variation.
   useEffect(() => { setAddons((current) => current.filter((id) => choice?.addons?.some((addon) => addon.id === id))); }, [choice]);
+  const offered = choice?.addons ?? [];
+  const unitPrice = choice?.price == null ? null : choice.price + offered.filter((addon) => addons.includes(addon.id)).reduce((sum, addon) => sum + addon.price, 0);
+  useEffect(() => { onPrice?.(unitPrice); }, [unitPrice, onPrice]);
   if (product.draft) return <p className="purchase-notice">Це чернетка. Товар ще не доступний для замовлення.</p>;
   if (error) return <div className="commerce-error" role="alert"><p>{error}</p><button onClick={() => setAttempt(attempt + 1)}>Спробувати ще раз</button></div>;
   if (!data) return <p role="status">Завантажуємо варіанти…</p>;
   const max = choice?.maxQuantity && choice.maxQuantity > 0 ? choice.maxQuantity : 9999;
-  const offered = choice?.addons ?? [];
-  const unitPrice = choice?.price == null ? null : choice.price + offered.filter((addon) => addons.includes(addon.id)).reduce((sum, addon) => sum + addon.price, 0);
   const money = (value: number) => new Intl.NumberFormat('uk-UA', { style: 'currency', currency: data.currency, maximumFractionDigits: 0 }).format(value);
   return <form className="bk-purchase" onSubmit={async (event) => {
     event.preventDefault();

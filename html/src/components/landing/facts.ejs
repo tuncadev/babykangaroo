@@ -1,0 +1,5 @@
+<section class="section lp-facts<%= section.wide ? ' lp-facts--wide' : '' %>" id="lp-facts">
+  <div class="container"><ul>
+    <% section.items.forEach((key) => { const fact = landingFact(key); %><li><span class="lp-facts__icon"><i data-lucide="<%= fact.icon %>"></i></span><div><h3><%= fact.title %></h3><p><%= fact.text %></p></div></li><% }) %>
+  </ul></div>
+</section>
