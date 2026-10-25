@@ -7,7 +7,8 @@ import type { Verification } from './bots';
  *   verified: IP inside the owner's published ranges, or forward-confirmed reverse DNS on the owner's domain;
  *   spoofed:  a check was possible and failed (e.g. "GPTBot" from a random server);
  *   claimed:  the owner publishes no way to check, or the check could not run (list or DNS unreachable).
- * The IP is used in memory only and never stored. Results are cached per IP for a day.
+ * The IP is kept in memory only (results cached per IP for a day); a spoofed bot's IP is written to the security log
+ * (lib/security-log.ts, owner decision 2026-10-25).
  */
 export type BotStatus = 'verified' | 'spoofed' | 'claimed';
 

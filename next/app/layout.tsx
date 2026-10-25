@@ -31,8 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
   description: "Дитячі меблі Viorina Deko від BabyKangaroo.",
   openGraph: { type: "website", siteName: site.name, locale: site.locale, images: [DEFAULT_SHARE_IMAGE] },
   twitter: { card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE] },
-  // Previews never, and the whole shop not until indexing is switched on (lib/indexing.ts).
-  ...(preview || !indexingAllowed() ? { robots: { index: false, follow: false } } : {}),
+  // Previews never, and the whole shop not until indexing is switched on (lib/indexing.ts); then index and follow,
+  // with large image previews and full snippets for Google.
+  robots: preview || !indexingAllowed() ? { index: false, follow: false }
+    : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
   ...(isBuildPhase() ? { other: { 'bk-build': 'shell' } } : {}),
   };
 }
