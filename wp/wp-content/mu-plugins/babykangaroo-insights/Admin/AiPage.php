@@ -27,7 +27,7 @@ final class AiPage implements Page
 
     public function render(Filters $filters): void
     {
-        Ui::open($this->slug(), 'AI та боти', 'Хто з AI-сервісів і пошукових роботів читає сайт. Кожен бот перевіряється за опублікованими IP-діапазонами або DNS власника: підроблені «GPTBot» не потрапляють у звіти AI.');
+        Ui::open($this->slug(), 'AI та боти', 'Назви ботів і компаній визначено за User-Agent — цей заголовок можна підробити. Лише статус «Підтверджений» означає успішну перевірку IP або DNS. «Не підтверджено» не означає довіру до запиту. Розпізнані спроби доступу до секретів та експлойтів потрапляють у «Безпеку», незалежно від назви бота; старі записи можуть містити такі запити.');
         $bots = [];
         foreach ($this->s->traffic->values('bot', $filters, 'source') as $bot) { $bots[$bot] = $bot; }
         Ui::filters($this->slug(), $filters, ['by' => ['bots' => 'Боти', 'pages' => 'Сторінки'], 'botgroup' => array_map(static fn (array $g): string => $g[0], Sources::BOT_GROUPS), 'status' => array_map(static fn (array $s): string => $s[0], Sources::STATUSES), 'source' => $bots, 'landing' => 'text']);
@@ -64,7 +64,7 @@ final class AiPage implements Page
         }
         $rows = array_map(static fn (array $row): array => $row + ['company' => self::COMPANIES[$row['bot']] ?? '—'], $this->s->traffic->bots($filters, true));
         return ['name' => 'bots', 'rows' => $rows, 'columns' => [
-            'bot' => ['label' => 'Бот'], 'company' => ['label' => 'Компанія'], 'group' => ['label' => 'Тип', 'type' => 'botgroup'],
+            'bot' => ['label' => 'Заявлений бот'], 'company' => ['label' => 'Заявлена компанія'], 'group' => ['label' => 'Тип', 'type' => 'botgroup'],
             'status' => ['label' => 'Перевірка', 'type' => 'status'], 'path' => ['label' => 'Шлях / URL', 'type' => 'path'],
             'hits' => ['label' => 'Запити', 'type' => 'int', 'total' => true],
             'first' => ['label' => 'Перший візит', 'type' => 'date'], 'last' => ['label' => 'Останній візит', 'type' => 'date'],
