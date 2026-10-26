@@ -134,12 +134,14 @@ final class TrafficRepository
         return $matrix;
     }
 
-    /** @return list<array{bot: string, group: string, status: string, hits: int, pages: int, first: string, last: string}> */
-    public function bots(Filters $filters): array
+    /** @return list<array{bot: string, group: string, status: string, path: string, hits: int, pages: int, first: string, last: string}> */
+    public function bots(Filters $filters, bool $byPath = false): array
     {
         global $wpdb;
-        $rows = $wpdb->get_results('SELECT source, MAX(grp) AS grp, status, SUM(hits) AS hits, COUNT(DISTINCT path) AS pages, MIN(day) AS first, MAX(day) AS last FROM ' . Schema::traffic() . $this->where('bot', $filters) . ' GROUP BY source, status ORDER BY hits DESC', ARRAY_A) ?: [];
-        return array_map(static fn (array $row): array => ['bot' => (string) $row['source'], 'group' => (string) $row['grp'], 'status' => (string) $row['status'], 'hits' => (int) $row['hits'], 'pages' => (int) $row['pages'], 'first' => (string) $row['first'], 'last' => (string) $row['last']], $rows);
+        $pathColumn = $byPath ? 'path' : "'' AS path";
+        $groupBy = $byPath ? 'source, status, path' : 'source, status';
+        $rows = $wpdb->get_results('SELECT source, MAX(grp) AS grp, status, ' . $pathColumn . ', SUM(hits) AS hits, COUNT(DISTINCT path) AS pages, MIN(day) AS first, MAX(day) AS last FROM ' . Schema::traffic() . $this->where('bot', $filters) . ' GROUP BY ' . $groupBy . ' ORDER BY hits DESC, source, status, path', ARRAY_A) ?: [];
+        return array_map(static fn (array $row): array => ['bot' => (string) $row['source'], 'group' => (string) $row['grp'], 'status' => (string) $row['status'], 'path' => (string) $row['path'], 'hits' => (int) $row['hits'], 'pages' => (int) $row['pages'], 'first' => (string) $row['first'], 'last' => (string) $row['last']], $rows);
     }
 
     /** @return list<array{path: string, total: int, ai: int, search: int, other: int, bots: int}> verified/claimed requests per page */

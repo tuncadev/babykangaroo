@@ -46,7 +46,7 @@ final class AiPage implements Page
         ]);
         Ui::chart('Запити ботів за днями', $this->s->traffic->daily('bot', $filters, 'status'), array_map(static fn (array $s): array => [$s[0], $s[1]], Sources::STATUSES));
         $report = $this->report($filters);
-        Ui::table($filters->get('by') === 'pages' ? 'Сторінки, які читають боти' : 'Боти', $report['columns'], $report['rows'], $filters->get('by') === 'pages' ? 'Без підробок. «AI» — AI-пошук і AI-навчання разом.' : '');
+        Ui::table($filters->get('by') === 'pages' ? 'Сторінки, які читають боти' : 'Боти', $report['columns'], $report['rows'], $filters->get('by') === 'pages' ? 'Без підробок. «AI» — AI-пошук і AI-навчання разом.' : 'Окремий рядок для кожного бота, статусу перевірки та шляху. «Запити» — кількість звернень до цього шляху за вибраний період.');
         echo '<section class="bki-panel"><div class="bki-panel__head"><h2>Статуси перевірки</h2></div><ul class="bki-legend-list">';
         foreach (Sources::STATUSES as $key => [$label, $colour, $note]) { echo '<li><span class="bki-pill" style="--c:' . esc_attr($colour) . '">' . esc_html($label) . '</span><small>' . esc_html($note) . '</small></li>'; }
         echo '<li><b>Як перевіряємо</b><small>Google, Bing, OpenAI, Perplexity, Apple, Common Crawl — офіційні списки IP; Google, Bing, Apple, Amazon, Yandex — зворотний і прямий DNS. Anthropic, Meta, Telegram та інші не публікують способу перевірки.</small></li></ul></section>';
@@ -62,11 +62,12 @@ final class AiPage implements Page
                 'other' => ['label' => 'Інші', 'type' => 'int', 'total' => true], 'bots' => ['label' => 'Ботів', 'type' => 'int'],
             ]];
         }
-        $rows = array_map(static fn (array $row): array => $row + ['company' => self::COMPANIES[$row['bot']] ?? '—'], $this->s->traffic->bots($filters));
+        $rows = array_map(static fn (array $row): array => $row + ['company' => self::COMPANIES[$row['bot']] ?? '—'], $this->s->traffic->bots($filters, true));
         return ['name' => 'bots', 'rows' => $rows, 'columns' => [
             'bot' => ['label' => 'Бот'], 'company' => ['label' => 'Компанія'], 'group' => ['label' => 'Тип', 'type' => 'botgroup'],
-            'status' => ['label' => 'Перевірка', 'type' => 'status'], 'hits' => ['label' => 'Запити', 'type' => 'int', 'total' => true],
-            'pages' => ['label' => 'Сторінок', 'type' => 'int'], 'first' => ['label' => 'Перший візит', 'type' => 'date'], 'last' => ['label' => 'Останній візит', 'type' => 'date'],
+            'status' => ['label' => 'Перевірка', 'type' => 'status'], 'path' => ['label' => 'Шлях / URL', 'type' => 'path'],
+            'hits' => ['label' => 'Запити', 'type' => 'int', 'total' => true],
+            'first' => ['label' => 'Перший візит', 'type' => 'date'], 'last' => ['label' => 'Останній візит', 'type' => 'date'],
         ]];
     }
 }
