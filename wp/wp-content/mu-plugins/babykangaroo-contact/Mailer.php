@@ -67,7 +67,6 @@ final class Mailer
             sprintf('Ми отримали ваше звернення %s («%s»).', $request['number'], $request['reasonLabel']),
             'Відповімо в робочі години: ' . $shop['hours'] . '.',
             '',
-            'Якщо щось термінове, телефонуйте: ' . $shop['phone'] . '.',
             'Щоб доповнити звернення, просто відповідайте на цей лист і вкажіть номер ' . $request['number'] . '.',
             '',
             'BabyKangaroo — магазин дитячих меблів',
@@ -76,7 +75,7 @@ final class Mailer
         return wp_mail($email, 'Ваше звернення ' . $request['number'] . ' прийнято — BabyKangaroo', implode("\n", $lines), $headers);
     }
 
-    /** @return array{email: string, phone: string, hours: string} */
+    /** @return array{email: string, hours: string} */
     private function business(): array
     {
         $known = class_exists(\BabyKangaroo\Business\Details::class);
@@ -91,12 +90,7 @@ final class Mailer
         $label = $range ? $names[$days[0]] . '–' . $names[$days[count($days) - 1]] : implode(', ', array_map(static fn (string $day): string => $names[$day], $days));
         $time = ($details['opens'] ?? '') !== '' ? $details['opens'] . '–' . $details['closes'] : '';
         $hours = implode(', ', array_filter([$label, $time]));
-        return ['email' => $email, 'phone' => $this->displayPhone((string) ($details['phone'] ?? '')), 'hours' => $hours];
-    }
-
-    private function displayPhone(string $phone): string
-    {
-        return preg_match('/^\+380(\d{2})(\d{3})(\d{2})(\d{2})$/', $phone, $m) ? "+380 {$m[1]} {$m[2]} {$m[3]} {$m[4]}" : $phone;
+        return ['email' => $email, 'hours' => $hours];
     }
 
     /** Header-safe text: no line breaks, no angle brackets. */

@@ -9,7 +9,6 @@ export type Business = {
   residence: string;
   residenceSame: boolean;
   email: string;
-  phone: string;
   hours: { days: string[]; opens: string; closes: string };
   instagram: string;
   returnDays: number;
@@ -40,8 +39,3 @@ export function workingHours(hours: Business['hours'], short = false): string {
   return `${label}, ${hours.opens}–${hours.closes}`;
 }
 
-/** +380936089592 → +380 93 608 95 92 (other countries stay as entered). */
-export function displayPhone(phone: string): string {
-  const match = phone.match(/^\+380(\d{2})(\d{3})(\d{2})(\d{2})$/);
-  return match ? `+380 ${match[1]} ${match[2]} ${match[3]} ${match[4]}` : phone;
-}

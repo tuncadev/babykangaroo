@@ -11,7 +11,6 @@ const tabs = [AI, ...contactReasons.map((reason) => reason.id)];
 /** Direct contacts from «Дані магазину» (html/src/components/contact/shop-contacts.ejs); hidden when WordPress is unavailable. */
 function Contacts({ contacts }: { contacts: ShopContacts }) {
   return <div className="cf-contacts cf-contacts--compact">
-    <a href={contacts.phoneHref}><Icon name="phone" /><span><small>Телефон</small>{contacts.phone}</span></a>
     <a href={`mailto:${contacts.email}`}><Icon name="mail" /><span><small>E-mail</small>{contacts.email}</span></a>
     {contacts.hours && <p><Icon name="clock" /><span><small>Відповідаємо</small>{contacts.hours}</span></p>}
   </div>;

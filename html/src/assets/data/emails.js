@@ -4,8 +4,6 @@ export const emailShop = {
   name: "BabyKangaroo",
   url: "https://babykangaroo.shop",
   email: "shop@babykangaroo.shop",
-  phone: "+380 93 608 95 92",
-  phoneHref: "tel:+380936089592",
 };
 
 export const emailOrder = {

@@ -1,6 +1,6 @@
 import content from './content/legal.json';
 import { siteOrigin } from './site';
-import { displayPhone, workingHours, type Business } from './business';
+import { workingHours, type Business } from './business';
 import type { BankAccount } from './checkout-types';
 
 /** Legal documents shown together on /legal (one page, document tabs; owner decision 2026-10-17). */
@@ -27,7 +27,6 @@ export function legalTokens(business: Business): LegalTokens {
     taxId: business.seller.taxId,
     address: business.address.full,
     email: business.email,
-    phone: displayPhone(business.phone),
     hours: workingHours(business.hours),
     site: siteOrigin().replace(/^https?:\/\//, ''),
     returnDays: String(business.returnDays),
@@ -51,7 +50,6 @@ export function sellerDetails(business: Business): [string, string][] {
     ['Оподаткування', business.seller.taxStatus],
     ...(business.seller.kved ? [['КВЕД', business.seller.kved] as [string, string]] : []),
     ['Електронна пошта', business.email],
-    ['Телефон', displayPhone(business.phone)],
   ];
 }
 
@@ -78,7 +76,6 @@ export function requisitesDetails(business: Business, accounts: BankAccount[]): 
     ['Місцезнаходження', business.address.full],
     ...bankDetails(business, accounts),
     ['Електронна пошта', business.email],
-    ['Телефон', displayPhone(business.phone)],
   ];
 }
 
