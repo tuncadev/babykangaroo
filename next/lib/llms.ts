@@ -5,7 +5,7 @@ import { productUrl } from './product-url';
 import { absoluteUrl, site } from './site';
 import info from './content/info.json';
 import { legalDocuments, legalPath, legalText, legalTokens } from './legal';
-import { displayPhone, workingHours, type Business } from './business';
+import { workingHours, type Business } from './business';
 
 /** Markdown for AI assistants (llmstxt.org): /llms.txt is the short guide, /llms-full.txt adds the whole catalogue. */
 function pages(business: Business | null) {
@@ -29,7 +29,7 @@ export function llmsSummary(categories: Category[], business: Business | null): 
     `# ${site.name}`, '',
     `> ${site.name} — український інтернет-магазин дитячих меблів фабрики ${site.brand}: ліжка та ліжка-машинки, ліжка-кімнати, письмові столи, крісла й пуфи, шафи, комоди, матраци й текстиль для сну. Ціни в гривнях, доставка «Новою поштою» по Україні.`, '',
     `- Сайт: ${absoluteUrl('/')}`,
-    ...(business ? [`- Телефон: ${displayPhone(business.phone)}`, `- E-mail: ${business.email}`, `- Години відповідей: ${workingHours(business.hours, true)}`] : []),
+    ...(business ? [`- E-mail: ${business.email}`, `- Години відповідей: ${workingHours(business.hours, true)}`] : []),
     `- Повний каталог з цінами для AI-асистентів: ${absoluteUrl('/llms-full.txt')}`, '',
     '## Каталог', '', `- [Усі товари](${absoluteUrl('/catalog')})`,
     ...top.flatMap((category) => [

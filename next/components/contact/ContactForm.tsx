@@ -7,7 +7,7 @@ import ContactFieldInput from './ContactFieldInput';
 import ContactFiles, { type PickedFile } from './ContactFiles';
 import { commonError, fieldError, fieldId, formatPhone, serverErrorId, type CommonValues, type FieldValue } from './contact-validation';
 
-export type ShopContacts = { phone: string; phoneHref: string; email: string; hours: string };
+export type ShopContacts = { email: string; hours: string };
 type Problem = { id: string; label: string; message: string };
 const CHANNEL_TEXT: Record<string, string> = { 'Дзвінок': 'дзвінком', 'SMS або месенджер': 'повідомленням', 'E-mail': 'листом на e-mail' };
 const emptyCommon: CommonValues = { message: '', name: '', phone: '', email: '', channel: contactChannels[0], consent: false, website: '' };

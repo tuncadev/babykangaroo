@@ -1,13 +1,11 @@
 // Contact page fixture for the five «Зв'яжіться з нами» examples (contact-1…5.html, 2026-10-18).
 // Every example uses the same reasons, fields and texts; only the presentation differs.
-// The storefront will read phone, e-mail and hours from WordPress → «Дані магазину»; the values below
+// The storefront will read e-mail and hours from WordPress → «Дані магазину»; the values below
 // are the ones in docs/legal/07-seller-contacts.md and the current contacts page.
 // Field names are the payload keys the later WordPress handler (babykangaroo-mail) will receive.
 
 export const shopContacts = {
-  phone: "+380 93 608 95 92",
-  phoneHref: "tel:+380936089592",
-  email: "info@babykangaroo.com.ua",
+  email: "shop@babykangaroo.shop",
   hours: "Пн–Пт, 09:00–18:00",
   hoursNote: "Повідомлення у вихідні побачимо й відповімо в найближчий робочий день.",
 };

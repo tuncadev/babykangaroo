@@ -18,6 +18,7 @@ import { contactReasons, contactChannels, contactVariants, shopContacts } from "
 import { landings, selectProducts, landingFact, landingHref } from "./src/assets/data/landings.js";
 import { campaignProducts } from "./src/assets/data/campaign-catalog.js";
 import { campaignFamilies } from "./src/assets/data/campaign-families.js";
+import { emailTemplatesPlugin, emailPreviewData } from "./email-templates.js";
 
 const root = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -84,6 +85,7 @@ export default defineConfig({
   root,
   publicDir: "../public",
   plugins: [
+    emailTemplatesPlugin(),
     {
       name: "babykangaroo-ejs",
       transformIndexHtml: {
@@ -91,7 +93,7 @@ export default defineConfig({
         handler(html) {
           return ejs.render(
             html,
-            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts, campaignFamilies },
+            { products, categories, heroSlides, money, priceBuckets, colorFamilies, legalDocuments, account, menuCategories, menuVariants, productCount, logoExamples, contactReasons, contactChannels, contactVariants, shopContacts, landings, selectProducts, landingFact, landingHref, campaignProducts, campaignFamilies, ...emailPreviewData },
             { filename: `${root}/index.html` },
           );
         },
@@ -103,6 +105,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        emails: `${root}/emails.html`,
         home: `${root}/index.html`,
         product: `${root}/product.html`,
         deliveryAndReturns: `${root}/delivery-and-returns.html`,

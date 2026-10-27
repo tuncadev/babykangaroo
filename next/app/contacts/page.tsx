@@ -5,7 +5,7 @@ import ContactCenter from '@/components/contact/ContactCenter';
 import type { ShopContacts } from '@/components/contact/ContactForm';
 import { breadcrumbSchema } from '@/lib/schema';
 import { pageMetadata } from '@/lib/seo';
-import { displayPhone, getBusiness, workingHours } from '@/lib/business';
+import { getBusiness, workingHours } from '@/lib/business';
 
 export const metadata = pageMetadata({
   title: 'Звʼяжіться з нами — BabyKangaroo',
@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 /** «Зв'яжіться з нами» (approved html/src/contact-4.html «Центр підтримки»); contacts come live from «Дані магазину». */
 export default async function ContactsPage() {
   const business = await getBusiness();
-  const contacts: ShopContacts | null = business ? { phone: displayPhone(business.phone), phoneHref: `tel:${business.phone}`, email: business.email, hours: workingHours(business.hours, true) } : null;
+  const contacts: ShopContacts | null = business ? { email: business.email, hours: workingHours(business.hours, true) } : null;
   return <StorefrontShell>
     <JsonLd data={[breadcrumbSchema([{ name: 'Головна', path: '/' }, { name: 'Звʼяжіться з нами', path: '/contacts' }])]} />
     <main id="main">

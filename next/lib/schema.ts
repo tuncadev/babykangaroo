@@ -25,10 +25,10 @@ const returnPolicy = (business: Business) => ({
 /** The shop itself and the website, on every page; contact details only when WordPress answered (lib/business.ts). */
 export function siteSchema(business: Business | null) {
   const contact = business ? {
-    telephone: business.phone, email: business.email,
+    email: business.email,
     address: { '@type': 'PostalAddress', addressLocality: business.address.city, streetAddress: business.address.street, postalCode: business.address.postalCode, addressRegion: business.address.region, addressCountry: site.country },
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: business.hours.days, opens: business.hours.opens, closes: business.hours.closes },
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: business.phone, email: business.email, availableLanguage: ['uk'] },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: business.email, availableLanguage: ['uk'] },
     hasMerchantReturnPolicy: returnPolicy(business),
     ...(business.instagram ? { sameAs: [business.instagram] } : {}),
   } : {};

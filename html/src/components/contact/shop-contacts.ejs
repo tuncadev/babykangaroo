@@ -1,6 +1,5 @@
 <%# Direct contacts. On the storefront they come from WordPress → «Дані магазину». %>
 <div class="cf-contacts<%= locals.compact ? ' cf-contacts--compact' : '' %>">
-  <a href="<%= shopContacts.phoneHref %>"><i data-lucide="phone"></i><span><small>Телефон</small><%= shopContacts.phone %></span></a>
   <a href="mailto:<%= shopContacts.email %>"><i data-lucide="mail"></i><span><small>E-mail</small><%= shopContacts.email %></span></a>
   <p><i data-lucide="clock"></i><span><small>Відповідаємо</small><%= shopContacts.hours %></span></p>
 </div>
