@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Листи покупцям — BabyKangaroo</title>
+    <link rel="stylesheet" href="/assets/styles/components/email-preview.css" />
+  </head>
+  <body>
+    <header class="preview-header">
+      <a class="preview-brand" href="/">Baby<span>Kangaroo</span><small>магазин дитячих меблів</small></a>
+      <a class="back-link" href="/account-orders.html">До прикладів замовлень ↗</a>
+    </header>
+    <main class="preview-layout">
+      <aside class="preview-sidebar">
+        <p class="preview-kicker">Листи покупцям</p>
+        <h1>Турбота на кожному кроці.</h1>
+        <p class="preview-intro">Вісім листів від першого «дякуємо» до завершення покупки. Одна впізнавана мова BabyKangaroo.</p>
+        <nav aria-label="Приклади листів">
+          <% emailTemplates.forEach((email, index) => { %>
+            <a href="#<%= email.id %>" data-email-choice="<%= email.id %>" <%- index === 0 ? 'aria-current="true"' : '' %>><span class="status-dot <%= email.tone %>"></span><%= email.label %></a>
+          <% }); %>
+        </nav>
+        <p class="preview-note">Демонстраційне замовлення.<br />Листи не надсилаються.</p>
+      </aside>
+      <section class="preview-workspace" aria-label="Перегляд HTML-листа">
+        <div class="preview-toolbar">
+          <fieldset><legend class="visually-hidden">Ширина перегляду</legend><button type="button" data-preview-width="desktop" aria-pressed="true">Комп’ютер</button><button type="button" data-preview-width="mobile" aria-pressed="false">Телефон · 390</button></fieldset>
+          <a href="/emails/received.html" data-email-open target="_blank" rel="noopener">Відкрити HTML ↗</a>
+        </div>
+        <div class="inbox-meta" aria-live="polite">
+          <p><span>Від</span><strong>BabyKangaroo</strong> &lt;shop@babykangaroo.shop&gt;</p>
+          <p><span>Тема</span><strong data-email-subject><%= emailTemplates[0].subject.replace('{order_number}', emailOrder.number) %></strong></p>
+          <p class="inbox-preheader" data-email-preheader><%= emailTemplates[0].preheader %></p>
+        </div>
+        <div class="email-stage" data-email-stage>
+          <iframe src="/emails/received.html" title="Лист: Замовлення прийнято" data-email-frame></iframe>
+        </div>
+        <noscript><p>Окремі HTML-листи доступні за посиланнями нижче.</p></noscript>
+        <details class="email-files"><summary>Усі HTML-файли</summary><ul><% emailTemplates.forEach((email) => { %><li><a href="/emails/<%= email.id %>.html"><%= email.label %></a></li><% }); %></ul></details>
+      </section>
+    </main>
+    <script type="module" src="/assets/js/email-preview.js"></script>
+  </body>
+</html>

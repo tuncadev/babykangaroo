@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta name="format-detection" content="telephone=no,date=no,address=no,email=no" />
+    <title><%= email.subject.replace('{order_number}', emailOrder.number) %></title>
+    <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+    <style>
+      a:focus-visible { outline: 2px solid #17405e; outline-offset: 3px; }
+      @media only screen and (max-width: 620px) {
+        .email-pad { padding-left: 22px !important; padding-right: 22px !important; }
+        .email-heading { font-size: 28px !important; line-height: 34px !important; }
+        .email-outer { padding: 12px 0 !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;width:100%;background-color:#f4f9fc;color:#17333d;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+    <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;" aria-hidden="true"><%= email.preheader %></div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f4f9fc;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+      <tr><td align="center" class="email-outer" style="padding:32px 12px;">
+        <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #d5e5ef;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+          <tr><td class="email-pad" style="padding:30px 36px;background-color:#eaf5fc;border-bottom:1px solid #d5e5ef;">
+            <a href="<%= emailShop.url %>" style="color:#022335;font-size:28px;line-height:34px;font-weight:bold;text-decoration:none;letter-spacing:-1px;">Baby<span style="color:#dc2626;">Kangaroo</span></a>
+            <p style="margin:3px 0 0;color:#17405e;font-size:12px;line-height:18px;letter-spacing:0.5px;">магазин дитячих меблів</p>
+          </td></tr>
+          <tr><td class="email-pad" style="padding:32px 36px 0;">
+            <p style="margin:0 0 18px;color:#5b7488;font-size:13px;line-height:20px;">Замовлення №<%= emailOrder.number %> &nbsp;·&nbsp; <%= emailOrder.date %></p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="<%= email.tone === 'peach' ? '#fde9e2' : '#eaf5fc' %>" style="padding:6px 12px;color:<%= email.tone === 'peach' ? '#8a3b2f' : '#17405e' %>;font-size:12px;line-height:18px;font-weight:bold;border-radius:4px;"><%= email.label %></td></tr></table>
+            <h1 class="email-heading" style="margin:18px 0 22px;color:#17405e;font-size:34px;line-height:40px;font-weight:bold;letter-spacing:-0.7px;"><%= email.heading %></h1>
+            <p style="margin:0 0 12px;font-size:16px;line-height:26px;"><%= emailOrder.greeting ? `Вітаємо, ${emailOrder.greeting}!` : 'Вітаємо!' %></p>
+            <p style="margin:0 0 24px;font-size:16px;line-height:26px;"><%= email.intro %></p>
+            <% if (email.id === 'shipped' || email.id === 'refunded') { %>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#eaf5fc;border-left:3px solid #17405e;"><tr><td style="padding:20px;">
+                <p style="margin:0 0 7px;color:#17405e;font-size:13px;line-height:20px;"><%= email.id === 'shipped' ? 'Номер ТТН Нової пошти' : 'Сума повернення' %></p>
+                <p style="margin:0;color:#17405e;font-size:24px;line-height:32px;font-weight:bold;"><%= email.id === 'shipped' ? emailOrder.ttn : emailMoney(emailOrder.refund) %></p>
+              </td></tr></table>
+            <% } %>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td bgcolor="#17405e" style="border-radius:6px;mso-padding-alt:16px 24px;">
+              <a href="<%= email.action === 'tracking' ? emailOrder.trackingUrl : email.action === 'payment' ? emailOrder.paymentUrl : emailOrder.url %>" style="display:inline-block;border:1px solid #17405e;border-radius:6px;background-color:#17405e;padding:15px 23px;color:#ffffff;font-size:15px;line-height:22px;font-weight:bold;text-align:center;text-decoration:none;mso-padding-alt:0;"><%= email.button %></a>
+            </td></tr></table>
+          </td></tr>
+          <tr><td class="email-pad" style="padding:0 36px;"><%- include('summary.ejs') %></td></tr>
+          <tr><td class="email-pad" style="padding:24px 36px;"><%- include('delivery.ejs') %></td></tr>
+          <tr><td class="email-pad" style="padding:0 36px 32px;">
+            <h2 style="margin:0 0 8px;color:#17405e;font-size:17px;line-height:24px;"><%= email.nextTitle %></h2>
+            <p style="margin:0;font-size:14px;line-height:23px;"><%= email.next %></p>
+            <p style="margin:24px 0 0;font-size:15px;line-height:24px;">З турботою про ваш маленький світ,<br /><strong style="color:#17405e;">команда BabyKangaroo</strong></p>
+          </td></tr>
+          <tr><td class="email-pad" style="padding:26px 36px;background-color:#eaf5fc;border-top:1px solid #d5e5ef;"><%- include('footer.ejs') %></td></tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+        <p style="max-width:520px;margin:16px 12px 0;color:#5b7488;font-size:12px;line-height:19px;">Зразок листа · усі дані замовлення демонстраційні.</p>
+      </td></tr>
+    </table>
+  </body>
+</html>

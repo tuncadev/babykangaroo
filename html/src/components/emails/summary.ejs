@@ -1,0 +1,24 @@
+<h2 style="margin:0 0 16px;color:#17405e;font-size:18px;line-height:26px;">Ваше замовлення</h2>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;font-size:14px;line-height:22px;">
+  <caption style="text-align:left;font-size:12px;line-height:18px;color:#5b7488;padding-bottom:8px;">Склад і початкова сума замовлення №<%= emailOrder.number %></caption>
+  <thead><tr>
+    <th scope="col" align="left" style="padding:10px 0;border-top:1px solid #d5e5ef;border-bottom:1px solid #d5e5ef;color:#5b7488;font-size:12px;">Товар</th>
+    <th scope="col" align="right" style="padding:10px 0 10px 12px;border-top:1px solid #d5e5ef;border-bottom:1px solid #d5e5ef;color:#5b7488;font-size:12px;">Сума</th>
+  </tr></thead>
+  <tbody>
+    <% emailOrder.items.forEach((item) => { %>
+    <tr>
+      <td valign="top" style="padding:16px 12px 16px 0;border-bottom:1px solid #d5e5ef;">
+        <strong style="color:#17405e;font-size:15px;"><%= item.name %></strong><br />
+        <span style="color:#5b7488;font-size:12px;line-height:20px;"><%= item.options %><br />Кількість: <%= item.quantity %></span>
+      </td>
+      <td align="right" valign="top" style="padding:16px 0;border-bottom:1px solid #d5e5ef;white-space:nowrap;font-weight:bold;"><%= emailMoney(item.total) %></td>
+    </tr>
+    <% }); %>
+  </tbody>
+  <tfoot>
+    <tr><th scope="row" align="left" style="padding:16px 0 6px;font-weight:normal;color:#5b7488;">Товари</th><td align="right" style="padding:16px 0 6px;white-space:nowrap;"><%= emailMoney(emailOrder.subtotal) %></td></tr>
+    <tr><th scope="row" align="left" style="padding:0 8px 16px 0;font-weight:normal;color:#5b7488;">Доставка до відділення</th><td align="right" style="padding:0 0 16px;white-space:nowrap;"><%= emailOrder.shipping === 0 ? 'Безкоштовно' : emailMoney(emailOrder.shipping) %></td></tr>
+    <tr><th scope="row" align="left" style="padding:16px 0;border-top:2px solid #17405e;color:#17405e;font-size:17px;">Разом</th><td align="right" style="padding:16px 0;border-top:2px solid #17405e;color:#17405e;font-size:22px;font-weight:bold;white-space:nowrap;"><%= emailMoney(emailOrder.total) %></td></tr>
+  </tfoot>
+</table>
