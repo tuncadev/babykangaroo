@@ -6,7 +6,7 @@ import { siteOrigin } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 /** Private and transactional pages, closed to every crawler. */
-const PRIVATE = ['/account', '/cart', '/checkout', '/wishlist', '/api/', '/cta-templates', '/product-section-templates-responsive'];
+const PRIVATE = ['/account', '/order', '/cart', '/checkout', '/wishlist', '/api/', '/cta-templates', '/product-section-templates-responsive'];
 
 /**
  * Bot policy (owner decisions D1–D3, 2026-10-16): search engines, AI search and AI training crawlers and link-preview

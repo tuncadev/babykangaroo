@@ -26,7 +26,7 @@ final class ShippedEmail extends \WC_Email
 
     public function get_default_subject(): string
     {
-        return 'Ваше замовлення {order_number} уже в дорозі';
+        return 'ТТН для замовлення №{order_number} створено — BabyKangaroo';
     }
 
     public function get_default_heading(): string
@@ -55,11 +55,13 @@ final class ShippedEmail extends \WC_Email
     public function get_content_html(): string
     {
         $order = $this->object;
+        $custom = apply_filters('babykangaroo_shipped_email_html', null, $order, $this);
+        if (is_string($custom)) { return $custom; }
         $shipment = apply_filters('babykangaroo_order_shipment', ['ttn' => '', 'eta' => ''], $order);
         ob_start();
         do_action('woocommerce_email_header', $this->get_heading(), $this);
         echo '<p>' . esc_html(sprintf('Вітаємо, %s!', $order->get_billing_first_name())) . '</p>';
-        echo '<p>' . esc_html(sprintf('Замовлення %s передали Новій пошті.', $order->get_order_number())) . '</p>';
+        echo '<p>' . esc_html(sprintf('Для замовлення %s створено ТТН Нової пошти. Рух посилки з’явиться після приймання перевізником.', $order->get_order_number())) . '</p>';
         if ($shipment['ttn'] !== '') {
             echo '<p>Номер ТТН: <strong>' . esc_html($shipment['ttn']) . '</strong><br><a href="' . esc_url(Shipment::trackingUrl($shipment['ttn'])) . '">Відстежити посилку на сайті Нової пошти</a></p>';
         }
@@ -75,7 +77,7 @@ final class ShippedEmail extends \WC_Email
     {
         $order = $this->object;
         $shipment = apply_filters('babykangaroo_order_shipment', ['ttn' => '', 'eta' => ''], $order);
-        $lines = [sprintf('Вітаємо, %s!', $order->get_billing_first_name()), sprintf('Замовлення %s передали Новій пошті.', $order->get_order_number())];
+        $lines = [sprintf('Вітаємо, %s!', $order->get_billing_first_name()), sprintf('Для замовлення %s створено ТТН Нової пошти. Рух посилки з’явиться після приймання перевізником.', $order->get_order_number())];
         if ($shipment['ttn'] !== '') {
             $lines[] = 'Номер ТТН: ' . $shipment['ttn'];
             $lines[] = 'Відстежити: ' . Shipment::trackingUrl($shipment['ttn']);

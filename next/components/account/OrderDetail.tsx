@@ -10,7 +10,7 @@ import { BankAccountDetails, BankPaymentQr } from '@/components/checkout/BankDet
 import { bankDetailsHref } from '@/lib/rekvizyty';
 
 /** html/src/components/account/order-detail.ejs */
-export default function OrderDetail({ order, payFailed }: { order: AccountOrderDetail; payFailed: boolean }) {
+export default function OrderDetail({ order, payFailed, guest = false }: { order: AccountOrderDetail; payFailed: boolean; guest?: boolean }) {
   const status = orderStatus(order.status);
   const eta = shortDate(order.delivery.eta);
   const title = order.status === 'shipped' ? `Їде до вас${eta ? ` · ${eta}` : ''}` : status.label;
@@ -44,7 +44,7 @@ export default function OrderDetail({ order, payFailed }: { order: AccountOrderD
           })}
         </ul>
         <div className="account-detail-actions">
-          {order.payable ? <PayForm number={order.number} className="button button-dark">Оплатити замовлення <Icon name="credit-card" /></PayForm> : <ReorderButton number={order.number} variant="detail" />}
+          {guest ? (order.payable && <form action="/api/checkout/retry" method="post"><input type="hidden" name="returnTo" value="order" /><button className="button button-dark" type="submit">Оплатити замовлення <Icon name="credit-card" /></button></form>) : order.payable ? <PayForm number={order.number} className="button button-dark">Оплатити замовлення <Icon name="credit-card" /></PayForm> : <ReorderButton number={order.number} variant="detail" />}
           <Link className="button button-outline" href="/contacts">Питання щодо замовлення <Icon name="message-circle" /></Link>
         </div>
         {payFailed && <p className="commerce-error" role="status">Не вдалося почати оплату. Спробуйте ще раз трохи згодом або оберіть іншу дію.</p>}
