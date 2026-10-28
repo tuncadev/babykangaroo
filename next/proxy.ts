@@ -20,7 +20,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const ip = clientAddress(request.headers);
   if (await isBlocked(ip)) return new NextResponse('Forbidden', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   const bot = classifyBot(agent);
-  const probe = probeOf(path);
+  // Classify the complete path; only the log/report value is truncated.
+  const probe = probeOf(request.nextUrl.pathname);
   if (probe) {
     countHit({ kind: 'probe', pattern: probe, path, claimed: bot?.bot ?? '' });
     logSecurity({ type: 'probe', ip, path, detail: probe, agent });
