@@ -19,6 +19,8 @@ function loadPixel(id: string) {
   fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
   window.fbq = fbq; window._fbq = fbq;
   addScript('https://connect.facebook.net/en_US/fbevents.js');
+  // Send only our explicit events, not automatic button clicks or page metadata.
+  fbq('set', 'autoConfig', false, id);
   fbq('init', id);
   flushMeta();
 }
