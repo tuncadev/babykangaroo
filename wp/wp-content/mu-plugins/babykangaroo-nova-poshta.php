@@ -14,6 +14,7 @@ add_action('plugins_loaded', static function (): void {
     if (!class_exists('WooCommerce') || !class_exists(\kirillbdev\WCUkrShipping\DB\Repositories\CityRepository::class)) {
         return;
     }
+    require_once __DIR__ . '/babykangaroo-nova-poshta/BranchEligibility.php';
     require_once __DIR__ . '/babykangaroo-nova-poshta/Directory.php';
     require_once __DIR__ . '/babykangaroo-nova-poshta/OrderDelivery.php';
     require_once __DIR__ . '/babykangaroo-nova-poshta/RestController.php';

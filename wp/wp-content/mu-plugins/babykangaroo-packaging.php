@@ -9,6 +9,7 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+require_once __DIR__ . '/babykangaroo-nova-poshta/BranchEligibility.php';
 require_once __DIR__ . '/babykangaroo-packaging/Boxes.php';
 require_once __DIR__ . '/babykangaroo-packaging/PackagingRepository.php';
 require_once __DIR__ . '/babykangaroo-packaging/WooSync.php';
