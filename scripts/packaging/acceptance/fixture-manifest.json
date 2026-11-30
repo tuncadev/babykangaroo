@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "fixtureOnly": true,
+  "provenance": {
+    "combinedArtifactSourceRevision": "09ccfe99f0d63cc09cbee9f12cdcdf97fd981d35",
+    "packedShippingRevision": "5f765b264fb6877c6002009515cfe192855f2d54",
+    "nodeMajor": 26,
+    "next": "16.4.6",
+    "php": "8.5",
+    "wordpress": "7.1.4",
+    "woocommerce": "11.2.1",
+    "wpGraphql": "2.26.0",
+    "mysql": "8.4.13"
+  },
+  "isolatedOrigins": {
+    "wordpress": "http://127.0.0.1:8180",
+    "storefront": "http://127.0.0.1:3100",
+    "browserDevTools": "http://127.0.0.1:9224"
+  },
+  "city": { "name": "Місто Фікстура", "ref": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" },
+  "branches": {
+    "ordinary": { "type": "ordinary", "perPlaceKg": 30, "totalKg": 30, "orderFixtureRef": "cccccccc-cccc-cccc-cccc-cccccccccccc" },
+    "locker": { "type": "locker", "perPlaceKg": 20, "totalKg": 20 },
+    "freight": { "type": "freight", "perPlaceKg": 1000, "totalKg": 1000, "orderFixtureRef": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" },
+    "narrow": { "type": "freight", "perPlaceKg": 30, "totalKg": 1000 }
+  },
+  "products": {
+    "freight": { "actualKg": 55, "packedCm": [175, 80, 12], "expectedBranches": ["freight"] },
+    "light": { "actualKg": 2, "packedCm": [32, 24, 10], "expectedBranches": ["ordinary", "locker", "freight", "narrow"] },
+    "volumetric": { "actualKg": 20, "packedCm": [110, 65, 25], "expectedBranches": ["freight"] },
+    "unknown": { "actualKg": 2, "packedCm": null, "expectedBranches": [] }
+  },
+  "campaign": {
+    "source": "instagram", "medium": "social", "campaign": "fixture-order", "content": "fixture-reel",
+    "expectedPostKey": "instagram|fixture-order|fixture-reel"
+  },
+  "expectedOrders": {
+    "ordinaryRejection": { "http": 400, "reportable": 0, "observedCheckoutDraftRows": 1, "fakePaymentCalls": 0 },
+    "freightAcceptance": { "http": 200, "reportable": 1, "paid": 0, "status": "on-hold", "fakePaymentCalls": 1 }
+  },
+  "providerPolicy": {
+    "allowed": [],
+    "denyCounters": ["carrier", "payment", "sms", "fiscal", "mail", "externalHttp"],
+    "expectedProviderCounterDeltaDuringWorkflow": 0
+  }
+}
