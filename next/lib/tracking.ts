@@ -1,4 +1,5 @@
 'use client';
+import { classifySource, validSource, type VisitSource } from './traffic-sources';
 // Browser side of the anonymous popularity tracking (server side: lib/tracking-server.ts).
 // sessionStorage only remembers, per tab, what was already counted; nothing leaves the browser except the event.
 
@@ -40,30 +41,41 @@ export function trackProductView(product: number) {
 
 const SOURCE = 'bk-source';
 
-/**
- * Once per tab: report where the visitor came from (referrer, UTM tags) and keep the server's answer in this tab, so
- * an add-to-cart can carry it to the order. Nothing about the person is sent or stored.
- */
-export function trackVisit() {
-  // A tagged link (UTM or ad click ID) is a new arrival even in a tab that already has a source, e.g. a tile on /ig.
-  let tagged = false;
-  try { tagged = /[?&](utm_[a-z]+|gclid|gbraid|wbraid|fbclid)=/.test(location.search); } catch {}
-  if (!tagged && session((storage) => storage.getItem(SOURCE))) return;
-  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) === location.href) return;
-  if (tagged) session((storage) => storage.setItem(`${SOURCE}-url`, location.href));
-  session((storage) => storage.setItem(SOURCE, '{}'));
-  void fetch('/api/visit', { method: 'POST', body: JSON.stringify({ referrer: document.referrer, url: location.href }), headers: { 'Content-Type': 'application/json' }, keepalive: true })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((source) => { if (source?.group) session((storage) => storage.setItem(SOURCE, JSON.stringify(source))); })
-    .catch(() => {});
+/** Classify the arrival from data already available to the browser, without waiting for analytics. */
+function arrivalSource(): VisitSource | null {
+  try {
+    return classifySource({ url: location.href, referrer: document.referrer, agent: navigator.userAgent });
+  } catch { return null; }
 }
 
-/** The source of this tab's visit, sent along with an add-to-cart (null when unknown or internal). */
-export function visitSource(): Record<string, string> | null {
+// A tagged link is a new arrival even in a tab that already has a source, e.g. a tile on /ig.
+function taggedUrl(): string | null {
+  try { return /[?&](utm_[a-z]+|gclid|gbraid|wbraid|fbclid)=/.test(location.search) ? location.href : null; }
+  catch { return null; }
+}
+
+/** Report the arrival once per tab or tagged URL. The response never changes cart attribution. */
+export function trackVisit() {
+  const tagged = taggedUrl();
+  if (!tagged && session((storage) => storage.getItem(SOURCE))) return;
+  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) === tagged) return;
+  if (tagged) session((storage) => storage.setItem(`${SOURCE}-url`, tagged));
+
+  // {} marks an internal or payment return as checked without assigning it a source.
+  session((storage) => storage.setItem(SOURCE, JSON.stringify(arrivalSource() ?? {})));
+  void fetch('/api/visit', { method: 'POST', body: JSON.stringify({ referrer: document.referrer, url: location.href }), headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+}
+
+/** The tab’s source for an add-to-cart, including a click before the analytics effect runs. */
+export function visitSource(): VisitSource | null {
+  const tagged = taggedUrl();
+  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) !== tagged) return arrivalSource();
+  const stored = session((storage) => storage.getItem(SOURCE));
+  if (!stored) return arrivalSource();
   try {
-    const value = JSON.parse(session((storage) => storage.getItem(SOURCE)) || 'null');
-    return value?.group ? value : null;
-  } catch { return null; }
+    // Old open tabs may still have {} from a tagged visit that failed before this change.
+    return validSource(JSON.parse(stored)) ?? (tagged ? arrivalSource() : null);
+  } catch { return tagged ? arrivalSource() : null; }
 }
 
 /** Random ID for this tab only (sessionStorage, not a cookie): lets «live» count open tabs without identifying anyone. */
