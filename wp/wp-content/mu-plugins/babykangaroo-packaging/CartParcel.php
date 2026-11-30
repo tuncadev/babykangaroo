@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace BabyKangaroo\Packaging;
 
+use BabyKangaroo\NovaPoshta\BranchEligibility;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -11,13 +13,11 @@ defined('ABSPATH') || exit;
  *   place   the heaviest box, kg (branches limit the weight per place)
  *   locker  true only when every line has boxes, the total is at most 20 kg and every box fits a locker cell
  *           (Nova Poshta offer: up to 20 kg, 60×40×30 cm including packaging)
+ * branchRequirements is derived from all packed places; null means compatibility is unknown.
  * Exposed in the Store API cart (extensions.babykangaroo-packaging) and as the `babykangaroo_cart_parcel` filter.
  */
 final class CartParcel
 {
-    public const LOCKER_MAX_KG = 20.0;
-    public const LOCKER_CELL_CM = [60, 40, 30];
-
     public function __construct(private readonly PackagingRepository $repository)
     {
     }
@@ -40,7 +40,7 @@ final class CartParcel
         did_action('woocommerce_blocks_loaded') ? $extend() : add_action('woocommerce_blocks_loaded', $extend);
     }
 
-    /** @return array{weight: float, place: float, boxes: int, locker: bool, complete: bool} */
+    /** @return array{weight: float, place: float, boxes: int, locker: bool, complete: bool, packedBranchCheckout: bool, branchRequirements: ?array} */
     public function forCart(\WC_Cart $cart): array
     {
         $boxes = [];
@@ -61,14 +61,20 @@ final class CartParcel
         }
         $weight = Boxes::weight($boxes);
         $place = $boxes ? max(array_column($boxes, 'weight')) : 0.0;
-        $locker = $complete && $boxes && $weight <= self::LOCKER_MAX_KG && !array_filter($boxes, [self::class, 'tooBigForLocker']);
-        return ['weight' => $weight, 'place' => round((float) $place, 2), 'boxes' => count($boxes), 'locker' => $locker, 'complete' => $complete];
+        $branchRequirements = BranchEligibility::requirements($boxes, $complete);
+        $packedBranchCheckout = BranchEligibility::enforced();
+        $locker = $packedBranchCheckout
+            ? BranchEligibility::accepts(BranchEligibility::LOCKER, $branchRequirements)
+            : ($complete && $boxes && $weight <= 20 && !array_filter($boxes, [self::class, 'tooBigForLegacyLocker']));
+        return ['weight' => $weight, 'place' => round((float) $place, 2), 'boxes' => count($boxes), 'locker' => $locker,
+                'complete' => $complete, 'packedBranchCheckout' => $packedBranchCheckout, 'branchRequirements' => $branchRequirements];
     }
 
-    private static function tooBigForLocker(array $box): bool
+    /** Preserve the picker policy exactly while the packed-checkout rollout is disabled. */
+    private static function tooBigForLegacyLocker(array $box): bool
     {
         $sides = [$box['length'], $box['width'], $box['height']];
         rsort($sides);
-        return $sides[0] > self::LOCKER_CELL_CM[0] || $sides[1] > self::LOCKER_CELL_CM[1] || $sides[2] > self::LOCKER_CELL_CM[2];
+        return $sides[0] > 60 || $sides[1] > 40 || $sides[2] > 30;
     }
 }

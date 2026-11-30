@@ -48,11 +48,24 @@ final class OrderDelivery
         if (!$city || (!$courier && !$branch)) {
             throw new RouteException('babykangaroo_invalid_np_selection', $courier ? 'Оберіть місто доставки зі списку.' : 'Оберіть відділення або поштомат Нової пошти у вибраному місті.', 400);
         }
-        $parcel = apply_filters('babykangaroo_cart_parcel', null);
-        if ($branch && is_array($parcel) && !$this->directory->accepts($branch['ref'], $parcel)) {
-            throw new RouteException('babykangaroo_np_branch_too_small', sprintf(
-                'Обране відділення не приймає це замовлення (%s кг, найважче місце %s кг). Оберіть інше відділення — список на кроці доставки показує лише ті, що підходять.',
-                wc_format_localized_decimal((string) $parcel['weight']), wc_format_localized_decimal((string) $parcel['place'])), 400);
+        if ($branch) {
+            // Always recalculate with this Woo cart; never accept picker/checkout request measurements.
+            $parcel = apply_filters('babykangaroo_cart_parcel', null);
+            if (BranchEligibility::enforced()) {
+                $packed = is_array($parcel) ? ($parcel['branchRequirements'] ?? null) : null;
+                if (!is_array($packed)) {
+                    throw new RouteException('babykangaroo_np_packaging_unknown',
+                        'Не можемо підтвердити доставку у відділення: бракує параметрів пакування. Оберіть доставку кур’єром або зверніться до нас.', 400);
+                }
+                if (!$this->directory->accepts($branch['ref'], $packed)) {
+                    throw new RouteException('babykangaroo_np_branch_too_small',
+                        'Обране відділення не приймає це замовлення за вагою або габаритами. Оберіть інше відділення зі списку.', 400);
+                }
+            } elseif (is_array($parcel) && !$this->directory->acceptsLegacy($branch['ref'], $parcel)) {
+                throw new RouteException('babykangaroo_np_branch_too_small', sprintf(
+                    'Обране відділення не приймає це замовлення (%s кг, найважче місце %s кг). Оберіть інше відділення — список на кроці доставки показує лише ті, що підходять.',
+                    wc_format_localized_decimal((string) $parcel['weight']), wc_format_localized_decimal((string) $parcel['place'])), 400);
+            }
         }
         foreach (['wcus_settlement_ref', 'wcus_settlement_full', 'wcus_settlement_name', 'wcus_settlement_area', 'wcus_settlement_region', 'wcus_street_ref', 'wcus_street_name', 'wcus_street_full', 'wcus_house', 'wcus_flat', 'wcus_api_address', 'wcus_warehouse_ref', 'wcus_warehouse_name'] as $key) {
             $line->delete_meta_data($key);

@@ -14,9 +14,8 @@ defined('ABSPATH') || exit;
  * Read-only access to WC Ukr Shipping's Nova Poshta directory (synced in its settings: "Оновити базу відділень").
  * Searches go to the plugin's repositories directly, not admin-ajax, which needs a per-user nonce.
  *
- * With a parcel (babykangaroo-packaging CartParcel: weight, place, locker) branch search keeps only points that
- * take it (owner request 2026-10-18): the heaviest box within `place_max_weight_allowed`, the total within
- * `total_max_weight_allowed` (0 = no limit in Nova Poshta's data), parcel lockers only when the parcel fits one.
+ * Packed checkout uses the same package and branch limits in the picker and final read-back. Legacy
+ * address-book and weight-only directory browsing remains separate.
  */
 final class Directory
 {
@@ -51,9 +50,12 @@ final class Directory
      * @param array{weight?: float, place?: float, locker?: bool}|null $parcel
      * @return array{items: list<array{ref: string, name: string, type: string}>, hasMore: bool} Branches and parcel lockers.
      */
-    public function branches(string $cityRef, string $query, int $page, ?array $parcel = null): array
+    public function branches(string $cityRef, string $query, int $page, ?array $parcel = null, bool $packedCheckout = false): array
     {
-        if (!$parcel || (float) ($parcel['weight'] ?? 0) <= 0) {
+        if ($packedCheckout && $parcel === null) {
+            return ['items' => [], 'hasMore' => false];
+        }
+        if (!$packedCheckout && (!$parcel || (float) ($parcel['weight'] ?? 0) <= 0)) {
             $result = (new NovaPoshtaPUDOProvider($this->cities, $this->warehouses))->searchPUDOByQuery(
                 new SearchPUDORequestDTO($cityRef, $query, [PUDO::PUDO_TYPE_WAREHOUSE, PUDO::PUDO_TYPE_LOCKER], null, $page)
             );
@@ -64,7 +66,7 @@ final class Directory
         }
         global $wpdb;
         $table = $wpdb->prefix . 'wc_ukr_shipping_np_warehouses';
-        [$where, $values] = self::parcelWhere($parcel);
+        [$where, $values] = $packedCheckout ? self::packedWhere($parcel) : self::legacyParcelWhere($parcel);
         $where = array_merge(['city_ref = %s'], $where);
         array_unshift($values, $cityRef);
         if ($query !== '') {
@@ -84,19 +86,55 @@ final class Directory
     }
 
     /** Whether one branch or locker (directory row) takes the parcel; the same rule as the search. */
-    public function accepts(string $ref, array $parcel): bool
+    public function accepts(string $ref, ?array $packed): bool
+    {
+        if ($packed === null) {
+            return false;
+        }
+        global $wpdb;
+        [$where, $values] = self::packedWhere($packed);
+        $table = $wpdb->prefix . 'wc_ukr_shipping_np_warehouses';
+        return (bool) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE ref = %s AND " . implode(' AND ', $where), [$ref, ...$values]));
+    }
+
+    /** Compatibility during the deployment window before packed checkout is enabled. */
+    public function acceptsLegacy(string $ref, array $parcel): bool
     {
         if ((float) ($parcel['weight'] ?? 0) <= 0) {
             return true;
         }
         global $wpdb;
-        [$where, $values] = self::parcelWhere($parcel);
+        [$where, $values] = self::legacyParcelWhere($parcel);
         $table = $wpdb->prefix . 'wc_ukr_shipping_np_warehouses';
         return (bool) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE ref = %s AND " . implode(' AND ', $where), [$ref, ...$values]));
     }
 
-    /** @return array{0: list<string>, 1: list<mixed>} SQL conditions for the parcel's weights and locker fit. */
-    private static function parcelWhere(array $parcel): array
+    /** Shared checkout predicate: general envelopes by branch type, then directory-specific narrower caps. */
+    private static function packedWhere(array $packed): array
+    {
+        $types = [];
+        foreach ([
+            WCUS_WAREHOUSE_TYPE_REGULAR => BranchEligibility::REGULAR,
+            WCUS_WAREHOUSE_TYPE_CARGO => BranchEligibility::FREIGHT,
+            WCUS_WAREHOUSE_TYPE_POSHTOMAT => BranchEligibility::LOCKER,
+        ] as $type => $service) {
+            if (BranchEligibility::accepts($service, $packed)) {
+                $types[] = (int) $type;
+            }
+        }
+        if (!$types) {
+            return [['1=0'], []];
+        }
+        return [
+            ['warehouse_type IN (' . implode(',', $types) . ')',
+             '(place_max_weight_allowed = 0 OR place_max_weight_allowed >= %f)',
+             '(total_max_weight_allowed = 0 OR total_max_weight_allowed >= %f)'],
+            [$packed['piece'], max($packed['actual'], $packed['volumetric'])],
+        ];
+    }
+
+    /** Weight-only non-checkout search for older directory clients. */
+    private static function legacyParcelWhere(array $parcel): array
     {
         $types = [WCUS_WAREHOUSE_TYPE_REGULAR, WCUS_WAREHOUSE_TYPE_CARGO];
         if (!empty($parcel['locker'])) {

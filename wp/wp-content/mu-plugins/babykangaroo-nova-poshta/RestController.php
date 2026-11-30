@@ -7,7 +7,8 @@ defined('ABSPATH') || exit;
 /**
  * GET babykangaroo/v1/nova-poshta/cities?query=       up to 15 cities
  * GET babykangaroo/v1/nova-poshta/branches?city=&query=&page=[&weight=&place=&locker=1]
- *     branches and parcel lockers, 20 per page; with a parcel (kg total, heaviest box, fits a locker) only those that take it
+ *     public branch directory, 20 per page. Old weight-only filters are supported.
+ *     Checkout requests use checkout=1 and a bounded packed summary from the current Woo cart; missing data yields no matches.
  */
 final class RestController
 {
@@ -36,11 +37,45 @@ final class RestController
             return new \WP_Error('city_required', 'Спочатку оберіть місто.', ['status' => 400]);
         }
         $page = min(100, max(1, (int) $request->get_param('page')));
+        $query = trim(mb_substr((string) $request->get_param('query'), 0, 60));
+        if ($request->get_param('checkout') === '1') {
+            $packed = $this->packedQuery($request->get_param('packed'));
+            $response = new \WP_REST_Response($this->directory->branches($city, $query, $page, $packed, true));
+            $response->header('Cache-Control', 'private, no-store');
+            return $response;
+        }
         // Optional parcel from the storefront's cart; the order is checked again on placement (OrderDelivery).
         $weight = min(5000.0, max(0.0, (float) $request->get_param('weight')));
         $parcel = $weight > 0 ? ['weight' => $weight, 'place' => min($weight, max(0.0, (float) ($request->get_param('place') ?? $weight))),
                                  'locker' => $request->get_param('locker') === '1'] : null;
-        return $this->cached($this->directory->branches($city, trim(mb_substr((string) $request->get_param('query'), 0, 60)), $page, $parcel));
+        return $this->cached($this->directory->branches($city, $query, $page, $parcel));
+    }
+
+    /** The picker summary is an advisory filter; OrderDelivery independently recomputes the trusted cart. */
+    private function packedQuery(mixed $raw): ?array
+    {
+        if (!is_string($raw) || strlen($raw) > 512) {
+            return null;
+        }
+        $packed = json_decode($raw, true, 4);
+        if (!is_array($packed) || !is_int($packed['count'] ?? null) || $packed['count'] < 1
+            || !is_array($packed['dimensions'] ?? null) || !array_is_list($packed['dimensions']) || count($packed['dimensions']) !== 3) {
+            return null;
+        }
+        $volumetric = $packed['volumetric'] ?? null;
+        if ((!is_int($volumetric) && !is_float($volumetric)) || !is_finite($volumetric) || $volumetric < 0) {
+            return null;
+        }
+        foreach ([$packed['actual'] ?? null, $packed['piece'] ?? null, ...$packed['dimensions']] as $value) {
+            if ((!is_int($value) && !is_float($value)) || !is_finite($value) || $value <= 0) {
+                return null;
+            }
+        }
+        [$long, $width, $short] = $packed['dimensions'];
+        if ($long < $width || $width < $short || $packed['piece'] > max($packed['actual'], $packed['volumetric'])) {
+            return null;
+        }
+        return $packed;
     }
 
     /** @param array<string, mixed> $data */

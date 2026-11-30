@@ -23,6 +23,7 @@ function productPath(permalink: unknown) {
 // Only cart presentation data crosses the server boundary. Session tokens and addresses do not.
 export function cartView(data: Record<string, any>): Cart {
   const totals = data.totals;
+  const packaging = data.extensions?.['babykangaroo-packaging'];
   if (!totals || !Array.isArray(data.items)) throw new Error('Invalid cart response');
   return {
     items: data.items.map((item: Record<string, any>) => ({
@@ -40,12 +41,16 @@ export function cartView(data: Record<string, any>): Cart {
     itemCount: data.items_count, total: totals.total_price, subtotal: totals.total_items,
     discount: totals.total_discount, shipping: data.has_calculated_shipping ? totals.total_shipping : null, tax: totals.total_tax,
     currency: totals.currency_code, minorUnit: totals.currency_minor_unit, needsShipping: data.needs_shipping,
-    parcel: parcelView(data.extensions?.['babykangaroo-packaging']),
+    parcel: parcelView(packaging),
+    packedBranchCheckout: packaging?.packedBranchCheckout === true,
     courierFee: Math.max(0, Number(data.extensions?.['babykangaroo-nova-poshta']?.courierFee) || 0),
   };
 }
 function parcelView(parcel: Record<string, unknown> | undefined): Cart['parcel'] {
   const weight = Number(parcel?.weight);
   if (!parcel || !(weight > 0)) return null;
-  return { weight, place: Number(parcel.place) || weight, boxes: Number(parcel.boxes) || 1, locker: parcel.locker === true, complete: parcel.complete === true };
+  return {
+    weight, place: Number(parcel.place) || weight, boxes: Number(parcel.boxes) || 1, locker: parcel.locker === true,
+    complete: parcel.complete === true, branchCheckReady: !!parcel.branchRequirements,
+  };
 }

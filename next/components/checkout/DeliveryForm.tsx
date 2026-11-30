@@ -31,6 +31,7 @@ function ParcelNotice({ parcel, courier }: { parcel: CartParcel; courier: boolea
   </div></div>;
 }
 const cyrillic = 'Нова пошта приймає лише ім’я кирилицею. Введіть його українською.';
+const packagingUnknown = 'Бракує параметрів пакування, щоб підтвердити доставку у відділення. Оберіть доставку кур’єром або зверніться до нас.';
 /** Visible field labels without the asterisk; also used to name missing fields in the status summary. */
 const labels: Partial<Record<Field, string>> = { firstName: 'Ім’я', lastName: 'Прізвище', phone: 'Телефон', email: 'Email', delivery: 'Спосіб доставки', city: 'Місто', branch: 'Відділення або поштомат', street: 'Вулиця', building: 'Будинок', apartment: 'Квартира', note: 'Коментар до замовлення' };
 /** Hints shown under a field (instead of example placeholders, which read as already filled); the names share one hint under the pair. */
@@ -66,9 +67,12 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   };
   const cityRef = details.cityRef;
   const parcel = cart?.parcel ?? null;
-  const [weight, place, locker, boxes] = [parcel?.weight ?? 0, parcel?.place ?? 0, parcel?.locker ?? false, parcel?.boxes ?? 0];
-  // Only branches and lockers that take the cart's parcel; plain values keep the search stable between cart refreshes.
-  const searchBranches = useCallback((query: string, page: number) => branchLookup(cityRef, query, page, weight > 0 ? { weight, place, locker, boxes, complete: true } : null), [cityRef, weight, place, locker, boxes]);
+  const packedBranchCheckout = cart?.packedBranchCheckout === true;
+  const branchCheckReady = !packedBranchCheckout || parcel?.branchCheckReady === true;
+  const [weight, place, locker] = [parcel?.weight ?? 0, parcel?.place ?? 0, parcel?.locker ?? false];
+  const searchBranches = useCallback((query: string, page: number) => branchLookup(
+    cityRef, query, page, packedBranchCheckout, weight > 0 ? { weight, place, locker } : undefined,
+  ), [cityRef, packedBranchCheckout, weight, place, locker]);
   const field = (name: Field, props: Record<string, string | boolean> = {}, wide = false): ReactNode => {
     const invalid = errors.includes(name);
     const required = props.required === true;
@@ -83,6 +87,10 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (details.delivery === 'branch' && !branchCheckReady) {
+      setStatus({ tone: 'error', text: cartReady ? packagingUnknown : 'Зачекайте, поки ми перевіримо параметри кошика.' });
+      return;
+    }
     const invalid = invalidFields(details);
     setErrors(invalid);
     if (invalid.length) {
@@ -139,14 +147,15 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
                 {field('building', { required: true })}
                 {field('apartment')}
               </> : <NovaPoshtaField name="branch" label={`${labels.branch} *`} placeholder={details.cityRef ? 'Номер або адреса відділення' : 'Спочатку оберіть місто'} minChars={0}
-                disabled={!details.cityRef} value={details.branch} selected={!!details.branchRef} invalid={errors.includes('branch')} error={messages.branch!} search={searchBranches}
+                disabled={!details.cityRef || !branchCheckReady} value={details.branch} selected={!!details.branchRef} invalid={errors.includes('branch')} error={messages.branch!} search={searchBranches}
                 onType={(text) => update({ branch: text, branchRef: '' }, 'branch')}
                 onSelect={(entry) => update({ branch: entry.name, branchRef: entry.ref }, 'branch')} />}
             </div>
             {courier
               ? <><div className="checkout-notice" role="note"><Icon name="circle-alert" /><div><strong>Доставка кур’єром до дверей — {courierFee}</strong>Додаємо до суми замовлення: тариф Нової пошти за вагою посилки. Доставка у відділення — безкоштовна.</div></div>
                 {parcel && <ParcelNotice parcel={parcel} courier />}</>
-              : parcel ? <ParcelNotice parcel={parcel} courier={false} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
+              : cartReady && !branchCheckReady ? <p className="checkout-panel-hint"><Icon name="circle-alert" /> {packagingUnknown}</p>
+                : parcel ? <ParcelNotice parcel={parcel} courier={false} /> : <p className="checkout-panel-hint"><Icon name="map-pin" /> Відділення та поштомати Нової пошти у вибраному місті.</p>}
           </div>
         </section>
         <section className="checkout-card checkout-card--note">
@@ -158,7 +167,7 @@ export default function DeliveryForm({ account }: { account: CheckoutAccount | n
       </form>
       <CheckoutSummary eyebrow="ТВОЄ ЗАМОВЛЕННЯ" courier={courier}>
         <div className="checkout-summary-promise"><span><Icon name="map-pin" /></span><div><strong>{courier ? 'Кур’єрська доставка' : 'Відділення Нової пошти'}</strong><small>Орієнтовно 1–3 робочі дні</small></div></div>
-        {parcel && <ParcelNotice parcel={parcel} courier={courier} />}
+        {parcel && (courier || branchCheckReady) && <ParcelNotice parcel={parcel} courier={courier} />}
         <p className="checkout-summary-note">Спосіб оплати буде обрано на наступному кроці.</p>
       </CheckoutSummary>
     </div>
