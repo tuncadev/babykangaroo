@@ -449,7 +449,7 @@
 .catalog-search { display: block; margin-bottom: 20px; }
 .catalog-search input { width: 100%; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .catalog-pagination { display: flex; justify-content: center; align-items: center; gap: 24px; margin-top: 32px; }
-.catalog-pagination button { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.catalog-pagination button, .catalog-pagination a { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
 .catalog-pagination button:disabled { opacity: .4; }
 .catalog-filter-dialog { margin: 0; width: min(85vw, 400px); height: 100dvh; max-height: 100dvh; border: 0; padding: 24px; background: var(--paper); }
 .catalog-filter-dialog > div { padding-top: 40px; }
