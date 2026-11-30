@@ -6,6 +6,7 @@ import ProductCard from '@/components/storefront/ProductCard';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
 import CatalogFilters from './CatalogFilters';
+import { catalogPageCount, catalogPageItems, catalogPageNumber, catalogPagePath } from '@/lib/catalog-pagination';
 import { matchesQuery, searchTerms } from '@/lib/product-search';
 import { markSearchPick } from '@/lib/tracking';
 import { FILTER_KEYS, PRICE_BUCKETS, availableChoices, buildTaxonomy, categorySelection, countChoice, emptySelection, labelFor, matches, selectableCategories, traitsOf, type FilterKey, type Selection, type Taxonomy } from '@/lib/catalog-facets';
@@ -17,26 +18,30 @@ type State = Selection & { q: string; sort: string; page: number };
 const emptyState = (): State => ({ ...emptySelection(), q: '', sort: 'featured', page: 1 });
 
 /** Filters from the URL; on a category page (/catalog/<slug>) the path's category applies when the query names none. */
-function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, pageCategory?: string): State {
+function readState(taxonomy: Taxonomy, known: Record<FilterKey, Set<string>>, defaultPage: number, pageCategory?: string): State {
   const params = new URLSearchParams(location.search);
   const state = emptyState();
   for (const key of FILTER_KEYS) if (key !== 'category') state[key] = params.getAll(key).filter((id) => known[key].has(id));
+  const explicitCategory = params.has('category');
   const slugs = params.getAll('category').filter((value) => value !== 'all');
-  const { category, collection } = categorySelection(slugs.length || !pageCategory ? slugs : [pageCategory], taxonomy);
+  const { category, collection } = categorySelection(explicitCategory || !pageCategory ? slugs : [pageCategory], taxonomy);
   state.category.push(...category); state.collection.push(...collection);
   for (const key of FILTER_KEYS) state[key] = [...new Set(state[key])];
   state.q = params.get('q') || '';
   state.sort = params.get('sort') || 'featured';
-  state.page = Math.max(1, Number(params.get('page')) || 1);
+  const pageValues = params.getAll('page');
+  const hasFilters = [...FILTER_KEYS, 'q', 'sort'].some((key) => params.has(key));
+  state.page = hasFilters ? catalogPageNumber(pageValues.length === 1 ? pageValues[0] : undefined) : defaultPage;
   return state;
 }
 
 /** The catalogue (design variant 1, owner choice 2026-10-16): sidebar filters, /catalog and /catalog/<category slug>. */
-export default function CatalogPage({ products, categories, unavailable, category, label }: { products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category; label?: string }) {
+export default function CatalogPage({ products, categories, unavailable, category, label, initialPage, basePath }: { initialPage: number; basePath: string; products: ProductSummary[]; categories: Category[]; unavailable: boolean; category?: Category; label?: string }) {
   const taxonomy = useMemo(() => buildTaxonomy(categories), [categories]);
   const series = category && taxonomy.collections.find((item) => item.slugs.includes(category.slug));
+  const defaultSelection = useMemo(() => ({ ...emptySelection(), ...(category ? categorySelection([category.slug], taxonomy) : {}) }), [category, taxonomy]);
   // The server renders the page category's own selection (chip and filtered grid), so hydration does not move the grid (layout shift, audit 7.2).
-  const [filters, setFilters] = useState<State>(() => ({ ...emptyState(), ...(category ? categorySelection([category.slug], taxonomy) : {}) }));
+  const [filters, setFilters] = useState<State>(() => ({ ...emptyState(), ...defaultSelection, page: initialPage }));
   const [ready, setReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const indexed = useMemo(() => products.map((product) => ({ product, traits: traitsOf(product) })), [products]);
@@ -50,21 +55,28 @@ export default function CatalogPage({ products, categories, unavailable, categor
     price: new Set(PRICE_BUCKETS.map((item) => item.id)),
   }), [taxonomy, choices]);
   useEffect(() => {
-    const read = () => setFilters(readState(taxonomy, known, category?.slug));
+    const read = () => setFilters(readState(taxonomy, known, initialPage, category?.slug));
     read(); setReady(true);
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
-  }, [taxonomy, known, category]);
+  }, [taxonomy, known, category, initialPage]);
+  const defaultCategory = (['category', 'collection'] as const).every((key) =>
+    filters[key].length === defaultSelection[key].length && filters[key].every((value) => defaultSelection[key].includes(value)));
+  const clean = defaultCategory && !filters.q && filters.sort === 'featured' && FILTER_KEYS.every((key) => key === 'category' || key === 'collection' || filters[key].length === 0);
   useEffect(() => {
     if (!ready) return;
     const url = new URL(location.href);
     for (const key of [...FILTER_KEYS, 'q', 'sort', 'page']) url.searchParams.delete(key);
-    for (const key of FILTER_KEYS) filters[key].forEach((value) => url.searchParams.append(key, value));
+    for (const key of FILTER_KEYS) {
+      if (defaultCategory && (key === 'category' || key === 'collection')) continue;
+      filters[key].forEach((value) => url.searchParams.append(key, value));
+    }
+    if (category && !defaultCategory && !filters.category.length) url.searchParams.set('category', 'all');
     if (filters.q) url.searchParams.set('q', filters.q);
     if (filters.sort !== 'featured') url.searchParams.set('sort', filters.sort);
     if (filters.page > 1) url.searchParams.set('page', String(filters.page));
     history.replaceState(null, '', url);
-  }, [filters, ready]);
+  }, [filters, ready, defaultCategory, category]);
   function patch(values: Partial<State>) { setFilters((old) => ({ ...old, page: 1, ...values })); }
   function toggle(key: FilterKey, value: string) { setFilters((old) => ({ ...old, page: 1, [key]: old[key].includes(value) ? old[key].filter((v) => v !== value) : [...old[key], value] })); }
   const clearGroup = (key: FilterKey) => patch({ [key]: [] });
@@ -75,8 +87,11 @@ export default function CatalogPage({ products, categories, unavailable, categor
   const matching = indexed.filter((item) => text(item) && matches(item, filters, taxonomy)).map((item) => item.product);
   if (filters.sort === 'name') matching.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   else if (filters.sort === 'price-asc' || filters.sort === 'price-desc') matching.sort((a, b) => a.price === null ? 1 : b.price === null ? -1 : filters.sort === 'price-asc' ? a.price - b.price : b.price - a.price);
-  const totalPages = Math.max(1, Math.ceil(matching.length / 24));
+  const totalPages = catalogPageCount(matching.length);
   const page = Math.min(filters.page, totalPages);
+  const pageControl = (target: number, text: string) => clean && target >= 1 && target <= totalPages
+    ? <Link href={catalogPagePath(basePath, target)} prefetch={false}>{text}</Link>
+    : <button disabled={target < 1 || target > totalPages} onClick={() => patch({ page: target })}>{text}</button>;
   const activeCount = FILTER_KEYS.reduce((sum, key) => sum + filters[key].length, 0);
   const count = <p className="catalog-result-count" role="status"><strong>Знайдено: {matching.length}</strong></p>;
   const sort = <Select label="Сортування" value={filters.sort} onChange={(sort) => patch({ sort })} options={[{ value: 'featured', label: 'Наша добірка' }, { value: 'price-asc', label: 'Від дешевших' }, { value: 'price-desc', label: 'Від дорожчих' }, { value: 'name', label: 'За назвою' }]} />;
@@ -94,9 +109,9 @@ export default function CatalogPage({ products, categories, unavailable, categor
         {series && <Link className="text-link" href={`/catalog?collection=${encodeURIComponent(series.id)}`}>Усі меблі серії {series.label} <Icon name="arrow-right" /></Link>}
         <div className="active-filters">{FILTER_KEYS.flatMap((key) => filters[key].map((value) => <button key={`${key}-${value}`} className="filter-chip" onClick={() => toggle(key, value)}>{labelFor(key, value, taxonomy)}<Icon name="x" /></button>))}{(activeCount > 0 || filters.q) && <button className="filter-chip filter-chip--clear" onClick={clearAll}>Очистити все</button>}</div>
         <h2 className="sr-only">Товари ({matching.length})</h2>
-        <div className="product-grid">{matching.slice((page - 1) * 24, page * 24).map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)}</div>
+        <div className="product-grid">{catalogPageItems(matching, page).map((product, i) => <ProductCard key={product.id} product={product} priority={i < 4} />)}</div>
         {!matching.length && <div className="empty-state" role="status"><Icon name="search" /><h2>{unavailable ? 'Каталог тимчасово недоступний' : 'Тут поки тихенько'}</h2><p>{unavailable ? 'Спробуйте відкрити сторінку пізніше.' : 'Спробуйте змінити пошук або прибрати частину фільтрів.'}</p>{!unavailable && <button className="button button-outline" onClick={clearAll}>Скинути фільтри</button>}</div>}
-        {totalPages > 1 && <nav className="catalog-pagination" aria-label="Сторінки каталогу"><button disabled={page <= 1} onClick={() => patch({ page: page - 1 })}>← Назад</button><span>{page} / {totalPages}</span><button disabled={page >= totalPages} onClick={() => patch({ page: page + 1 })}>Далі →</button></nav>}
+        {totalPages > 1 && <nav className="catalog-pagination" aria-label="Сторінки каталогу">{pageControl(page - 1, '← Назад')}<span>{page} / {totalPages}</span>{pageControl(page + 1, 'Далі →')}</nav>}
       </div>
     </div>
     <dialog ref={dialog} className="catalog-filter-dialog" aria-label="Фільтри товарів" onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}><div><button className="dialog-close" onClick={() => dialog.current?.close()} aria-label="Закрити фільтри"><Icon name="x" /></button>{groups()}<button className="button button-dark" onClick={() => dialog.current?.close()}>Показати товари ({matching.length})</button></div></dialog>
