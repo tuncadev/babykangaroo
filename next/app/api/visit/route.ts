@@ -2,8 +2,8 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { classifySource } from '@/lib/traffic-sources';
 import { countable, recordEvents } from '@/lib/tracking-server';
 
-// One beacon per browser tab: where the visit came from. Answers the classification so the tab can attach it to an
-// add-to-cart. Bots, previews and internal returns (our pages, payment pages) are not counted.
+// One analytics beacon per browser tab or tagged URL. Return the classification for older storefront clients;
+// current checkout attribution does not wait for this endpoint. Bots, previews and internal returns are not counted.
 export async function POST(request: NextRequest) {
   const headers = { 'Cache-Control': 'no-store' };
   if (request.headers.get('sec-fetch-site') === 'cross-site') return new NextResponse(null, { status: 403, headers });
