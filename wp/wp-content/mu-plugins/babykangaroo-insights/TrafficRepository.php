@@ -22,8 +22,7 @@ final class TrafficRepository
         if (!isset(Sources::GROUPS[$group]) || $name === '' || !isset(Sources::DEVICES[$device])) {
             return false;
         }
-        $this->upsert('human', $group, $name, '', Sources::slug($source['campaign'] ?? '', 60), Sources::slug($source['content'] ?? '', 60), Sources::path($source['landing'] ?? '/'), $device, $hits, $carts);
-        return true;
+        return $this->upsert('human', $group, $name, '', Sources::slug($source['campaign'] ?? '', 60), Sources::slug($source['content'] ?? '', 60), Sources::path($source['landing'] ?? '/'), $device, $hits, $carts);
     }
 
     /** Bot rows from the storefront proxy batch: {group, source, status, path, hits}. */
@@ -36,18 +35,17 @@ final class TrafficRepository
         if (!isset(Sources::BOT_GROUPS[$group]) || !isset(Sources::STATUSES[$status]) || $name === '' || $hits < 1) {
             return false;
         }
-        $this->upsert('bot', $group, $name, $status, '', '', Sources::path($row['path'] ?? '/'), '', $hits, 0);
-        return true;
+        return $this->upsert('bot', $group, $name, $status, '', '', Sources::path($row['path'] ?? '/'), '', $hits, 0);
     }
 
-    private function upsert(string $kind, string $group, string $source, string $status, string $campaign, string $content, string $path, string $device, int $hits, int $carts): void
+    private function upsert(string $kind, string $group, string $source, string $status, string $campaign, string $content, string $path, string $device, int $hits, int $carts): bool
     {
         global $wpdb;
-        $wpdb->query($wpdb->prepare(
+        return $wpdb->query($wpdb->prepare(
             'INSERT INTO ' . Schema::traffic() . ' (day, kind, grp, source, status, campaign, content, path, device, hits, carts) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %d, %d)
              ON DUPLICATE KEY UPDATE hits = hits + VALUES(hits), carts = carts + VALUES(carts), grp = VALUES(grp)',
             StatsRepository::today(), $kind, $group, $source, $status, $campaign, $content, $path, $device, $hits, $carts
-        ));
+        )) !== false;
     }
 
     /** WHERE clause for a kind, the date range and the dimension filters that apply to it. */

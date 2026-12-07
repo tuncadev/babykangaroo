@@ -42,8 +42,11 @@ final class RestController
     {
         $input = json_decode($request->get_body(), true);
         $ip = is_array($input) ? (string) ($input['ip'] ?? '') : '';
-        if (!is_array($input) || !$this->settings->counting($ip)) {
-            return new \WP_REST_Response(['recorded' => 0]);
+        if (!is_array($input)) {
+            return new \WP_REST_Response(['recorded' => 0], 400);
+        }
+        if (!$this->settings->counting($ip)) {
+            return new \WP_REST_Response(['recorded' => 0, 'skipped' => true]);
         }
         $recorded = 0;
         foreach (array_slice((array) ($input['events'] ?? []), 0, self::MAX_EVENTS) as $event) {
@@ -94,10 +97,10 @@ final class RestController
             return true;
         }
         if ($type === 'cart') {
-            $this->stats->add($product, ['cart' => 1]);
-            // The visit's source, when the storefront knows it, also counts the add-to-cart for that source.
-            if (isset($event['group'])) { $this->traffic->human($event, 0, 1); }
-            return true;
+            $productRecorded = $this->stats->add($product, ['cart' => 1]);
+            // Product and source counters are separate writes; acknowledge only if all required writes succeeded.
+            $sourceRecorded = !isset($event['group']) || $this->traffic->human($event, 0, 1);
+            return $productRecorded && $sourceRecorded;
         }
         return false;
     }
