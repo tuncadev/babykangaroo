@@ -31,12 +31,24 @@ export async function recordEvents(request: NextRequest, events: TrackEvent[]) {
   const secret = process.env.BABYKANGAROO_PREVIEW_SECRET;
   if (!secret || !events.length || !countable(request)) return;
   const body = JSON.stringify({ ip: clientIp(request), events });
+  const funnel = events.some(({ type }) => type === 'visit' || type === 'cart');
+  // Only a fixed reason and optional HTTP status are logged; no event payload, customer data or identifiers.
+  const warn = (reason: string, status?: number) => {
+    if (funnel) console.warn('[bk-insights] funnel delivery', reason, status ?? '');
+  };
   try {
-    await fetch(wordpressRestUrl('/babykangaroo/v1/track'), {
+    const response = await fetch(wordpressRestUrl('/babykangaroo/v1/track'), {
       method: 'POST', body, cache: 'no-store', signal: AbortSignal.timeout(3000),
       headers: wordpressHeaders({ 'Content-Type': 'application/json', 'X-BabyKangaroo-Signature': createHmac('sha256', secret).update(body).digest('hex') }),
     });
+    if (!funnel) return;
+    if (!response.ok) { warn('upstream-http', response.status); return; }
+    const ack = await response.json().catch(() => null);
+    if (ack?.skipped === true && ack.recorded === 0) return;
+    if (!Number.isInteger(ack?.recorded)) warn('invalid-acknowledgment');
+    else if (ack.recorded !== events.length) warn('not-fully-recorded');
   } catch {
-    // Statistics are best effort.
+    warn('upstream-unavailable');
+    // The outcome can be ambiguous after a timeout. A blind retry could double-count the event.
   }
 }

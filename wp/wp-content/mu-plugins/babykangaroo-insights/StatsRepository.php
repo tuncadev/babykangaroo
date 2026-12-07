@@ -14,21 +14,21 @@ final class StatsRepository
     private const SCORE = '(s.views + 2 * s.cart + 3 * s.checkout + 4 * s.paid) * POW(0.5, DATEDIFF(%s, s.day) / 14)';
 
     /** @param array<string, int> $counts field => amount */
-    public function add(int $productId, array $counts): void
+    public function add(int $productId, array $counts): bool
     {
         global $wpdb;
         $counts = array_intersect_key(array_map('intval', $counts), array_flip(self::FIELDS));
         $counts = array_filter($counts, static fn (int $value): bool => $value > 0);
         if ($productId < 1 || !$counts) {
-            return;
+            return false;
         }
         $columns = implode(', ', array_keys($counts));
         $values = implode(', ', array_fill(0, count($counts), '%d'));
         $updates = implode(', ', array_map(static fn (string $field): string => "$field = $field + VALUES($field)", array_keys($counts)));
-        $wpdb->query($wpdb->prepare(
+        return $wpdb->query($wpdb->prepare(
             'INSERT INTO ' . Schema::products() . " (day, product_id, $columns) VALUES (%s, %d, $values) ON DUPLICATE KEY UPDATE $updates",
             self::today(), $productId, ...array_values($counts)
-        ));
+        )) !== false;
     }
 
     public function search(string $query, int $results, bool $clicked): void
