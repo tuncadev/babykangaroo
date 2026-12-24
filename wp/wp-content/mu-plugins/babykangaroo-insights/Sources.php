@@ -10,7 +10,7 @@ final class Sources
     /** group => [label, colour] in report order */
     public const GROUPS = [
         'ai' => ['AI-асистенти', '#7c3aed'], 'search' => ['Пошукові системи', '#2563eb'], 'social' => ['Соцмережі', '#db2777'],
-        'messenger' => ['Месенджери', '#0891b2'], 'shopping' => ['Маркетплейси', '#ea580c'], 'ads' => ['Реклама', '#ca8a04'],
+        'messenger' => ['Месенджери', '#0891b2'], 'shopping' => ['Маркетплейси та Google (автомітки)', '#ea580c'], 'ads' => ['Реклама', '#ca8a04'],
         'email' => ['Пошта', '#65a30d'], 'campaign' => ['Кампанії (UTM)', '#9333ea'], 'referral' => ['Інші сайти', '#64748b'],
         'direct' => ['Прямі заходи', '#17405e'],
     ];
@@ -22,7 +22,7 @@ final class Sources
         'yandex' => 'Yandex', 'baidu' => 'Baidu', 'meta-ua' => 'META.ua', 'instagram' => 'Instagram', 'facebook' => 'Facebook',
         'threads' => 'Threads', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'pinterest' => 'Pinterest', 'x' => 'X (Twitter)',
         'linkedin' => 'LinkedIn', 'reddit' => 'Reddit', 'telegram' => 'Telegram', 'viber' => 'Viber', 'whatsapp' => 'WhatsApp',
-        'hotline' => 'Hotline', 'prom' => 'Prom', 'rozetka' => 'Rozetka', 'olx' => 'OLX', 'google-shopping' => 'Google Покупки',
+        'hotline' => 'Hotline', 'prom' => 'Prom', 'rozetka' => 'Rozetka', 'olx' => 'OLX', 'google-shopping' => 'Google (автомітки; місце показу невідоме)',
         'google-ads' => 'Google Ads', 'email' => 'E-mail', 'direct' => 'Прямий захід',
     ];
 
@@ -49,6 +49,12 @@ final class Sources
     public static function group(string $key): string { return self::GROUPS[$key][0] ?? $key; }
     public static function colour(string $key): string { return self::GROUPS[$key][1] ?? self::BOT_GROUPS[$key][1] ?? '#94a3b8'; }
     public static function source(string $key): string { return self::SOURCES[$key] ?? $key; }
+
+    /** Preserve the existing native Woo order metadata contract; Insights reports use neutral display labels instead.
+     * Native historical labels are not evidence of the specific Google surface and are not rewritten.
+     */
+    public static function nativeOrderSourceLabel(string $key): string { return $key === 'google-shopping' ? 'Google Покупки' : self::source($key); }
+    public static function nativeOrderGroupLabel(string $key): string { return $key === 'shopping' ? 'Маркетплейси' : self::group($key); }
     public static function botGroup(string $key): string { return self::BOT_GROUPS[$key][0] ?? $key; }
     public static function status(string $key): string { return self::STATUSES[$key][0] ?? $key; }
     public static function probe(string $key): string { return self::PROBES[$key] ?? $key; }

@@ -45,8 +45,8 @@ final class OrderAttribution
         $meta = [
             '_bk_source_group' => $source['group'], '_bk_source' => $source['source'], '_bk_campaign' => $source['campaign'],
             '_bk_content' => $source['content'], '_bk_landing' => $source['landing'], '_bk_device' => $source['device'],
-            '_wc_order_attribution_source_type' => $type, '_wc_order_attribution_utm_source' => Sources::source($source['source']),
-            '_wc_order_attribution_utm_medium' => Sources::group($source['group']), '_wc_order_attribution_utm_campaign' => $source['campaign'], '_wc_order_attribution_utm_content' => $source['content'],
+            '_wc_order_attribution_source_type' => $type, '_wc_order_attribution_utm_source' => Sources::nativeOrderSourceLabel($source['source']),
+            '_wc_order_attribution_utm_medium' => Sources::nativeOrderGroupLabel($source['group']), '_wc_order_attribution_utm_campaign' => $source['campaign'], '_wc_order_attribution_utm_content' => $source['content'],
             '_wc_order_attribution_session_entry' => $storefront . $source['landing'], '_wc_order_attribution_device_type' => ucfirst($source['device']),
         ];
         foreach ($meta as $key => $value) {

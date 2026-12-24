@@ -1,5 +1,5 @@
 'use client';
-import { classifySource, validSource, type VisitSource } from './traffic-sources';
+import { classifySource, nonBlankMarker, validSource, type VisitSource } from './traffic-sources';
 // Browser side of the anonymous popularity tracking (server side: lib/tracking-server.ts).
 // sessionStorage only remembers, per tab, what was already counted; nothing leaves the browser except the event.
 
@@ -48,17 +48,32 @@ function arrivalSource(): VisitSource | null {
   } catch { return null; }
 }
 
-// A tagged link is a new arrival even in a tab that already has a source, e.g. a tile on /ig.
-function taggedUrl(): string | null {
-  try { return /[?&](utm_[a-z]+|gclid|gbraid|wbraid|fbclid)=/.test(location.search) ? location.href : null; }
-  catch { return null; }
+// Keep the landing path and campaign markers, not product options or unrelated query parameters.
+function taggedArrival(href: string): string | null {
+  try {
+    const url = new URL(href);
+    const tags = new Set<string>();
+    url.searchParams.forEach((_value, key) => {
+      if (/^(utm_[a-z]+|gclid|gbraid|wbraid|fbclid|srsltid)$/.test(key) && nonBlankMarker(url.searchParams, key) !== null) tags.add(key);
+    });
+    if (!tags.size) return null;
+    const query = new URLSearchParams();
+    for (const tag of [...tags].sort()) query.set(tag, nonBlankMarker(url.searchParams, tag)!);
+    return `${url.origin}${url.pathname}?${query}`;
+  } catch { return null; }
 }
 
-/** Report the arrival once per tab or tagged URL. The response never changes cart attribution. */
+function previousTaggedArrival(): string | null {
+  const stored = session((storage) => storage.getItem(`${SOURCE}-url`));
+  // The previous release stored the whole URL. Normalize it before comparing open tabs.
+  return stored ? taggedArrival(stored) : null;
+}
+
+/** Report the first arrival per tab or a changed tagged landing. The response never changes cart attribution. */
 export function trackVisit() {
-  const tagged = taggedUrl();
+  const tagged = taggedArrival(location.href);
   if (!tagged && session((storage) => storage.getItem(SOURCE))) return;
-  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) === tagged) return;
+  if (tagged && previousTaggedArrival() === tagged) return;
   if (tagged) session((storage) => storage.setItem(`${SOURCE}-url`, tagged));
 
   // {} marks an internal or payment return as checked without assigning it a source.
@@ -68,8 +83,8 @@ export function trackVisit() {
 
 /** The tab’s source for an add-to-cart, including a click before the analytics effect runs. */
 export function visitSource(): VisitSource | null {
-  const tagged = taggedUrl();
-  if (tagged && session((storage) => storage.getItem(`${SOURCE}-url`)) !== tagged) return arrivalSource();
+  const tagged = taggedArrival(location.href);
+  if (tagged && previousTaggedArrival() !== tagged) return arrivalSource();
   const stored = session((storage) => storage.getItem(SOURCE));
   if (!stored) return arrivalSource();
   try {

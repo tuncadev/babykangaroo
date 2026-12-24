@@ -49,12 +49,12 @@ export default function CommerceProvider({ children }: { children: ReactNode }) 
   const openCart = useCallback((opener?: Element | null) => { rememberCartOpener(opener); setCartOpen(true); }, [rememberCartOpener]);
   const closeCart = useCallback((restoreFocus = true) => { if (!restoreFocus) skipCartFocus(); setCartOpen(false); }, [skipCartFocus]);
   const request = useCallback((action?: CartAction): Promise<boolean> => {
+    // Capture the source at the add click, not when an older queued cart request finishes.
+    const body = action?.action === 'add' ? { ...action, source: visitSource() ?? undefined } : action;
     setPending((value) => value + 1);
     const next = queue.current.catch(() => undefined).then(async () => {
       setError('');
       try {
-        // An add-to-cart carries the tab's visit source, so the order can show where the shopper came from.
-        const body = action?.action === 'add' ? { ...action, source: visitSource() ?? undefined } : action;
         const response = await fetchWithRetry('/api/cart', { method: action ? 'POST' : 'GET', headers: action ? { 'Content-Type':'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Не вдалося оновити кошик.');
