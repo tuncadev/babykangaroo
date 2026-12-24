@@ -18,6 +18,7 @@ final class DedicatedMediaPdoSession
     private ?array $pending=null;
     private ?array $discovery=null;
     private bool $failed=false;
+    private bool $busy=false;
     private const IDENTITY_SQL='SELECT @@server_uuid AS server_uuid,DATABASE() AS schema_name,CONNECTION_ID() AS cid,VERSION() AS version,CURRENT_USER() AS account,CURRENT_ROLE() AS active_role,@@autocommit AS ac,@@transaction_read_only AS ro,@@global.read_only AS server_ro,@@global.super_read_only AS server_sro,@@session.max_execution_time AS deadline';
     private const GRANTS_SQL='SHOW GRANTS FOR CURRENT_USER';
 
@@ -32,8 +33,9 @@ final class DedicatedMediaPdoSession
     /** Explicit opt-in only. Preconfigured server-side readonly and timeout are required. No SET or reconnect. */
     public function open(#[\SensitiveParameter] string $password): void
     {
-        if ($this->failed||$this->pdo!==null) { $this->block(); }
+        $this->enter();
         try {
+            if ($this->pdo!==null) { $this->block(); }
             $c=$this->config;
             if (!is_string($c['schema']??null)||!preg_match('/^[a-zA-Z0-9_]{1,64}$/D',$c['schema'])
                 ||!is_string($c['user']??null)||!preg_match('/^[a-zA-Z0-9_]{1,32}$/D',$c['user'])
@@ -48,17 +50,23 @@ final class DedicatedMediaPdoSession
                 \PDO::ATTR_STRINGIFY_FETCHES=>true,\PDO::ATTR_TIMEOUT=>3,\PDO::MYSQL_ATTR_MULTI_STATEMENTS=>false];
             $dsn='mysql:unix_socket='.$c['socket'].';dbname='.$c['schema'].';charset=utf8mb4';
             // Fixture factory is test-only; production must use this native constructor.
-            $this->pdo=$this->fixtureFactory!==null?($this->fixtureFactory)($dsn,$c['user'],$password,$options):new \PDO($dsn,$c['user'],$password,$options);
+            $pdo=$this->fixtureFactory!==null?($this->fixtureFactory)($dsn,$c['user'],$password,$options):new \PDO($dsn,$c['user'],$password,$options);
+            if ($this->failed) { $this->block(); }$this->pdo=$pdo;
             if ($this->pdo->getAttribute(\PDO::ATTR_DRIVER_NAME)!=='mysql'||$this->pdo->getAttribute(\PDO::ATTR_PERSISTENT)!==false
                 ||$this->pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES)!==false||$this->pdo->getAttribute(\PDO::ATTR_ERRMODE)!==\PDO::ERRMODE_EXCEPTION
                 ||!str_starts_with((string)$this->pdo->getAttribute(\PDO::ATTR_CLIENT_VERSION),'mysqlnd')
                 ||!str_contains((string)$this->pdo->getAttribute(\PDO::ATTR_CONNECTION_STATUS),'UNIX socket')) { $this->block(); }
             $this->identity=$this->inspectIdentity();
-        } catch (\Throwable $e) { $this->block(); }
+        } catch (\Throwable $e) { $this->block(); } finally { $this->busy=false; }
     }
 
     /** Reader invokes this before/after exact SELECTs; independent proof must remain current. */
     public function attest(): array
+    {
+        $this->enter();
+        try { return $this->attestInternal(); } catch (\Throwable $e) { $this->block(); } finally { $this->busy=false; }
+    }
+    private function attestInternal(): array
     {
         try {
             if ($this->failed||$this->pdo===null||$this->identity===null||$this->readProof()!==$this->proof||$this->inspectIdentity()!==$this->identity) { $this->block(); }
@@ -73,55 +81,63 @@ final class DedicatedMediaPdoSession
     /** Allow ONLY the two exact reader CTE shapes, with native typed bindings. */
     public function prepare(string $sql,mixed ...$args): string
     {
+        $this->enter();
         try {
-            $this->attest();
+            $this->attestInternal();
             if ($this->pending!==null||!is_string($args[0]??null)||!str_starts_with($args[0],'variant:')||strlen($args[0])>255) { $this->block(); }
             $ids=array_slice($args,1);$sorted=$ids;sort($sorted,SORT_NUMERIC);
             if (count($ids)>129||$ids!==$sorted||count(array_unique($ids,SORT_REGULAR))!==count($ids)) { $this->block(); }
             foreach ($ids as $id) { if (!is_int($id)||$id<=0) { $this->block(); } }
-            $isDiscovery=$ids===[]&&$sql===$this->expectedSql(false,0);
+            $isDiscovery=$ids===[]&&$sql===$this->expectedSql(false,0);$receipt=null;
             if ($isDiscovery) {
                 // A new discovery invalidates any earlier, unused final-query scope.
                 $this->discovery=null;
             } else {
-                if ($sql!==$this->expectedSql(true,count($ids))||$this->discovery!==['key'=>$args[0],'ids'=>$ids,'session'=>$this->identity['cid']]) { $this->block(); }
+                if ($sql!==$this->expectedSql(true,count($ids))||$this->discovery===null||$this->discovery['key']!==$args[0]||$this->discovery['ids']!==$ids||$this->discovery['session']!==$this->identity['cid']) { $this->block(); }
+                $receipt=$this->discovery;
                 // Consume before preparing; even an unsuccessful final query cannot replay.
                 $this->discovery=null;
             }
             // Literal template equality above prevents arbitrary SQL or interpolation.
             $native=str_replace(['%s','%d'],'?',$sql);
             if (substr_count($native,'?')!==count($args)) { $this->block(); }
-            $this->pending=['sql'=>$native,'args'=>$args,'discovery'=>$isDiscovery];
-            return $native;
-        } catch (\Throwable $e) { $this->block(); }
+            // Never return the query shape as a reusable capability.
+            $handle=bin2hex(random_bytes(32));
+            $this->pending=['handle'=>$handle,'sql'=>$native,'args'=>$args,'discovery'=>$isDiscovery,'receipt'=>$receipt];
+            return $handle;
+        } catch (\Throwable $e) { $this->block(); } finally { $this->busy=false; }
     }
-    public function get_results(string $sql,string $format): array
+    public function get_results(string $handle,string $format): array
     {
+        $entered=false;
         try {
-            if ($format!=='ARRAY_A'||$this->pending===null||$this->pending['sql']!==$sql) { $this->block(); }
+            $this->enter();$entered=true;
+            if ($format!=='ARRAY_A'||$this->pending===null||!hash_equals($this->pending['handle'],$handle)) { $this->block(); }
             $pending=$this->pending;$this->pending=null;
-            $this->attest();
+            $this->attestInternal();
             $q=$this->pdo->prepare($pending['sql']);if ($q===false) { $this->block(); }
             foreach ($pending['args'] as $i=>$v) { if (!$q->bindValue($i+1,$v,is_int($v)?\PDO::PARAM_INT:\PDO::PARAM_STR)) { $this->block(); } }
             if (!$q->execute()) { $this->block(); }
             $rows=$q->fetchAll(\PDO::FETCH_ASSOC);$q->closeCursor();
-            if (!is_array($rows)||!array_is_list($rows)||count($rows)>401) { $this->block(); }
-            $this->attest();
+            if (!is_array($rows)||!array_is_list($rows)||count($rows)>400) { $this->block(); }
+            $this->attestInternal();
             if ($pending['discovery']) {
                 // Do not authorize any attachment-only query if discovery had no variant.
-                $ids=$this->discoveredIds($rows,$pending['args'][0]);
-                $this->discovery=$ids===null?null:['key'=>$pending['args'][0],'ids'=>$ids,'session'=>$this->identity['cid']];
+                $receipt=$this->discoveryReceipt($rows,$pending['args'][0]);
+                $this->discovery=$receipt===null?null:$receipt+['key'=>$pending['args'][0],'session'=>$this->identity['cid']];
+            } else {
+                $this->validateFinal($rows,$pending['receipt']);
             }
             $this->last_error='';return $rows;
-        } catch (\Throwable $e) { $this->failed=true;$this->pending=null;$this->discovery=null;$this->pdo=null;$this->last_error='Media readonly session refused';return []; }
+        } catch (\Throwable $e) { $this->failed=true;$this->pending=null;$this->discovery=null;$this->pdo=null;$this->last_error='Media readonly session refused';return []; } finally { if ($entered) { $this->busy=false; } }
     }
 
     /** Scope receipt from exact same-session actual discovery rows only; full source verification remains in reader. */
-    private function discoveredIds(array $rows,string $key): ?array
+    private function discoveryReceipt(array $rows,string $key): ?array
     {
         if ($rows===[]) { return null; }
         if (count($rows)>400) { $this->block(); }
-        $identity=null;$meta=[];$seen=[];$budget=256*1024;
+        $identity=null;$meta=[];$seen=[];$rawProof=[];$budget=256*1024;
         $allowed=['_sku','_bk_viorina_key','_bk_viorina_variant','_bk_viorina_record','_bk_viorina_source_sha256','_bk_viorina_gallery_ids','_thumbnail_id'];
         foreach ($rows as $r) {
             $id=self::positiveId($r['object_id']??null);$parent=self::positiveId($r['post_parent']??null);$mid=self::positiveId($r['meta_id']??null);
@@ -133,6 +149,7 @@ final class DedicatedMediaPdoSession
             if (strlen($k)+strlen($v)>$budget) { $this->block(); }$budget-=strlen($k)+strlen($v);
             if ($identity!==null&&$identity!==[$id,$parent]) { $this->block(); }$identity=[$id,$parent];
             $meta[$k]=$v;$seen[$mid]=true;
+            $rawProof[$k]=['meta_id'=>$mid,'bytes'=>$len,'sha256'=>hash('sha256',$v),'mime'=>$r['post_mime_type']??null];
         }
         foreach (array_diff($allowed,['_thumbnail_id']) as $k) { if (!isset($meta[$k])) { $this->block(); } }
         if ($meta['_bk_viorina_key']!==$key||$meta['_bk_viorina_variant']===''||!str_ends_with($key,':'.$meta['_bk_viorina_variant'])
@@ -148,14 +165,32 @@ final class DedicatedMediaPdoSession
         }
         if ($offset!==strlen($m[2])) { $this->block(); }
         if (array_key_exists('_thumbnail_id',$meta)) { $id=self::positiveId($meta['_thumbnail_id']);if (!$id) { $this->block(); }if (!in_array($id,$ids,true)) { $ids[]=$id; } }
-        sort($ids,SORT_NUMERIC);return $ids;
+        sort($ids,SORT_NUMERIC);ksort($rawProof,SORT_STRING);
+        return ['ids'=>$ids,'variant_id'=>$identity[0],'parent_id'=>$identity[1],'fingerprint'=>hash('sha256',json_encode(['identity'=>$identity,'meta'=>$rawProof],JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES))];
+    }
+    /** Before returning any final rows, independently bind the raw variant to discovery.
+     * Even a shape-valid SELECT must not leak attachment rows after source deletion/drift.
+     */
+    private function validateFinal(array $rows,?array $receipt): void
+    {
+        if ($receipt===null||$receipt['session']!==$this->identity['cid']) { $this->block(); }
+        $variant=[];$parent=false;$assets=[];
+        foreach ($rows as $r) {
+            $id=self::positiveId($r['object_id']??null);
+            if (($r['role']??null)==='variation') { $variant[]=$r; }
+            elseif (($r['role']??null)==='parent'&&$id===$receipt['parent_id']&&($r['post_type']??null)==='product'&&($r['post_status']??null)==='publish') { $parent=true; }
+            elseif (($r['role']??null)==='attachment'&&$id!==null&&in_array($id,$receipt['ids'],true)&&($r['post_type']??null)==='attachment') { $assets[$id]=true; }
+            else { $this->block(); }
+        }
+        $actual=$this->discoveryReceipt($variant,$receipt['key']);$ids=array_keys($assets);sort($ids,SORT_NUMERIC);
+        if (!$parent||$ids!==$receipt['ids']||$actual===null||$actual!==array_intersect_key($receipt,array_flip(['ids','variant_id','parent_id','fingerprint']))) { $this->block(); }
     }
     private static function positiveId(mixed $value): ?int
     { if (!is_string($value)) { return null; }$id=(int)$value;return $id>0&&(string)$id===$value?$id:null; }
 
     /** Close permanently; a fresh explicit session is a new object, never reconnect this run. */
     public function close(): void
-    { $this->failed=true;$this->pending=null;$this->discovery=null;$this->pdo=null;$this->identity=null;$this->proof=null;$this->last_error='Media readonly session refused'; }
+    { if ($this->busy) { $this->block(); }$this->failed=true;$this->pending=null;$this->discovery=null;$this->pdo=null;$this->identity=null;$this->proof=null;$this->last_error='Media readonly session refused'; }
 
     /** Only internally fixed SELECT/SHOW statements; no arbitrary query method. */
     private function inspectIdentity(): array
@@ -180,7 +215,7 @@ final class DedicatedMediaPdoSession
     private function readProof(): array
     {
         if ($this->boundaryEvidence===null||(int)ini_get('mysqlnd.net_read_timeout')!==3) { $this->block(); }
-        $p=($this->boundaryEvidence)($this->config);$c=$this->config;
+        $p=($this->boundaryEvidence)($this->config);$c=$this->config;if ($this->failed) { $this->block(); }
         if (!is_array($p)||($p['environment']??null)!==$c['environment']||($p['socket']??null)!==$c['socket']||($p['uploads_root']??null)!==$c['uploads_root']
             ||($p['server_uuid']??null)!==$c['server_uuid']||($p['schema']??null)!==$c['schema']||($p['user']??null)!==$c['user']||($p['prefix']??null)!==$c['prefix']
             ||($p['driver_read_timeout_seconds']??null)!==3
@@ -188,6 +223,8 @@ final class DedicatedMediaPdoSession
             ||!is_string($p['receipt_sha256']??null)||!preg_match('/^[a-f0-9]{64}$/D',$p['receipt_sha256'])) { $this->block(); }
         ksort($p,SORT_STRING);return $p;
     }
+    private function enter(): void
+    { if ($this->busy||$this->failed) { $this->block(); }$this->busy=true; }
     private function block(): never
     {
         $this->failed=true;$this->pending=null;$this->discovery=null;$this->pdo=null;$this->last_error='Media readonly session refused';
