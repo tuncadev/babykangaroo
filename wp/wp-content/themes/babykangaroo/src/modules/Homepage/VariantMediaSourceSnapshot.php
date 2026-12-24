@@ -60,7 +60,9 @@ final class VariantMediaSourceSnapshot
             // Hash raw byte values (including invalid UTF8) explicitly; never expose raw values.
             $rawProof=[];
             foreach ($raw as $k=>$m) { $rawProof[$k]=['meta_id'=>$m['meta_id'],'sha256'=>hash('sha256',$m['value'])]; }
-            $proof=['environment'=>$this->environment,'variation_id'=>$row['variation_id'],'parent_id'=>$row['parent_id'],'raw_meta'=>$rawProof,'thumbnail_present'=>isset($raw['_thumbnail_id']),'asset_evidence'=>array_values($assetFingerprints)];
+            $coherent=$row['coherent_read_sha256']??null;
+            if (array_key_exists('coherent_read_sha256',$row)&&!self::hash($coherent)) { return null; }
+            $proof=['coherent_read_sha256'=>$coherent,'environment'=>$this->environment,'variation_id'=>$row['variation_id'],'parent_id'=>$row['parent_id'],'raw_meta'=>$rawProof,'thumbnail_present'=>isset($raw['_thumbnail_id']),'asset_evidence'=>array_values($assetFingerprints)];
             return ['environment'=>$this->environment,'source'=>$policySource,'fingerprint'=>hash('sha256',json_encode($proof,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES))];
         } catch (\Throwable $e) { return null; }
     }
