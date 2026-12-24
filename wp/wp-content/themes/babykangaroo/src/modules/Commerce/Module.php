@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace BabyKangaroo\Modules\Commerce;
 
 use BabyKangaroo\Classes\Contracts\ModuleInterface;
+use BabyKangaroo\Modules\Homepage\VariantMedia;
 
 final class Module implements ModuleInterface
 {
@@ -64,10 +65,11 @@ final class Module implements ModuleInterface
                 }
                 $attributes[]=['key'=>(string)$key,'name'=>$attribute->get_name(),'label'=>wc_attribute_label($attribute->get_name()),'options'=>$options];
             }
-            foreach ($product->get_children() as $id) {
-                $variation=wc_get_product($id);
+            $children = array_filter(array_map('wc_get_product', $product->get_children()));
+            $media = VariantMedia::forProducts($children);
+            foreach ($children as $variation) {
                 if (!$variation || $variation->get_status() !== 'publish') { continue; }
-                $variations[]=$this->choice($variation);
+                $variations[]=$this->choice($variation, $media[$variation->get_id()] ?? ['image' => '', 'gallery' => []]);
             }
         } else { $variations[]=$this->choice($product); }
         $response = new \WP_REST_Response(['id'=>$product->get_id(),'attributes'=>$attributes,'variations'=>$variations,'currency'=>get_woocommerce_currency()], 200);
@@ -75,18 +77,21 @@ final class Module implements ModuleInterface
         return $response;
     }
 
-    private function choice(\WC_Product $product): array
+    private function choice(\WC_Product $product, ?array $media = null): array
     {
         $price=$product->get_price();
+        $stockStatus=$product->get_stock_status();
         // Add-ons (pillow, LED, mattress…) are attached by the babykangaroo-addons mu-plugin.
         return apply_filters('babykangaroo_product_choice', [
             'id'=>$product->get_id(),
             'attributes'=>$product->is_type('variation') ? $product->get_attributes() : (object)[],
             'price'=>$price === '' ? null : (float)wc_get_price_to_display($product),
+            'stockStatus'=>in_array($stockStatus, ['instock', 'outofstock', 'onbackorder'], true) ? $stockStatus : null,
             'purchasable'=>$product->is_purchasable() && $product->is_in_stock() && $price !== '',
             'minQuantity'=>$product->get_min_purchase_quantity(),
             'maxQuantity'=>$product->get_max_purchase_quantity(),
-            'image'=>wp_get_attachment_image_url($product->get_image_id(), 'large') ?: '',
+            'image'=>$media !== null ? $media['image'] : (wp_get_attachment_image_url($product->get_image_id(), 'large') ?: ''),
+            'gallery'=>$media['gallery'] ?? [],
         ], $product);
     }
 }

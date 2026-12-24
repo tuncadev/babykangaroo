@@ -18,16 +18,17 @@ final class Variants
             if (!$parent->is_type('variable') || $parent->get_status() !== 'publish' || $parent->get_catalog_visibility() === 'hidden') {
                 continue;
             }
-            foreach ($parent->get_children() as $childId) {
-                $variation = wc_get_product($childId);
+            $children = array_filter(array_map('wc_get_product', $parent->get_children()));
+            $media = VariantMedia::forProducts($children);
+            foreach ($children as $variation) {
                 if (!$variation || $variation->get_status() !== 'publish' || !is_numeric($variation->get_price())) {
                     continue;
                 }
-                $imageId = $variation->get_image_id() ?: $parent->get_image_id();
+                $images = $media[$variation->get_id()] ?? ['image' => '', 'gallery' => []];
                 $result[] = [
                     'id' => $variation->get_id(), 'productId' => $parent->get_id(), 'sku' => $variation->get_sku(),
                     'price' => (float) $variation->get_price(), 'stockStatus' => $variation->get_stock_status(),
-                    'image' => wp_get_attachment_image_url($imageId, 'large') ?: '',
+                    'image' => $images['image'], 'gallery' => $images['gallery'],
                     'attributes' => $this->attributes($variation),
                 ];
             }

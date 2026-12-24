@@ -79,6 +79,7 @@ final class Module implements ModuleInterface
         register_graphql_object_type('BabyKangarooVariant', ['fields' => [
             'id' => ['type' => 'Int'], 'productId' => ['type' => 'Int'], 'sku' => ['type' => 'String'],
             'price' => ['type' => 'Float'], 'stockStatus' => ['type' => 'String'], 'image' => ['type' => 'String'],
+            'gallery' => ['type' => ['list_of' => 'String']],
             'attributes' => ['type' => ['list_of' => 'BabyKangarooVariantAttribute']],
         ]]);
         // Variations stay out of the homepage query (it reaches the browser); structured data and feeds ask for them.
