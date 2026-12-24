@@ -100,7 +100,7 @@ final class SourcesPage implements Page
             'search' => 'Google, Bing, DuckDuckGo, Yahoo, Ecosia, Brave, META.ua та інші пошукові системи (органіка).',
             'social' => 'Instagram (і його вбудований браузер), Facebook, Threads, TikTok, YouTube, Pinterest, X, LinkedIn, Reddit.',
             'messenger' => 'Telegram, Viber, WhatsApp.',
-            'shopping' => 'Google Покупки (srsltid), Hotline, Prom, Rozetka, OLX.',
+            'shopping' => 'Google з автоміткою srsltid (місце показу не підтверджене; не обов’язково Google Покупки), Hotline, Prom, Rozetka, OLX.',
             'ads' => 'Платна реклама: gclid або utm_medium=cpc/paid.',
             'campaign' => 'Посилання з UTM-мітками невідомого джерела (див. «UTM-посилання»).',
             'referral' => 'Інші сайти — показується домен.',
