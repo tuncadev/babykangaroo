@@ -90,3 +90,10 @@ test('unavailable stock is not invented and old API omission is unknown', () => 
   assert.equal(linkedVerificationState(14137, 'outofstock').stockStatus,'outofstock');
   assert.equal(linkedVerificationState(14137, 'instock').stockStatus,'instock');
 });
+
+test('direct variant path accepts no query or same exact canonical ID only', () => {
+  assert.equal(exports_.matchingVariantPath('1649',[]),true);
+  assert.equal(exports_.matchingVariantPath('1649',['1649']),true);
+  for (const values of [['1651'], ['1649','1649'], ['1649','1651'], ['01649'], ['1649.0'], [''], ['1649 ']]) assert.equal(exports_.matchingVariantPath('1649',values),false);
+  for (const path of ['01649','1649.0','0','-1649','%31%36%34%39']) assert.equal(exports_.matchingVariantPath(path,[]),false);
+});

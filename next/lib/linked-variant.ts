@@ -59,6 +59,12 @@ export function requestedVariant(values: string[]): number | null | 'invalid' {
   if (values.length !== 1 || !/^[1-9][0-9]{0,9}$/.test(values[0])) return 'invalid';
   return Number(values[0]);
 }
+/** A direct variant path and optional query must name the same canonical numeric ID. */
+export function matchingVariantPath(pathId: string, values: string[]): boolean {
+  const pathSelection = requestedVariant([pathId]);
+  const querySelection = requestedVariant(values);
+  return typeof pathSelection === 'number' && (querySelection === null || querySelection === pathSelection);
+}
 export function exactPublishedVariant<T extends { id: number; productId: number; price: number }>(variants: T[], productId: number, id: number): T | undefined {
   const matches = variants.filter((item) => item.id === id);
   return matches.length === 1 && matches[0].productId === productId && Number.isFinite(matches[0].price) && matches[0].price >= 0 ? matches[0] : undefined;
