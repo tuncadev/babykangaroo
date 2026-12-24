@@ -1,0 +1,40 @@
+OZG-227 — synthetic MySQL engine fixture (test-only; not runtime integration)
+
+Historical actual execution, 2026-12-24:
+  Reader revision: ffd821b28b4919f9ba6625ca687cc56932abc2c0 (draft PR #92)
+  Cached image: sha256:d749cff259216c79bc22f77d1f1cbbe8a4673cfa22d9ad810fa4119b03e183e1
+  Original private fixture.php SHA256: 70617f9f5425efcc2d7030e8c77b5b9fd2130841aae436a99fd3d8104ee6f7bd
+  Original private run.sh SHA256: e0484f91c7b30f65a16e898c5f2684d5eecbd3c47291fea304941fff96a3ba12
+  Result: MySQL 8.4.13, 16 checks passed, 19 adapter queries; native PDO prepared SELECTs;
+  actual InnoDB test tables, dedicated SELECT-only fixture account, Unix socket only;
+  container removed and private runtime directory cleanup exit 0.
+
+Verified actual CTE includes exact synthetic variation/parent/referenced attachments,
+excludes unrelated variant and attachment, and produces repeat coherent result.
+Case-alias duplicate, identical duplicate meta, duplicate variant, attr alias,
+SQL projection for oversized raw values, row-limit sentinel and aggregate metadata
+budget all hold. Committed synthetic drift between discovery/final holds. Parent
+fingerprint changes on raw metadata drift; original synthetic fixture restores exactly.
+Actual fixture original file bytes matched expected synthetic hashes. No image decode.
+
+This relocated fixture is a test-only descendant; the PHP fixture bytes are unchanged.
+The runner's host-specific checkout path was removed and exact loaded source-file
+hashes/reviewed ancestry are checked independently of fixture-only commits. Cleanup
+was hardened to verify exact container ID/image/name/network and absence before
+removing the private short-socket directory. The relocated runner was NOT relaunched;
+only lint/diff controls were run. Historical execution does not prove a new revision ran.
+
+To run only after explicit approval and with the exact locally cached image:
+  ./scripts/analytics/mysql-reader-fixture/run.sh --execute-isolated-fixture
+No pull, ports, network, real WordPress data/config/credentials or system DB connection.
+Uses a uniquely named private short /tmp Unix socket, tmpfs synthetic schema and a
+separate ephemeral SELECT-only account; root empty auth is confined to that disposable
+container's private socket. Exact cached image enforced. The synthetic uploads directory
+is private and read-only during check; no user uploads or supplier/consumer data.
+
+Limitations: actual MySQL 8.4.13 native PDO syntax and read behavior only. The fixture's
+WPDB-shaped wrapper is not a real WordPress driver, nor does it prove actual driver
+blocked-I/O timeout enforcement or real session/engine/ABA/protected storage attestations.
+Trusted approval provider, asynchronous publication, actual attributes/alias coverage,
+shared commerce/feed resolver and no-fallback behavior remain separate gates. Do not
+merge/deploy/enable or interpret this fixture as release authorization.
