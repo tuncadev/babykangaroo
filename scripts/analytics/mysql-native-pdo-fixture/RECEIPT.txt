@@ -1,0 +1,53 @@
+OZG-227 — isolated native PDO session/reader engine fixture (test only)
+
+Historical actual execution, 2026-12-24:
+  Native source revision: c82536056181fb86528675fc2e65e065f6551e81
+  Native source SHA256: 9f6d25698b5e4a95ae71bddf1da9d4144df86ab36afd3050cdc2cd35c811b7cd
+  Cached image: sha256:d749cff259216c79bc22f77d1f1cbbe8a4673cfa22d9ad810fa4119b03e183e1
+  Original executed private fixture.php SHA256: 54e9cffd313fa4360e31872c82424c86451f1ffa0b2c95e53666c7e5ce80b838
+  Original executed private run.sh SHA256: 2cfa8e7dc1e0b25d245ce21e02df6aabb752b885a45f4347131a22b8807d0e46
+  Result: actual MySQL 8.4.13, 22/22 native-class synthetic checks passed;
+  cached image, verified local Docker guard, network none, private Unix socket only,
+  disposable tmpfs database; container removed and private runtime cleanup exit 0.
+
+Actual native PDO probe observed mysql driver, persistent=false, emulate=false,
+ERRMODE_EXCEPTION=2, mysqlnd and UNIX socket, exact server UUID/schema/account,
+active role NONE, autocommit=1, transaction_read_only=1, global read_only=0 and
+super_read_only=0, outside transaction, preconfigured max_execution_time=2000,
+mysqlnd.net_read_timeout=3, exact three grant rows (USAGE and separate SELECT on
+synthetic posts and postmeta only). Disposable server defaults were configured by
+synthetic setup admin before the reader opened; native source made no SET/write.
+
+Actual repository reader through native class returned an exact coherent synthetic
+variant + parent + referenced attachments; repeat read identical. Direct final,
+wrong key and extra/missing IDs refused; opaque same-shape stale handle refused;
+exact final excludes unrelated attachment; final replay refused. Actual committed
+SKU drift and source disappearance withheld final rows; prohibited write rejected
+before statement; reentrant pending read refused. Synthetic table digest restored
+exactly, no reader writes. Synthetic local original file hashes matched.
+
+Relocation notes:
+  The PHP fixture bytes remain byte-identical to historical actual execution.
+  The portable runner now locates its checkout relative to itself; it pins exact
+  reviewed ancestry and all six loaded source-file SHA256 values independently
+  of fixture-only descendants. The corrected local Docker guard requires explicit
+  execution argument, exact cached image, verified root-owned local Docker Unix
+  socket and stable inode, rejects ambient endpoint/config/TLS and non-default
+  context, binds every daemon operation/cleanup to the same endpoint, and verifies
+  exact container identity and absence before exact private socket cleanup.
+  The relocated runner was NOT executed. Only PHP lint, bash syntax, static guard,
+  source/fixture hash and diff checks were performed. No inference of new-run QA.
+
+Run only after explicit approval and with the exact cached local image:
+  ./scripts/analytics/mysql-native-pdo-fixture/run.sh --execute-isolated-fixture
+No pull, published port, remote daemon, external network, real WordPress config,
+customer/supplier data, real credentials or production DB access. A synthetic empty
+password account is confined to the disposable container's private socket.
+
+Limits: this actual native test uses deliberately synthetic trusted boundary proof
+inputs. Real blocked-driver timeout behavior and real immutable/protected uploads
+attestation were NOT established. Actual WordPress/site routing, native session
+provisioning/operational trust, trusted approval provider, coherent/ABA-safe
+asynchronous publication, real attribute/alias and shared commerce/feed hold/no
+fallback, cache/performance and remaining release gates are separate. No runtime
+wiring, activation, purchase or release authorization. Do not merge/deploy.
