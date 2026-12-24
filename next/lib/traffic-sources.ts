@@ -64,6 +64,16 @@ export function deviceOf(agent: string): Device {
   return /Mobi|iPhone|iPod|Android|Windows Phone/i.test(agent) ? 'mobile' : 'desktop';
 }
 
+/** First nonblank marker, consistently used for classification and tagged-arrival identity. */
+export function nonBlankMarker(params: URLSearchParams, key: string): string | null {
+  return params.getAll(key).map((value) => value.trim()).find(Boolean) ?? null;
+}
+
+/** A missing or blank Google auto-tag is not an attributed arrival. */
+export function hasShoppingClickTag(params: URLSearchParams): boolean {
+  return nonBlankMarker(params, 'srsltid') !== null;
+}
+
 /** null when the visit is internal (our own pages or a payment return), so it is not counted as a new arrival. */
 export function classifySource(input: { referrer: string; url: string; agent: string }): VisitSource | null {
   let landing: URL;
@@ -72,10 +82,10 @@ export function classifySource(input: { referrer: string; url: string; agent: st
   try { referrerHost = input.referrer ? new URL(input.referrer).hostname.toLowerCase().replace(/^www\.|^m\.|^l\.|^lm\.|^out\./, '') : ''; } catch {}
   const params = landing.searchParams;
   const device = deviceOf(input.agent);
-  const campaign = clean(params.get('utm_campaign'), 60);
-  const base = { landing: landing.pathname.slice(0, 190) || '/', device, content: clean(params.get('utm_content'), 60) };
-  const utmSource = clean(params.get('utm_source'), 40);
-  const medium = clean(params.get('utm_medium'), 30);
+  const campaign = clean(nonBlankMarker(params, 'utm_campaign'), 60);
+  const base = { landing: landing.pathname.slice(0, 190) || '/', device, content: clean(nonBlankMarker(params, 'utm_content'), 60) };
+  const utmSource = clean(nonBlankMarker(params, 'utm_source'), 40);
+  const medium = clean(nonBlankMarker(params, 'utm_medium'), 30);
 
   if (utmSource) {
     const rule = ruleFor(utmSource);
@@ -83,13 +93,14 @@ export function classifySource(input: { referrer: string; url: string; agent: st
     const group: SourceGroup = paid ? 'ads' : medium === 'email' ? 'email' : rule ? rule[2] : 'campaign';
     return { ...base, group, source: rule ? rule[1] : utmSource, campaign };
   }
-  if (params.has('gclid') || params.has('gbraid') || params.has('wbraid')) return { ...base, group: 'ads', source: 'google-ads', campaign };
-  // Google Merchant free listings tag their clicks with srsltid.
-  if (params.has('srsltid')) return { ...base, group: 'shopping', source: 'google-shopping', campaign };
+  if (['gclid', 'gbraid', 'wbraid'].some((key) => nonBlankMarker(params, key) !== null)) return { ...base, group: 'ads', source: 'google-ads', campaign };
+  // Google auto-tagging can also appear in traditional search. Keep the legacy storage
+  // group/source for compatibility; the marker alone does not verify a Shopping surface.
+  if (hasShoppingClickTag(params)) return { ...base, group: 'shopping', source: 'google-shopping', campaign };
   if (/\bInstagram\b/.test(input.agent)) return { ...base, group: 'social', source: 'instagram', campaign };
   if (/FBAN|FBAV|FB_IAB/.test(input.agent)) return { ...base, group: 'social', source: 'facebook', campaign };
   if (/musical_ly|TikTok|BytedanceWebview/i.test(input.agent)) return { ...base, group: 'social', source: 'tiktok', campaign };
-  if (params.has('fbclid')) return { ...base, group: 'social', source: referrerHost.includes('instagram') ? 'instagram' : 'facebook', campaign };
+  if (nonBlankMarker(params, 'fbclid') !== null) return { ...base, group: 'social', source: referrerHost.includes('instagram') ? 'instagram' : 'facebook', campaign };
   if (!referrerHost) return { ...base, group: 'direct', source: 'direct', campaign };
   if (INTERNAL.test(referrerHost) || referrerHost === landing.hostname) return null;
   const rule = ruleFor(referrerHost);
