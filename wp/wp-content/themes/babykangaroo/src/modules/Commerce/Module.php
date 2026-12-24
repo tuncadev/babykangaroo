@@ -78,11 +78,13 @@ final class Module implements ModuleInterface
     private function choice(\WC_Product $product): array
     {
         $price=$product->get_price();
+        $stockStatus=$product->get_stock_status();
         // Add-ons (pillow, LED, mattress…) are attached by the babykangaroo-addons mu-plugin.
         return apply_filters('babykangaroo_product_choice', [
             'id'=>$product->get_id(),
             'attributes'=>$product->is_type('variation') ? $product->get_attributes() : (object)[],
             'price'=>$price === '' ? null : (float)wc_get_price_to_display($product),
+            'stockStatus'=>in_array($stockStatus, ['instock', 'outofstock', 'onbackorder'], true) ? $stockStatus : null,
             'purchasable'=>$product->is_purchasable() && $product->is_in_stock() && $price !== '',
             'minQuantity'=>$product->get_min_purchase_quantity(),
             'maxQuantity'=>$product->get_max_purchase_quantity(),

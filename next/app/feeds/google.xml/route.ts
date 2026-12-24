@@ -19,7 +19,7 @@ function item(product: Product, fields: { id: string; title: string; price: numb
   const tags: [string, string | undefined][] = [
     ['g:id', fields.id], ['g:title', snippet(fields.title, 150)],
     ['g:description', snippet(product.description || product.excerpt || `${product.name} — дитячі меблі ${site.brand}.`, 5000)],
-    ['g:link', absoluteUrl(productUrl(product))], ['g:image_link', images[0]],
+    ['g:link', absoluteUrl(productUrl(product) + (fields.variant ? `?v=${fields.variant.id}` : ''))], ['g:image_link', images[0]],
     ['g:price', `${fields.price.toFixed(2)} ${site.currency}`], ['g:availability', availability(fields.status)],
     ['g:condition', 'new'], ['g:brand', site.brand], ['g:identifier_exists', 'no'],
     ['g:google_product_category', 'Furniture > Baby & Toddler Furniture'], ['g:product_type', product.categoryLabel || undefined],

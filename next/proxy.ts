@@ -4,6 +4,7 @@ import { clientAddress, verifyBot } from '@/lib/bot-verify';
 import { probeOf } from '@/lib/probes';
 import { countHit } from '@/lib/traffic-buffer';
 import { isBlocked, logSecurity } from '@/lib/security-log';
+import { requestedVariant, matchingVariantPath } from '@/lib/linked-variant';
 
 /**
  * Front door of the storefront:
@@ -32,6 +33,19 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
       countHit({ kind: 'bot', group: bot.group, source: bot.bot, status, path });
       if (status === 'spoofed') logSecurity({ type: 'spoofed', ip, path, detail: bot.bot, agent });
     }));
+  }
+  const directVariantPath = /^\/product\/[^/]+\/variant\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
+  if (directVariantPath && !matchingVariantPath(directVariantPath[1], request.nextUrl.searchParams.getAll('v'))) {
+    return new NextResponse('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (/^\/product\/[^/]+\/?$/.test(request.nextUrl.pathname)) {
+    const selected = requestedVariant(request.nextUrl.searchParams.getAll('v'));
+    if (selected === 'invalid') return new NextResponse('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (selected !== null) {
+      const target = request.nextUrl.clone();
+      target.pathname = request.nextUrl.pathname.replace(/\/$/, '') + '/variant/' + selected;
+      return NextResponse.rewrite(target);
+    }
   }
   return NextResponse.next();
 }
