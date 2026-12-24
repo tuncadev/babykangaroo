@@ -23,6 +23,10 @@ hashes/reviewed ancestry are checked independently of fixture-only commits. Clea
 was hardened to verify exact container ID/image/name/network and absence before
 removing the private short-socket directory. The relocated runner was NOT relaunched;
 only lint/diff controls were run. Historical execution does not prove a new revision ran.
+The portable runner also refuses ambient Docker endpoint/config/TLS overrides, non-default
+context and untrusted local socket/executable ownership; binds every daemon operation
+(including cleanup) to the same verified local Unix socket identity at /run/docker.sock.
+This guard was checked statically only; the relocated runner has not been executed.
 
 To run only after explicit approval and with the exact locally cached image:
   ./scripts/analytics/mysql-reader-fixture/run.sh --execute-isolated-fixture
