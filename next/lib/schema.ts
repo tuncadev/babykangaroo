@@ -1,5 +1,6 @@
 import type { Category, Product } from './homepage-types';
 import type { Variant } from './variants';
+import { variantImages } from './variant-images';
 import { productUrl } from './product-url';
 import { absoluteUrl, site, siteOrigin } from './site';
 import { legalPath } from './legal';
@@ -130,7 +131,7 @@ export function productSchema(product: Product, variants: Variant[], business: B
         }));
         return {
           '@type': 'Product', name: [product.name, ...variant.attributes.map((attribute) => attribute.value)].join(' — '),
-          ...(variant.sku ? { sku: variant.sku } : {}), image: variant.image ? absoluteUrl(variant.image) : images[0],
+          ...(variant.sku ? { sku: variant.sku } : {}), ...(variantImages(variant).length ? { image: variantImages(variant).map(absoluteUrl) } : {}),
           brand: { '@type': 'Brand', name: site.brand }, ...properties,
           offers: offer(variant.price, variant.stockStatus, `${url}?v=${variant.id}`, policy),
         };

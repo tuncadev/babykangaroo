@@ -14,7 +14,7 @@ const BOTTOM_CHROME = 140;
  * still to choose. Hidden while the cart drawer is open; CSS also hides it under the cookie banner, open dialogs and
  * the catalogue menu.
  */
-export default function ProductBuyBar({ product, price, options }: { product: ProductSummary; price: RefObject<HTMLElement | null>; options: RefObject<HTMLElement | null> }) {
+export default function ProductBuyBar({ product, price, options, selectedPrice, linkedPriceNotice }: { product: ProductSummary; price: RefObject<HTMLElement | null>; options: RefObject<HTMLElement | null>; selectedPrice: number | null; linkedPriceNotice: string | null }) {
   const { cartOpen } = useCommerce();
   const [onScreen, setOnScreen] = useState({ price: true, options: true });
   const [phone, setPhone] = useState(false);
@@ -41,6 +41,7 @@ export default function ProductBuyBar({ product, price, options }: { product: Pr
   if (product.draft) return null;
   const visible = phone && !onScreen.price && !onScreen.options && !cartOpen;
   const hasOptions = product.variable;
+  const displayPrice = selectedPrice ?? product.price;
   function choose() {
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     price.current?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
@@ -51,7 +52,7 @@ export default function ProductBuyBar({ product, price, options }: { product: Pr
     target?.focus({ preventScroll: true });
   }
   return <section className={`product-buy-bar${visible ? ' is-visible' : ''}`} aria-label="Ціна та вибір варіанта">
-    <p className="product-buy-bar__price">{product.price === null ? 'Ціну уточнюємо' : <>{product.variable && <span>від </span>}<strong>{money(product.price)}</strong></>}</p>
+    <p className="product-buy-bar__price">{linkedPriceNotice ? linkedPriceNotice : displayPrice === null ? 'Ціну уточнюємо' : <>{product.variable && selectedPrice === null && <span>від </span>}<strong>{money(displayPrice)}</strong></>}</p>
     <button type="button" className="button button-dark product-buy-bar__button" onClick={choose}>{hasOptions ? 'Обрати варіант' : 'До покупки'}</button>
   </section>;
 }

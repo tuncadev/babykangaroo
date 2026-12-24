@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  rewrites: async () => ({ beforeFiles: [{
+    source: '/product/:slug',
+    has: [{ type: 'query', key: 'v', value: '(?<variantId>[1-9][0-9]{0,9})' }],
+    destination: '/product/:slug/variant/:variantId',
+  }], afterFiles: [], fallback: [] }),
   redirects: async () => [
     { source: '/index.html', destination: '/', permanent: true },
     // The three catalogue design variants became one /catalog (owner choice 2026-10-16); query filters carry over.
