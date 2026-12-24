@@ -16,8 +16,8 @@ const QUERY = `query BabyKangarooVariants($productId: Int) {
 }`;
 
 /** Variations of one product, or of every published variable product when no ID is given. Empty on failure. */
-export async function getVariants(productId?: number): Promise<Variant[]> {
-  if (isBuildPhase()) return [];
+export async function getVariants(productId?: number, { required = false } = {}): Promise<Variant[]> {
+  if (isBuildPhase()) { if (required) throw new Error('Variant data unavailable'); return []; }
   const body = JSON.stringify({ query: QUERY, variables: { productId: productId ?? null } });
   const endpoint = new URL('/graphql', process.env.WORDPRESS_URL ?? 'https://wp.kangaroo.local');
   endpoint.searchParams.set('operation', createHash('sha256').update(body).digest('hex'));
@@ -32,6 +32,7 @@ export async function getVariants(productId?: number): Promise<Variant[]> {
     return publicMedia(result.data.babyKangarooVariants as Variant[]);
   } catch (error) {
     logFailure('variants', error);
+    if (required) throw new Error('Variant data unavailable');
     return [];
   }
 }

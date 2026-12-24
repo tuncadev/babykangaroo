@@ -24,10 +24,12 @@ export type CartAction = { action: 'add'; id: number; quantity: number; variatio
   | { action: 'update'; key: string; quantity: number }
   | { action: 'remove'; key: string }
   | { action: 'clear' };
+export type ProductStockStatus = 'instock' | 'outofstock' | 'onbackorder';
 export type ProductOptions = {
   id: number; currency: string;
   attributes: { key: string; name: string; label: string; options: { value: string; label: string }[] }[];
   variations: { id: number; attributes: Record<string,string>; price: number | null; purchasable: boolean; minQuantity: number; maxQuantity: number; image: string;
+    stockStatus?: ProductStockStatus | null;
     /** Optional paid add-ons offered for this variation; prices are re-checked by WooCommerce. */
     addons?: { id: string; label: string; price: number }[] }[];
 };

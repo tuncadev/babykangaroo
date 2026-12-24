@@ -1,7 +1,10 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Product, ProductSummary } from '@/lib/homepage-types';
+import type { Variant } from '@/lib/variants';
+import type { ProductStockStatus } from '@/lib/commerce-types';
+import { linkedVerificationState, type LinkedVerificationIssue } from '@/lib/linked-variant';
 import { money, photoAlt } from '@/lib/homepage-types';
 import { useCommerce } from '@/components/commerce/CommerceProvider';
 import PurchaseForm from '@/components/commerce/PurchaseForm';
@@ -22,20 +25,42 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
     <span className="breadcrumbs__item" aria-current="page">{current.name}</span>
   </nav>;
 }
-export default function ProductDetail({ product, related, breadcrumbs }: { product: Product; related: ProductSummary[]; breadcrumbs: Crumb[] }) {
+export default function ProductDetail({ product, related, breadcrumbs, initialVariant }: { product: Product; related: ProductSummary[]; breadcrumbs: Crumb[]; initialVariant?: Variant }) {
   const { favorites, toggleFavorite } = useCommerce();
   const [image, setImage] = useState(product.image);
+  const gallery = [...new Set([product.image, ...product.gallery].filter(Boolean))];
+  const [selected, setSelected] = useState<{ productId: number; price: number | null } | null>(initialVariant ? { productId: product.id, price: initialVariant.price } : null);
+  const [showInitialOptions, setShowInitialOptions] = useState(initialVariant !== undefined);
+  const onVariantInteraction = useCallback(() => setShowInitialOptions(false), []);
+  const selectedPrice = selected && selected.productId === product.id ? selected.price : null;
+  const [linkedPriceNotice, setLinkedPriceNotice] = useState<string | null>(null);
+  const displayPrice = selectedPrice ?? product.price;
+  const onPrice = useCallback((price: number | null) => setSelected({ productId: product.id, price }), [product.id]);
+  // Undefined means live options have not loaded; null means no verified live stock status.
+  const [liveAttributes, setLiveAttributes] = useState<string[] | undefined>(undefined);
+  const [liveStockStatus, setLiveStockStatus] = useState<ProductStockStatus | null | undefined>(undefined);
+  const onLinkedVariantPrice = useCallback((price: number | null, stockStatus?: ProductStockStatus | null, attributes?: string[], issue?: LinkedVerificationIssue) => {
+    const verified = linkedVerificationState(price, stockStatus, attributes, issue);
+    setLinkedPriceNotice(verified.notice);
+    setLiveStockStatus(verified.stockStatus);
+    setLiveAttributes(verified.attributes);
+    onPrice(verified.price);
+  }, [onPrice]);
   const priceBlock = useRef<HTMLDivElement>(null);
   const optionsBlock = useRef<HTMLDivElement>(null);
-  const gallery = [...new Set([product.image, ...product.gallery].filter(Boolean))];
+  const stockStatus = liveStockStatus === undefined ? initialVariant?.stockStatus : liveStockStatus;
+  const linkedAvailability = stockStatus === 'instock' ? 'В наявності'
+    : stockStatus === 'outofstock' ? 'Немає в наявності'
+    : stockStatus === 'onbackorder' ? 'Під замовлення' : 'Наявність уточнюємо';
   return <main id="main">
     <Breadcrumbs items={breadcrumbs} />
     <section className="product-detail container">
       <div className="product-detail__media"><div className="product-detail__image-wrap"><span className="product-detail__badge">VIORINA DEKO {product.draft && '· ЧЕРНЕТКА'}</span>{image && <img {...responsive(image, SIZES.half)} alt={photoAlt(image, gallery, product.imageAlt)} width="700" height="700" fetchPriority="high" />}<button className="product-detail__favorite" onClick={() => toggleFavorite(product.id)} aria-label="Зберегти в обране" aria-pressed={favorites.includes(product.id)}><Icon name="heart" /></button></div>
         {gallery.length > 1 && <div className="gallery-thumbs">{gallery.map((src, i) => <button key={src} onClick={() => setImage(src)} aria-label={`Фото ${i + 1}`} aria-pressed={image === src}><img {...responsive(src, SIZES.thumb)} alt="" width="64" height="64" loading="lazy" /></button>)}</div>}
       </div>
-      <div className="product-detail__content"><span className="eyebrow">{product.categoryLabel}</span><h1>{product.name}</h1>{product.excerpt && <p className="product-detail__intro">{product.excerpt}</p>}<div ref={priceBlock} className="product-detail__price"><span>{product.variable ? 'Ціна від' : 'Ціна'}</span><strong>{product.price === null ? 'Ціну уточнюємо' : money(product.price)}</strong></div>
-        <div ref={optionsBlock} className="product-detail__options"><PurchaseForm product={product} onAdded={() => {}} onImage={setImage} /></div>
+      <div className="product-detail__content"><span className="eyebrow">{product.categoryLabel}</span><h1>{product.name}</h1>{product.excerpt && <p className="product-detail__intro">{product.excerpt}</p>}<div ref={priceBlock} className="product-detail__price"><span>{product.variable && selectedPrice === null && !linkedPriceNotice ? 'Ціна від' : 'Ціна'}</span><strong>{linkedPriceNotice ? linkedPriceNotice : displayPrice === null ? 'Ціну уточнюємо' : money(displayPrice)}</strong></div>
+        {initialVariant && showInitialOptions && !linkedPriceNotice && <p>{[...(liveAttributes ?? initialVariant.attributes.map(({ value }) => value).filter(Boolean)), linkedAvailability].filter(Boolean).join(' · ')}</p>}
+        <div ref={optionsBlock} className="product-detail__options"><PurchaseForm product={product} onAdded={() => {}} onImage={setImage} onPrice={initialVariant ? onPrice : undefined} initialVariantId={initialVariant?.id} onVariantInteraction={onVariantInteraction} onLinkedVariantPrice={onLinkedVariantPrice} /></div>
         <div className="product-detail__notes"><div><Icon name="truck" /><span><strong>Доставка</strong><small><Link href="/delivery-and-returns">Умови доставки та повернення</Link></small></span></div><div><Icon name="heart" /><span><strong>Допоможемо з вибором</strong><small><Link href="/contacts">Зв’язатися з нами</Link></small></span></div></div>
       </div>
     </section>
@@ -45,7 +70,7 @@ export default function ProductDetail({ product, related, breadcrumbs }: { produ
       </div>
       {product.descriptionHtml && <div className="product-prose" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />}
     </section>}
-    <ProductBuyBar product={product} price={priceBlock} options={optionsBlock} />
+    <ProductBuyBar product={product} price={priceBlock} options={optionsBlock} selectedPrice={selectedPrice} linkedPriceNotice={linkedPriceNotice} />
     {related.length > 0 && <section className="section container product-related"><div className="section-heading"><div><span className="eyebrow">ЩЕ ДЛЯ ДИТЯЧОЇ</span><h2>Можливо, вам сподобається<span className="red-dot">.</span></h2></div><Link className="text-link" href="/catalog">До каталогу <Icon name="arrow-up-right" /></Link></div><div className="product-grid product-grid--related">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div></section>}
   </main>;
 }

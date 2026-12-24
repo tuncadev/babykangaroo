@@ -1,29 +1,17 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import type { ProductSummary } from '@/lib/homepage-types';
-import type { ProductOptions } from '@/lib/commerce-types';
+import type { ProductOptions, ProductStockStatus } from '@/lib/commerce-types';
 import { fetchWithRetry } from '@/lib/fetch-retry';
+import { linkedVariantChoice, purchaseChoice, retainsLinkedId, type LinkedVerificationIssue } from '@/lib/linked-variant';
 import { useCommerce } from './CommerceProvider';
 import Select from '@/components/storefront/Select';
 import Icon from '@/components/storefront/Icon';
-/**
- * Options of the variation a link names with ?v=<variation id> (the variant offers' URLs in the product's structured
- * data, lib/schema.ts). Read in the browser after the options load, so the cached page stays the same for every URL.
- */
-function linkedChoices(options: ProductOptions): Record<string, string> {
-  const id = Number(new URLSearchParams(window.location.search).get('v'));
-  const variation = id ? options.variations.find((item) => item.id === id) : undefined;
-  if (!variation) return {};
-  return Object.fromEntries(options.attributes.flatMap((attribute) => {
-    const value = variation.attributes[attribute.key];
-    return value && attribute.options.some((option) => option.value === value) ? [[attribute.key, value]] : [];
-  }));
-}
-
-export default function PurchaseForm({ product, onAdded, onImage, onPrice }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void; onPrice?: (price: number | null) => void }) {
+export default function PurchaseForm({ product, onAdded, onImage, onPrice, initialVariantId, onVariantInteraction, onLinkedVariantPrice }: { product: ProductSummary; onAdded: () => void; onImage: (url: string) => void; onPrice?: (price: number | null) => void; initialVariantId?: number; onVariantInteraction?: () => void; onLinkedVariantPrice?: (price: number | null, stockStatus?: ProductStockStatus | null, attributes?: string[], issue?: LinkedVerificationIssue) => void }) {
   const { mutate, busy, error: cartError, openCart } = useCommerce();
   const [data, setData] = useState<ProductOptions | null>(null);
   const [selection, setSelection] = useState<Record<string,string>>({});
+  const [linkedId, setLinkedId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [addons, setAddons] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -34,24 +22,40 @@ export default function PurchaseForm({ product, onAdded, onImage, onPrice }: { p
   useEffect(() => {
     if (product.draft) return;
     const controller = new AbortController();
-    setData(null); setSelection({}); setError(''); setQuantity(1);
+    setData(null); setSelection({}); setLinkedId(null); setError(''); setQuantity(1);
     fetchWithRetry(`/api/products/${product.id}/options`, { signal: controller.signal, cache:'no-store' }).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error); return result as ProductOptions; }).then((result) => {
+      if (controller.signal.aborted) return;
+      const linked = initialVariantId === undefined ? null : linkedVariantChoice(result, product.id, initialVariantId);
+      if (initialVariantId !== undefined) {
+        const liveChoice = linked?.variation;
+        if (!liveChoice || liveChoice.price === null) {
+          onLinkedVariantPrice?.(null);
+          setError('Цей варіант більше недоступний. Відкрийте сторінку товару, щоб обрати інший.');
+          return;
+        }
+        onLinkedVariantPrice?.(liveChoice.price, liveChoice.stockStatus, linked?.labels);
+      }
       setData(result);
       const onlyChoices = Object.fromEntries(result.attributes.filter((attribute) => attribute.options.length === 1).map((attribute) => [attribute.key, attribute.options[0].value]));
-      setSelection({ ...onlyChoices, ...linkedChoices(result) });
-    }).catch((reason) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити варіанти.'); });
+      setLinkedId(linked?.variation.id ?? null);
+      setSelection({ ...onlyChoices, ...(linked?.choices ?? {}) });
+    }).catch((reason) => {
+      if (controller.signal.aborted) return;
+      if (initialVariantId !== undefined) onLinkedVariantPrice?.(null, null, [], 'unverified');
+      setError(reason instanceof Error ? reason.message : 'Не вдалося завантажити варіанти.');
+    });
     return () => controller.abort();
-  }, [product.id, product.draft, attempt]);
+  }, [product.id, product.draft, attempt, initialVariantId, onVariantInteraction, onLinkedVariantPrice]);
   const complete = !!data && data.attributes.every((attribute) => !!selection[attribute.key]);
-  const choice = useMemo(() => complete ? data?.variations.find((variation) => data.attributes.every((attribute) => !variation.attributes[attribute.key] || variation.attributes[attribute.key] === selection[attribute.key])) : undefined, [complete, data, selection]);
-  useEffect(() => { if (choice) { setQuantity(Math.max(1, choice.minQuantity)); if (choice.image) onImage(choice.image); } }, [choice, onImage]);
+  const choice = useMemo(() => purchaseChoice(data, selection, linkedId), [data, linkedId, selection]);
+  useEffect(() => { if (choice && complete) { setQuantity(Math.max(1, choice.minQuantity)); if (choice.image) onImage(choice.image); } }, [choice, complete, onImage]);
   // Keep only add-ons still offered for the selected variation.
   useEffect(() => { setAddons((current) => current.filter((id) => choice?.addons?.some((addon) => addon.id === id))); }, [choice]);
   const offered = choice?.addons ?? [];
   const unitPrice = choice?.price == null ? null : choice.price + offered.filter((addon) => addons.includes(addon.id)).reduce((sum, addon) => sum + addon.price, 0);
-  useEffect(() => { onPrice?.(unitPrice); }, [unitPrice, onPrice]);
+  useEffect(() => { if (data) onPrice?.(unitPrice); }, [data, unitPrice, onPrice]);
   if (product.draft) return <p className="purchase-notice">Це чернетка. Товар ще не доступний для замовлення.</p>;
-  if (error) return <div className="commerce-error" role="alert"><p>{error}</p><button onClick={() => setAttempt(attempt + 1)}>Спробувати ще раз</button></div>;
+  if (error) return <div className="commerce-error" role="alert"><p>{error}</p><button onClick={() => { if (initialVariantId !== undefined) onLinkedVariantPrice?.(null, null, [], 'unverified'); setAttempt(attempt + 1); }}>Спробувати ще раз</button></div>;
   if (!data) return <p role="status">Завантажуємо варіанти…</p>;
   const max = choice?.maxQuantity && choice.maxQuantity > 0 ? choice.maxQuantity : 9999;
   const money = (value: number) => new Intl.NumberFormat('uk-UA', { style: 'currency', currency: data.currency, maximumFractionDigits: 0 }).format(value);
@@ -63,11 +67,11 @@ export default function PurchaseForm({ product, onAdded, onImage, onPrice }: { p
     const opener = (event.nativeEvent as SubmitEvent).submitter ?? document.activeElement;
     if (await mutate({ action:'add', id:choice.id, quantity, variation, addons })) { onAdded(); openCart(opener); }
   }}>
-    {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} data-filled={selection[attribute.key] ? '' : undefined} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { const next = { ...selection, [attribute.key]: value }; setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
+    {data.attributes.map((attribute) => <div className={`bk-purchase__field${hint && !selection[attribute.key] ? ` bk-purchase__field--hint-${hint % 2}` : ''}`} data-filled={selection[attribute.key] ? '' : undefined} key={attribute.key}><span>{attribute.label}</span><Select label={attribute.label} value={selection[attribute.key] || ''} disabled={busy} onChange={(value) => { if (initialVariantId !== undefined && (selection[attribute.key] || '') === value) return; const next = { ...selection, [attribute.key]: value }; onVariantInteraction?.(); if (linkedId !== null && !retainsLinkedId(data, linkedId, next)) setLinkedId(null); setSelection(next); setHint(value && data.attributes.some((other) => !next[other.key]) ? hint + 1 : 0); }} options={[{ value: '', label: 'Оберіть варіант' }, ...attribute.options.map((option) => {
       const possible = data.variations.some((variation) => (!variation.attributes[attribute.key] || variation.attributes[attribute.key] === option.value) && data.attributes.every((other) => other.key === attribute.key || !selection[other.key] || !variation.attributes[other.key] || variation.attributes[other.key] === selection[other.key]));
       return { value: option.value, label: `${option.label}${possible ? '' : ' — немає поєднання'}`, disabled: !possible };
     })]} /></div>)}
-    {data.attributes.length > 0 && <button type="button" className="bk-purchase__reset" onClick={() => setSelection({})}>Скинути параметри</button>}
+    {data.attributes.length > 0 && <button type="button" className="bk-purchase__reset" onClick={() => { onVariantInteraction?.(); setLinkedId(null); setSelection({}); }}>Скинути параметри</button>}
     {complete && choice && offered.length > 0 && <fieldset className="bk-purchase__addons" disabled={busy}><legend>Додаткові опції</legend>{offered.map((addon) => <label key={addon.id} className="bk-purchase__addon"><input type="checkbox" checked={addons.includes(addon.id)} onChange={(event) => setAddons(event.target.checked ? [...addons, addon.id] : addons.filter((id) => id !== addon.id))} /><span>{addon.label}</span><strong>+{money(addon.price)}</strong></label>)}</fieldset>}
     <div className="bk-purchase__price" aria-live="polite">{!complete ? 'Оберіть параметри, щоб побачити точну ціну.' : !choice ? 'Такого поєднання немає.' : unitPrice === null ? 'Ціну цього варіанта уточнюємо.' : money(unitPrice)}</div>
     {complete && choice && !choice.purchasable && choice.price !== null && <p className="purchase-notice">Цей варіант зараз недоступний для замовлення.</p>}
