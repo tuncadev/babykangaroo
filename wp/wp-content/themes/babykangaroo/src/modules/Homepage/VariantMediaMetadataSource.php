@@ -12,4 +12,3 @@ interface VariantMediaMetadataSource
     public function variation(string $key): array;
     public function attachment(int $id): array;
 }
-

@@ -15,4 +15,3 @@ interface VariantMediaApprovalProvider
     /** Canonical JSON bytes for a VERIFIED operator-approved generation, otherwise null. */
     public function verifiedGeneration(string $digest): ?string;
 }
-
