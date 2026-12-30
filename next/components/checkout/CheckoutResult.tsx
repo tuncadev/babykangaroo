@@ -14,7 +14,7 @@ const views = {
 const approval = { tone: 'thanks', icon: 'smartphone', eyebrow: 'ПІДТВЕРДЖЕННЯ В ЗАСТОСУНКУ', title: 'Підтвердіть покупку частинами', description: 'Ми надіслали заявку в monobank. Відкрийте push-повідомлення в застосунку monobank і підтвердьте покупку частинами — ця сторінка оновиться сама.', status: 'Очікує підтвердження' } as const;
 /** Order result (html/src/components/checkout-result.ejs): success, thank-you, pending or failed; bank transfer shows the bank details. */
 export default function CheckoutResult({ order, retryFailed, accountHref }: { order: OrderResult; retryFailed: boolean; accountHref: string }) {
-  const purchase = order.outcome !== 'pending' && order.outcome !== 'failed' && !order.test ? <PurchaseEvent number={order.number} total={order.total} currency={order.currency} /> : null;
+  const purchase = order.outcome !== 'pending' && order.outcome !== 'failed' && !order.test ? <PurchaseEvent order={{ id: order.id, number: order.number, outcome: order.outcome, total: order.total, currency: order.currency, test: order.test, analyticsReceipt: order.analyticsReceipt }} /> : null;
   if (order.outcome === 'bank') return <>{purchase}<BankTransferResult order={order} accountHref={accountHref} /></>;
   const waiting = order.installments && order.outcome === 'pending';
   const view = waiting ? approval : views[order.outcome];

@@ -3,16 +3,14 @@
 // Events go to the GTM dataLayer in GA4 ecommerce form and to the Meta Pixel; each one is sent only while the
 // visitor allows the matching cookie category, so nothing queues up for a tag that may load later.
 import { parseConsent, CONSENT_COOKIE, type ConsentChoices } from '@/lib/consent';
+import { makePurchaseAttempts } from './receipt-attempts';
+import { readIdentity } from './analytics-identity';
 import type { Cart, CartItem } from '@/lib/commerce-types';
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[]; loaded: boolean; version: string; push: unknown };
 declare global { interface Window { dataLayer?: unknown[]; fbq?: Fbq; _fbq?: Fbq } }
 
 export type AdItem = { item_id: string; item_name: string; price: number; quantity: number; item_variant?: string };
-type CheckoutSnapshot = { items: AdItem[]; value: number; currency: string; user: Record<string, string> };
-
-const CHECKOUT = 'bk-ad-checkout';
-const SENT = 'bk-ad-purchases';
 
 function consent(): ConsentChoices | null {
   if (typeof document === 'undefined') return null;
@@ -76,58 +74,51 @@ export function adBeginCheckout(cart: Cart) {
   meta('InitiateCheckout', { ...metaContents(items), value, currency: cart.currency });
 }
 
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-/** Normalised and hashed as Google (enhanced conversions) and Meta (Conversions API) expect; never stored in plain text. */
-async function hashedUser(details: { email: string; phone: string; firstName: string; lastName: string }) {
-  const phone = details.phone.replace(/\D/g, '');
-  const fields: Record<string, string> = { em: details.email.trim().toLowerCase(), ph: phone.length === 10 && phone.startsWith('0') ? `38${phone}` : phone,
-    fn: details.firstName.trim().toLowerCase(), ln: details.lastName.trim().toLowerCase(), country: 'ua' };
-  const user: Record<string, string> = {};
-  try { for (const [key, value] of Object.entries(fields)) if (value) user[key] = await sha256(value); } catch { /* no SubtleCrypto: send without user data */ }
-  return user;
-}
-
-/** Payment step submitted: report the payment choice and keep the cart for the purchase event on the result page. */
-export async function adAddPaymentInfo(cart: Cart, method: string, details: Parameters<typeof hashedUser>[0]) {
+// Payment step submitted: report payment choice under existing consent rules.
+export async function adAddPaymentInfo(cart: Cart, method: string, _details: { email: string; phone: string; firstName: string; lastName: string }) {
   const items = cart.items.map((item) => cartItem(item));
   const value = money(cart.total, cart.minorUnit);
   google('add_payment_info', { currency: cart.currency, value, payment_type: method, items });
   meta('AddPaymentInfo', { ...metaContents(items), value, currency: cart.currency });
-  if (!googleAllowed() && !metaAllowed()) return;
-  const snapshot: CheckoutSnapshot = { items, value, currency: cart.currency, user: await hashedUser(details) };
-  try { sessionStorage.setItem(CHECKOUT, JSON.stringify(snapshot)); } catch { /* the purchase is still sent without items */ }
 }
 
 function cookie(name: string) { return document.cookie.split('; ').find((item) => item.startsWith(`${name}=`))?.slice(name.length + 1) ?? ''; }
 
 /**
- * Order placed (paid, accepted or awaiting a bank transfer): once per order in this browser. The same event ID goes to
- * the Meta Pixel and to the Conversions API (/api/conversion), so Meta counts the purchase once.
+ * Independent consent-checked attempts for the currently bound order.
+ * Saved order totals replace the legacy, unbound checkout snapshot; Meta still uses gross.
  */
-export function adPurchase(order: { number: string; total: number; currency: string }) {
-  const choices = consent();
-  if (!googleAllowed(choices) && !metaAllowed(choices)) return;
-  let sent: string[] = [];
-  try { sent = JSON.parse(localStorage.getItem(SENT) || '[]'); } catch { /* storage unavailable: send once per page view */ }
-  if (sent.includes(order.number)) return;
-  let snapshot: CheckoutSnapshot | null = null;
-  try { snapshot = JSON.parse(sessionStorage.getItem(CHECKOUT) || 'null'); sessionStorage.removeItem(CHECKOUT); } catch { /* sent without items */ }
-  const value = order.total / 100, items = snapshot?.items ?? [], eventId = `purchase-${order.number}`;
-  const user = snapshot?.user ?? {};
-  google('purchase', { transaction_id: order.number, currency: order.currency, value, items },
-    user.em || user.ph ? { user_data: { ...(user.em ? { sha256_email_address: user.em } : {}), ...(user.ph ? { sha256_phone_number: user.ph } : {}) } } : {});
-  if (metaAllowed(choices)) {
-    meta('Purchase', { ...metaContents(items), value, currency: order.currency }, eventId);
-    // Server copy once the Pixel has had a moment to set _fbp/_fbc, which help Meta match the visitor.
-    const url = location.href;
-    whenPixel(() => setTimeout(() => {
-      if (!metaAllowed()) return;
-      void fetch('/api/conversion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ eventId, user, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url }) }).catch(() => {});
-    }, 1500));
-  }
-  try { localStorage.setItem(SENT, JSON.stringify([...sent, order.number].slice(-20))); } catch { /* best effort */ }
+export function createPurchaseAttempts() {
+  return makePurchaseAttempts({
+    storage: {
+      getItem: key => window.localStorage.getItem(key),
+      setItem: (key, value) => window.localStorage.setItem(key, value),
+    },
+    consent,
+    google: (data, identity) => {
+      const allowed = metaAllowed();
+      const user_data = allowed && identity ? { ...(identity.em ? { sha256_email_address: identity.em } : {}),
+        ...(identity.ph ? { sha256_phone_number: identity.ph } : {}) } : null;
+      google('purchase', data, { user_data });
+      // Clear GTM's data model immediately after this event; never persist identity in storage.
+      if (window.dataLayer) window.dataLayer.push({ user_data: null });
+    },
+    googleIdentity: async order => {
+      if (!metaAllowed()) return null;
+      const eventId = 'purchase-' + order.number;
+      try {
+        const response = await fetch('/api/conversion/identity', { method:'POST', cache:'no-store',
+          headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ id:order.id, eventId }),
+          signal:AbortSignal.timeout(3000) });
+        if (!response.ok || response.status===204 || !metaAllowed()) return null;
+        return readIdentity(await response.json(), order.id, eventId, 'google');
+      } catch { return null; }
+    },
+    pixel: (data, eventId) => window.fbq!('track', 'Purchase', data, { eventID: eventId }),
+    capi: data => fetch('/api/conversion', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      keepalive: true, body: JSON.stringify(data) }),
+    whenPixelReady: whenPixel,
+    schedule: (callback, ms) => { setTimeout(callback, ms); },
+    matchContext: () => ({ fbp: cookie('_fbp'), fbc: cookie('_fbc'), url: location.href }),
+  });
 }

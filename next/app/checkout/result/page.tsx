@@ -6,6 +6,7 @@ import CheckoutResultError from '@/components/checkout/CheckoutResultError';
 import { CART_COOKIE } from '@/lib/cart-server';
 import { ORDER_COOKIE, clearCart, orderAction } from '@/lib/checkout-server';
 import { ACCOUNT_COOKIE, claimOrder, currentCustomer } from '@/lib/account-server';
+import { CONSENT_COOKIE, parseConsent } from '@/lib/consent';
 import type { OrderResult } from '@/lib/checkout-types';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Замовлення — BabyKangaroo', robots: { index: false, follow: false } };
@@ -16,7 +17,8 @@ export const metadata: Metadata = { title: 'Замовлення — BabyKangaro
 export default async function ResultPage({ searchParams }: { searchParams: Promise<{ retry?: string }> }) {
   const store = await cookies();
   let order: OrderResult | null = null, unavailable = false;
-  try { order = await orderAction(store.get(ORDER_COOKIE)?.value, 'sync'); } catch { unavailable = true; }
+  const consent = parseConsent(store.get(CONSENT_COOKIE)?.value);
+  try { order = await orderAction(store.get(ORDER_COOKIE)?.value, 'sync', !!(consent?.analytics || consent?.marketing)); } catch { unavailable = true; }
   if (order && (order.outcome === 'paid' || order.outcome === 'accepted' || order.outcome === 'bank')) await clearCart(store.get(CART_COOKIE)?.value);
   // Signed-in shoppers continue to the order in their account (signing in after ordering attaches it too).
   let accountHref = '';

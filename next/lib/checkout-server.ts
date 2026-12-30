@@ -3,6 +3,7 @@ import { CartError, storeFetch, storeRequest } from './cart-server';
 import { wordpressHeaders, wordpressRestUrl } from './wordpress';
 import { deliveryLabel, type BankAccount, type CheckoutDetails, type OrderResult, type PaymentMethod } from './checkout-types';
 import { plain } from './commerce-types';
+import { bindOrderResult, orderCookieId } from './receipt-order-binding';
 
 /** HttpOnly cookie with "<order id>.<order key>" of the visitor's latest order; the key is its secret. */
 export const ORDER_COOKIE = 'bk_order';
@@ -52,17 +53,20 @@ export async function placeOrder(token: string, details: CheckoutDetails, paymen
 }
 
 /** Reads the order from the cookie value; sync asks the payment provider first, pay starts a new payment attempt. */
-export async function orderAction(cookie: string | undefined, action: 'view' | 'sync' | 'pay'): Promise<OrderResult | null> {
+export async function orderAction(cookie: string | undefined, action: 'view' | 'sync' | 'pay', includeAnalyticsReceipt = false): Promise<OrderResult | null> {
   const match = /^(\d{1,12})\.(wc_order_[A-Za-z0-9]{6,40})$/.exec(cookie ?? '');
-  if (!match) return null;
+  const id = orderCookieId(cookie);
+  if (!match || id === null) return null;
   const response = await fetch(wordpressRestUrl('/babykangaroo/v1/payments/order'), {
     method: 'POST', headers: wordpressHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ order: Number(match[1]), key: match[2], action }), cache: 'no-store', signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({ order: id, key: match[2], action, ...(action === 'sync' && includeAnalyticsReceipt === true ? { include_analytics_receipt: true } : {}) }), cache: 'no-store', signal: AbortSignal.timeout(25000),
   });
   const data = await response.json().catch(() => ({}));
   if (response.status === 404) return null;
   if (!response.ok) throw new CartError(response.status, plain(data.message ?? 'Не вдалося перевірити замовлення.'));
-  return data as OrderResult;
+  // Ignore unsolicited optional data, including responses to ordinary view/pay and denied consent.
+  if (!(action === 'sync' && includeAnalyticsReceipt === true)) delete data.analyticsReceipt;
+  return bindOrderResult(data, id);
 }
 
 /** Empties the cart once its order is paid, accepted or awaiting a bank transfer, so the order is not placed twice. */
