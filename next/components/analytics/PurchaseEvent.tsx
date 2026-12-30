@@ -1,9 +1,21 @@
 'use client';
-import { useEffect } from 'react';
-import { adPurchase } from '@/lib/ads';
+import { useEffect, useRef } from 'react';
+import { createPurchaseAttempts } from '@/lib/ads';
+import type { OrderResult } from '@/lib/checkout-types';
+type PurchaseOrder = Pick<OrderResult, 'id' | 'number' | 'outcome' | 'total' | 'currency' | 'test' | 'analyticsReceipt'>;
 
-/** Purchase for the ad tags on the order result page (paid, accepted or awaiting a bank transfer); once per order. */
-export default function PurchaseEvent({ number, total, currency }: { number: string; total: number; currency: string }) {
-  useEffect(() => { adPurchase({ number, total, currency }); }, [number, total, currency]);
+/** Buyer's current authorized order; no customer or payment credentials. */
+export default function PurchaseEvent({ order }: { order: PurchaseOrder }) {
+  const attempts = useRef<ReturnType<typeof createPurchaseAttempts> | null>(null);
+  useEffect(() => {
+    const instance = createPurchaseAttempts();
+    attempts.current = instance;
+    const refresh = () => instance.refresh();
+    window.addEventListener('bk:consent', refresh);
+    // New purchase processing will never use historical unbound checkout snapshots.
+    try { sessionStorage.removeItem('bk-ad-checkout'); } catch { /* optional legacy storage */ }
+    return () => { window.removeEventListener('bk:consent', refresh); instance.dispose(); attempts.current = null; };
+  }, []);
+  useEffect(() => { attempts.current?.update(order); }, [order]);
   return null;
 }

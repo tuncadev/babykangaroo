@@ -1,3 +1,4 @@
+import type { AnalyticsReceipt } from './analytics-receipt';
 import { validPhone } from './phone-countries';
 /** Checkout data shared by the checkout pages (browser) and /api/checkout (server). */
 export type CheckoutDetails = {
@@ -16,6 +17,7 @@ export type OrderResult = {
   id: number; number: string; outcome: 'paid' | 'pending' | 'failed' | 'accepted' | 'bank'; status: string;
   total: number; currency: string; method: string; methodTitle: string; test: boolean; online: boolean; installments: boolean;
   bankAccounts: BankAccount[]; redirect: string | null;
+  analyticsReceipt?: AnalyticsReceipt;
 };
 
 export const emptyDetails: CheckoutDetails = { firstName: '', lastName: '', phone: '', email: '', delivery: 'branch', city: '', cityRef: '', branch: '', branchRef: '', street: '', building: '', apartment: '', note: '' };

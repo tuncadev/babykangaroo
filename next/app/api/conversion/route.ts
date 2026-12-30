@@ -3,30 +3,34 @@ import { ORDER_COOKIE, orderAction } from '@/lib/checkout-server';
 import { CONSENT_COOKIE, parseConsent } from '@/lib/consent';
 import { clientAddress } from '@/lib/bot-verify';
 import { sameOrigin } from '@/lib/same-origin';
+import { orderIdentity } from '@/lib/analytics-identity-server';
 
 const COUNTED = new Set(['paid', 'accepted', 'bank']);
-const HASH = /^[a-f0-9]{64}$/;
-const USER_KEYS = ['em', 'ph', 'fn', 'ln', 'country'] as const;
 
 /**
  * Meta Conversions API Purchase for the order in the visitor's order cookie, sent with the browser Pixel's event ID so
  * Meta counts it once. Only with marketing consent; value and currency come from WordPress, never from the browser.
+ * Browser-supplied contact hashes are intentionally ignored: they are not bound to this authenticated order.
  * Env: META_PIXEL_ID, META_CAPI_ACCESS_TOKEN, optional META_TEST_EVENT_CODE and META_GRAPH_VERSION.
  */
 export async function POST(request: NextRequest) {
   const pixel = process.env.META_PIXEL_ID ?? '', token = process.env.META_CAPI_ACCESS_TOKEN ?? '';
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403 });
-  if (!pixel || !token || !parseConsent(request.cookies.get(CONSENT_COOKIE)?.value)?.marketing) return new NextResponse(null, { status: 204 });
+  const marketing = parseConsent(request.cookies.get(CONSENT_COOKIE)?.value)?.marketing === true;
+  if (!pixel || !token || !marketing) return new NextResponse(null, { status: 204 });
   const text = await request.text();
   if (text.length > 4000) return new NextResponse(null, { status: 413 });
-  let input: { eventId?: unknown; user?: Record<string, unknown>; fbp?: unknown; fbc?: unknown; url?: unknown };
+  let input: { eventId?: unknown; fbp?: unknown; fbc?: unknown; url?: unknown };
   try { input = JSON.parse(text); } catch { return new NextResponse(null, { status: 400 }); }
-  const order = await orderAction(request.cookies.get(ORDER_COOKIE)?.value, 'view').catch(() => null);
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return new NextResponse(null, { status: 400 });
+  const cookie = request.cookies.get(ORDER_COOKIE)?.value;
+  const order = await orderAction(cookie, 'view').catch(() => null);
   if (!order || order.test || !COUNTED.has(order.outcome) || input.eventId !== `purchase-${order.number}`) return new NextResponse(null, { status: 204 });
   const user: Record<string, unknown> = { client_user_agent: request.headers.get('user-agent') ?? '' };
+  const hashes = await orderIdentity(cookie, order, 'meta', marketing);
+  for (const field of ['em','ph','fn','ln','country'] as const) { const value = hashes?.[field]; if (value) user[field] = [value]; }
   const ip = clientAddress(request.headers);
   if (ip) user.client_ip_address = ip;
-  for (const key of USER_KEYS) { const value = input.user?.[key]; if (typeof value === 'string' && HASH.test(value)) user[key] = [value]; }
   if (typeof input.fbp === 'string' && /^fb\.\d\.\d+\.\d+$/.test(input.fbp)) user.fbp = input.fbp;
   if (typeof input.fbc === 'string' && /^fb\.\d\.\d+\.[\w-]{1,500}$/.test(input.fbc)) user.fbc = input.fbc;
   const url = typeof input.url === 'string' && input.url.startsWith(request.nextUrl.origin) ? input.url.slice(0, 500) : request.nextUrl.origin;
