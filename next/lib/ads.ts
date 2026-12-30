@@ -123,8 +123,11 @@ export function adPurchase(order: { number: string; total: number; currency: str
     meta('Purchase', { ...metaContents(items), value, currency: order.currency }, eventId);
     // Server copy once the Pixel has had a moment to set _fbp/_fbc, which help Meta match the visitor.
     const url = location.href;
-    whenPixel(() => setTimeout(() => void fetch('/api/conversion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ eventId, user, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url }) }).catch(() => {}), 1500));
+    whenPixel(() => setTimeout(() => {
+      if (!metaAllowed()) return;
+      void fetch('/api/conversion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ eventId, user, fbp: cookie('_fbp'), fbc: cookie('_fbc'), url }) }).catch(() => {});
+    }, 1500));
   }
   try { localStorage.setItem(SENT, JSON.stringify([...sent, order.number].slice(-20))); } catch { /* best effort */ }
 }
