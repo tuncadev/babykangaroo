@@ -40,5 +40,5 @@ export async function renderProductPage(slug: string, variationId?: number) {
     productSchema(product, variants, await getBusiness()),
     breadcrumbSchema(breadcrumbs),
   ];
-  return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} name={product.name} price={product.price} category={product.categoryLabel} /><ProductDetail key={selected ? product.id + ':' + selected.id : product.id} product={product} related={related} breadcrumbs={breadcrumbs} initialVariant={selected} /></StorefrontShell>;
+  return <StorefrontShell>{schema.length > 0 && <JsonLd data={schema} />}<ProductViewTracker product={product.id} name={product.name} price={selected?.price ?? product.price} category={product.categoryLabel} /><ProductDetail key={selected ? product.id + ':' + selected.id : product.id} product={product} related={related} breadcrumbs={breadcrumbs} initialVariant={selected} /></StorefrontShell>;
 }
