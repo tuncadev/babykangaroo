@@ -56,9 +56,10 @@ final class RestController
 
     public function order(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $order = wc_get_order((int) $request->get_param('order'));
+        $id = (int) $request->get_param('order');
+        $order = wc_get_order($id);
         $key = (string) $request->get_param('key');
-        if (!$order instanceof \WC_Order || $key === '' || !hash_equals($order->get_order_key(), $key)) {
+        if (!$this->matchesOrder($order, $id, $key)) {
             return new \WP_Error('not_found', 'Замовлення не знайдено.', ['status' => 404]);
         }
         $action = (string) $request->get_param('action');
@@ -81,7 +82,28 @@ final class RestController
                 return new \WP_Error('provider_unavailable', 'Платіжний сервіс зараз недоступний. Спробуйте трохи згодом.', ['status' => 502]);
             }
         }
-        return $this->noStore(new \WP_REST_Response($this->payments->view(wc_get_order($order->get_id())) + ['redirect' => $redirect]));
+        $fresh = wc_get_order($id);
+        if (!$this->matchesOrder($fresh, $id, $key)) {
+            return new \WP_Error('not_found', 'Замовлення не знайдено.', ['status' => 404]);
+        }
+        $view = $this->payments->view($fresh) + ['redirect' => $redirect];
+        // This is optional order-result data, never a new payment or provider action.
+        if ($action === 'sync' && $request->get_param('include_analytics_receipt') === true
+            && $fresh->get_type() === 'shop_order' && $view['test'] === false
+            && in_array($view['outcome'], ['paid', 'accepted', 'bank'], true)
+            && !$fresh->has_status(['checkout-draft', 'draft', 'auto-draft', 'trash', 'refunded', 'failed', 'cancelled'])) {
+            $receipt = AnalyticsReceipt::forOrder($fresh);
+            if ($receipt !== null) {
+                $view['analyticsReceipt'] = $receipt;
+            }
+        }
+        return $this->noStore(new \WP_REST_Response($view));
+    }
+
+    private function matchesOrder(mixed $order, int $id, string $key): bool
+    {
+        return $order instanceof \WC_Order && $id > 0 && $order->get_id() === $id
+            && $key !== '' && hash_equals($order->get_order_key(), $key);
     }
 
     public function callback(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
